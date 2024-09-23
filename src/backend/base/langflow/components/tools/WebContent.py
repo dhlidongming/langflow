@@ -6,6 +6,8 @@ from langchain_core.tools import Tool
 
 from langflow.base.langchain_utilities.model import LCToolComponent
 from langflow.inputs import SecretStrInput, MultilineInput, IntInput, BoolInput
+from langflow.io import Output
+from langflow.schema.message import Message
 from langflow.schema import Data
 from pydantic import BaseModel, Field
 
@@ -18,6 +20,7 @@ class WebContentComponent(LCToolComponent):
     inputs = [
         MultilineInput(
             name="url",
+            is_list=True,
             display_name="URL",
         ),
         BoolInput(
@@ -26,36 +29,57 @@ class WebContentComponent(LCToolComponent):
         )
     ]
 
+    outputs = [
+        Output(name="api_run_model", display_name="Data", method="run_model"),
+        Output(name="api_build_tool", display_name="Tool", method="build_tool"),
+        Output(name="api_run_model_message", display_name="Message", method="run_model_message"),
+    ]
+
     class MyGoogleSearchAPIToolSchema(BaseModel):
         url: str = Field(..., description="The URL to scrape.")
 
-    def _url_parser(self, url: str) -> str:
+    def _url_parser(self, urls: str) -> list[str]:
         """Parse URL and return readable format."""
-        try:
-            payload = json.dumps({"url": url, "raw": not self.is_markdown})
-            headers = {
-                "Content-Type": "application/json",
-            }
+        result = []
+        for url in urls:
+            try:
+                payload = json.dumps({"url": url, "raw": not self.is_markdown})
+                headers = {
+                    "Content-Type": "application/json",
+                }
 
-            api_url = "http://127.0.0.1:8000/api/page_content"
-            response = requests.post(api_url, headers=headers, data=payload)
-            if response.status_code == 200:
-                markdown = response.text
-                return markdown
-            return ""
-        except requests.RequestException as error:
-            print(f"Error fetching or converting HTML from {url}:", error)
-            return ""
+                api_url = "http://127.0.0.1:8000/api/page_content"
+                response = requests.post(api_url, headers=headers, data=payload)
+                if response.status_code == 200:
+                    markdown = response.text
+                    result.append(markdown)
+                else:
+                    result.append("")
+            except requests.RequestException as error:
+                print(f"Error fetching or converting HTML from {url}:", error)
+                result.append("")
+        return result
 
-    def run_model(self) -> Data:
-        res = self._url_parser(url=self.url)
-        data = Data(data={'snippet': res}, text=res)
+    def run_model_message(self) -> Union[Message, list[Message]]:
+        results = self._url_parser(urls=self.url)
+        data = [Message(text=res) for res in results]
+        if len(data) == 1:
+            data = data[0]
+        self.status = data
+        return data
+
+    def run_model(self) -> Union[Data, list[Data]]:
+        results = self._url_parser(urls=self.url)
+        data = [Data(url=url, content=res) for res, url in zip(results, self.url)]
+        if len(data) == 1:
+            data = data[0]
         self.status = data
         return data
 
     def _run_tool(self, url: str) -> str:
         """Run the tool."""
-        res = self._url_parser(url=url)
+        res = self._url_parser(urls=url)
+        res = "\n\n".join(res)
         return res
 
     def build_tool(self) -> Tool:
