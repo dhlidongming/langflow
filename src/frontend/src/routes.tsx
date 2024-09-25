@@ -48,6 +48,12 @@ const router = createBrowserRouter(
         </ContextWrapper>
       }
     >
+    <Route
+        path="sso_callback"
+        element={
+            <SSOCallback/>
+        }
+    />
       <Route path="" element={<AppInitPage />}>
         <Route path="" element={<AppWrapperPage />}>
           <Route
@@ -174,12 +180,6 @@ const router = createBrowserRouter(
               </ProtectedLoginRoute>
             }
           />
-            <Route
-                path="sso_callback"
-                element={
-                    <SSOCallback/>
-                }
-            />
           <Route
             path="signup"
             element={
