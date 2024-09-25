@@ -35,7 +35,7 @@ class WebContentComponent(LCToolComponent):
         Output(name="api_run_model_message", display_name="Message", method="run_model_message"),
     ]
 
-    class MyGoogleSearchAPIToolSchema(BaseModel):
+    class WebContentToolSchema(BaseModel):
         url: str = Field(..., description="The URL to scrape.")
 
     def _url_parser(self, urls: str) -> list[str]:
@@ -92,5 +92,5 @@ class WebContentComponent(LCToolComponent):
             description=description,
             func=self._run_tool,
             verbose=True,
-            args_schema=self.MyGoogleSearchAPIToolSchema,
+            args_schema=self.WebContentToolSchema,
         )
