@@ -81,7 +81,8 @@ export default function SettingsPage(): JSX.Element {
     >
       <div className="flex h-full w-full space-y-8 lg:flex-row lg:space-x-8 lg:space-y-0">
         <aside className="flex h-full shrink-0 flex-col space-y-6 lg:w-[20vw]">
-          <SidebarNav items={sidebarNavItems} />
+          <SidebarNav items={sidebarNavItems.filter(item => {
+            return ["Global Variables", "Shortcuts", "Messages"].includes(item.title)})} />
         </aside>
         <div className="flex h-full w-full flex-1 flex-col">
           <div className="flex-1 pb-8">

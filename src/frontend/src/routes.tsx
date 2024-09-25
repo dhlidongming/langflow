@@ -114,7 +114,7 @@ const router = createBrowserRouter(
                 <Route path="settings" element={<SettingsPage />}>
                   <Route
                     index
-                    element={<CustomNavigate replace to={"general"} />}
+                    element={<CustomNavigate replace to={"global-variables"} />}
                   />
                   <Route
                     path="global-variables"
