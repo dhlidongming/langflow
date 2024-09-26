@@ -13,25 +13,30 @@ WORKDIR /app
 
 RUN apt-get update && apt-get install git -y
 
-COPY src/ ./src
-COPY scripts/ ./scripts
 COPY pyproject.toml poetry.lock README.md /app/
-RUN python -m pip install requests --user && cd ./scripts && python update_dependencies.py
-RUN cd /app/ && pip install .
+RUN mkdir ./src
+COPY src/backend ./src/backend
 
-RUN #pip install poetry
-RUN #cd /app/ && poetry lock --no-update && poetry install --no-interaction --no-ansi
+ENV POETRY_VIRTUALENVS_CREATE=false
+RUN pip install poetry
+RUN poetry lock --no-update && poetry install --no-interaction --no-ansi
 RUN pip install PyJWT==2.8.0
 
-RUN mkdir /app/langflow
-RUN mv /app/src/backend/base/langflow/* /app/langflow
-RUN mv /app/src/backend/langflow/version /app/langflow
+RUN mv ./src/backend/base/langflow ./
+RUN mv ./src/backend/langflow/version ./langflow/
 
-COPY --from=builder-base-frontend /frontend/build /app/langflow/frontend
+COPY --from=builder-base-frontend /frontend/build ./langflow/frontend
 
 ENV LANGFLOW_DATABASE_URL postgresql://dh_aiagent:dh_aiagent@172.22.100.175:5432/dh_aiagent
+ENV LANGFLOW_AUTO_LOGIN False
+ENV LANGFLOW_HOST=0.0.0.0
+ENV LANGFLOW_PORT=80
 
 EXPOSE 80
 
-#CMD [ "uvicorn", "--host", "0.0.0.0", "--port", "80", "--factory", "langflow.main:create_app" ]
-CMD [ "python", "-m", "langflow", "run", "--host", "0.0.0.0", "--port", "80"]
+RUN rm poetry.lock* README.md pyproject.toml*
+RUN rm -r src
+RUN rm -f langflow/langflow.db*
+
+#CMD [ "uvicorn", "--host", "0.0.0.0", "--port", "80", "--factory", "langflow.main:create_app", "--loop", "asyncio" ]
+CMD [ "python", "-m", "langflow", "run"]
