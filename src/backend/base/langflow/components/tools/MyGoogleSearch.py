@@ -43,15 +43,15 @@ class MyGoogleSearchAPIComponent(LCToolComponent):
 
         snippets = []
         response = requests.post(url, headers=headers, data=payload)
-        print(f'response:{response}')
+        # print(f'response:{response}')
         if response.status_code == 200:
-            print(response.text)
+            # print(response.text)
             snippets = response.json()[:self.k]
         return snippets
 
     def run_model(self) -> Union[Data, list[Data]]:
         results = self._google_search_api(query=self.input_value)
-        print(f"results: {results}")
+        # print(f"results: {results}")
         data = [Data(text=res) for res in results if len(res) > 0]
         self.status = data
         return data

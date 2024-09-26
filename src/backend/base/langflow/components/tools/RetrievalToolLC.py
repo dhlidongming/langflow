@@ -20,6 +20,18 @@ class RetrieverLCToolComponent(LCToolComponent):
             name="query",
             display_name="Input",
         ),
+        MultilineInput(
+            name="name",
+            display_name="Name",
+            info="Name of the tool",
+            value="retriever_tool",
+        ),
+        MultilineInput(
+            name="description",
+            display_name="Description",
+            info="Description of the tool",
+            value="Receive a query and retrieve documents. ",
+        ),
         IntInput(name="k", display_name="Number of results", value=4, required=True),
         HandleInput(name="retriever", display_name="Retriever", input_types=["Retriever"]),
     ]
@@ -27,8 +39,8 @@ class RetrieverLCToolComponent(LCToolComponent):
     def build_tool(self) -> Tool:
         return create_retriever_tool(
             retriever=self.retriever,
-            name="retriever_tool",
-            description="Receive a query and retrieve documents. ",
+            name=self.name,
+            description=self.description,
         )
 
     def run_model(self) -> Union[Data, list[Data]]:
