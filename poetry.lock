@@ -637,6 +637,17 @@ files = [
 ]
 
 [[package]]
+name = "casdoor"
+version = "1.22.0"
+description = "Python SDK built for Casdoor"
+optional = false
+python-versions = ">=3.6"
+files = [
+    {file = "casdoor-1.22.0-py2.py3-none-any.whl", hash = "sha256:52714e7e900620d6377c99b5b0c62a4446d451037083730a597af1ad5127f7ba"},
+    {file = "casdoor-1.22.0.tar.gz", hash = "sha256:709676055aef8ad80e69abdc8b4582c1fdb6e3509165808eac8f66b8afe96237"},
+]
+
+[[package]]
 name = "cassandra-driver"
 version = "3.29.2"
 description = "DataStax Driver for Apache Cassandra"
@@ -4112,6 +4123,17 @@ parallel = ["ipyparallel"]
 qtconsole = ["qtconsole"]
 test = ["packaging", "pickleshare", "pytest", "pytest-asyncio (<0.22)", "testpath"]
 test-extra = ["curio", "ipython[test]", "matplotlib (!=3.2.0)", "nbformat", "numpy (>=1.23)", "pandas", "trio"]
+
+[[package]]
+name = "itsdangerous"
+version = "2.2.0"
+description = "Safely pass data to untrusted environments and back."
+optional = false
+python-versions = ">=3.8"
+files = [
+    {file = "itsdangerous-2.2.0-py3-none-any.whl", hash = "sha256:c6242fc49e35958c8b15141343aa660db5fc54d4f13a1db01a3f5891b98700ef"},
+    {file = "itsdangerous-2.2.0.tar.gz", hash = "sha256:e0050c0b7da1eea53ffaf149c0cfbb5c6e2e2b69c4bef22c81fa6eb73e5f6173"},
+]
 
 [[package]]
 name = "jaraco-context"
@@ -8411,6 +8433,22 @@ setproctitle = ["setproctitle"]
 testing = ["filelock"]
 
 [[package]]
+name = "python-cas"
+version = "1.6.0"
+description = "Python CAS client library"
+optional = false
+python-versions = ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, !=3.4.*"
+files = [
+    {file = "python-cas-1.6.0.tar.gz", hash = "sha256:b8f1dcb1b6c56b3ff4f86bbef47bcdfcf932061ccd4812ae35e3f63954dfdb28"},
+    {file = "python_cas-1.6.0-py2.py3-none-any.whl", hash = "sha256:2abc0dae93c3b14097999fb7062f23cd09bc9f4e33d93f03c0cc040bd71ed50e"},
+]
+
+[package.dependencies]
+lxml = ">=3.4"
+requests = ">=2.11.1"
+six = ">=1.10.0"
+
+[[package]]
 name = "python-dateutil"
 version = "2.9.0.post0"
 description = "Extensions to the standard Python datetime module"
@@ -12186,4 +12224,4 @@ local = ["ctransformers", "llama-cpp-python", "sentence-transformers"]
 [metadata]
 lock-version = "2.0"
 python-versions = ">=3.10,<3.13"
-content-hash = "5476d8752c1b91c0e8bec1952b468fe08c04905e393bf6a1aa2304297ca8983d"
+content-hash = "3e6d0a54be70d9b14bd4bdf1f25f4a833ccca877a4635a4779c3e28a742dc1c1"
