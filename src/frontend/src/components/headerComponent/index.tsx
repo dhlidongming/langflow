@@ -57,6 +57,8 @@ export default function Header(): JSX.Element {
     userData?.profile_image ?? "Space/046-rocket.svg"
   }`;
 
+  const logoImageUrl = `${BASE_URL_API}files/profile_pictures/Logo/logo.png`;
+
   const redirectToLastLocation = () => {
     const canGoBack = location.key !== "default";
     if (canGoBack) {
@@ -78,7 +80,10 @@ export default function Header(): JSX.Element {
     <div className="header-arrangement relative">
       <div className="header-start-display">
         <CustomLink to="/all" className="cursor-pointer">
-          <span className="ml-4 text-2xl">⛓️</span>
+          <img
+              src={logoImageUrl}
+              className="h-7 w-18 shrink-0 focus-visible:outline-0"
+          />
         </CustomLink>
         {showArrowReturnIcon && (
           <Button
