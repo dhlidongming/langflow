@@ -5,7 +5,7 @@ import requests
 from langchain_core.tools import Tool
 
 from langflow.base.langchain_utilities.model import LCToolComponent
-from langflow.inputs import SecretStrInput, MultilineInput, IntInput, BoolInput
+from langflow.inputs import SecretStrInput, MultilineInput, IntInput, BoolInput, StrInput
 from langflow.io import Output
 from langflow.schema.message import Message
 from langflow.schema import Data
@@ -26,7 +26,14 @@ class WebContentComponent(LCToolComponent):
         BoolInput(
             name="is_markdown",
             display_name="Markdown",
-        )
+        ),
+        StrInput(
+            name="scrape_api_base",
+            display_name="Scrape API Base URL",
+            info="The base url for the scraping api.",
+            advanced=True,
+            value="SCRAPE_API_BASE",
+        ),
     ]
 
     outputs = [
@@ -48,7 +55,7 @@ class WebContentComponent(LCToolComponent):
                     "Content-Type": "application/json",
                 }
 
-                api_url = "http://127.0.0.1:8000/api/page_content"
+                api_url = f"{self.scrape_api_base}/page_content"
                 response = requests.post(api_url, headers=headers, data=payload)
                 if response.status_code == 200:
                     markdown = response.text

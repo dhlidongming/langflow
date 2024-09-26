@@ -5,7 +5,7 @@ import requests
 from langchain_core.tools import Tool
 
 from langflow.base.langchain_utilities.model import LCToolComponent
-from langflow.inputs import SecretStrInput, MultilineInput, IntInput
+from langflow.inputs import SecretStrInput, MultilineInput, IntInput, StrInput
 from langflow.schema import Data
 from pydantic import BaseModel, Field
 
@@ -21,6 +21,13 @@ class MyGoogleSearchAPIComponent(LCToolComponent):
             display_name="Input",
         ),
         IntInput(name="k", display_name="Number of results", value=4, required=True),
+        StrInput(
+            name="scrape_api_base",
+            display_name="Scrape API Base URL",
+            info="The base url for the scraping api.",
+            advanced=True,
+            value="SCRAPE_API_BASE",
+        ),
     ]
 
     class MyGoogleSearchAPIToolSchema(BaseModel):
@@ -28,7 +35,7 @@ class MyGoogleSearchAPIComponent(LCToolComponent):
 
     def _google_search_api(self, query: str) -> list[str]:
         """Run query through GoogleSearch and parse result."""
-        url = "http://127.0.0.1:8000/api/search_content"
+        url = f"{self.scrape_api_base}/search_content"
         payload = json.dumps({"q": query, 'top_k': self.k})
         headers = {
             "Content-Type": "application/json"
