@@ -42,4 +42,4 @@ RUN rm -r src
 RUN rm -f langflow/langflow.db*
 
 #CMD [ "uvicorn", "--host", "0.0.0.0", "--port", "80", "--factory", "langflow.main:create_app", "--loop", "asyncio" ]
-CMD [ "python", "-m", "langflow", "run"]
+CMD [ "python", "-m", "langflow", "run", "--timeout", "3600"]
