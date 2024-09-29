@@ -6,28 +6,34 @@ from langchain_core.tools import Tool
 
 from langflow.base.langchain_utilities.model import LCToolComponent
 from langflow.inputs import SecretStrInput, MultilineInput, IntInput, StrInput
+from langflow.io import Output
 from langflow.schema import Data
 from pydantic import BaseModel, Field
 
 
 class MyGoogleSearchAPIComponent(LCToolComponent):
-    display_name = "My Google Search API"
-    description = "Google Search And Get Markdown Results."
+    display_name = "谷歌搜索工具"
+    description = "谷歌搜索并获取Markdown结果。"
     name = "MyGoogleSearchAPI"
 
     inputs = [
         MultilineInput(
             name="input_value",
-            display_name="Input",
+            display_name="搜索内容",
         ),
-        IntInput(name="k", display_name="Number of results", value=4, required=True),
+        IntInput(name="k", display_name="返回结果数", value=4, required=True),
         StrInput(
             name="scrape_api_base",
-            display_name="Scrape API Base URL",
-            info="The base url for the scraping api.",
+            display_name="服务URL",
+            info="爬虫API基础服务URL",
             advanced=True,
-            value="SCRAPE_API_BASE",
+            value="http://dhgate-aiagent-tools-service.dhgate/api",
         ),
+    ]
+
+    outputs = [
+        Output(name="run_model", display_name="Data（调试）", method="run_model"),
+        Output(name="build_tool", display_name="Tool（Agent）", method="build_tool"),
     ]
 
     class MyGoogleSearchAPIToolSchema(BaseModel):

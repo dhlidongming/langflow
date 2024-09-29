@@ -7,17 +7,17 @@ import json
 
 
 class CombineDataComponent(Component):
-    display_name = "Combine Data"
-    description = "Combines multiple data sources into a single unified Data object."
+    display_name = "合并Data"
+    description = "根据传入的Key，将多个Data object合并为一个Data object。"
     name = "CombineDataComponent"
 
     inputs = [
-        DataInput(name="data", is_list=True, display_name="Data"),
+        DataInput(name="data", is_list=True, display_name="输入Data"),
         StrInput(name='key', display_name='Key')
     ]
 
     outputs = [
-        Output(display_name="Output", name="output", method="build_output"),
+        Output(display_name="合并后Data", name="output", method="build_output"),
     ]
 
     def build_output(self) -> list[Data]:

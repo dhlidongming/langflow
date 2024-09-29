@@ -13,33 +13,34 @@ from pydantic import BaseModel, Field
 
 
 class WebContentComponent(LCToolComponent):
-    display_name = "Web Content"
-    description = "Get the html or markdown content of a webpage."
+    display_name = "网页内容获取工具"
+    description = "获取网页的HTML或Markdown内容。"
     name = "WebContent"
 
     inputs = [
         MultilineInput(
             name="url",
             is_list=True,
-            display_name="URL",
+            display_name="网页URL",
         ),
         BoolInput(
             name="is_markdown",
-            display_name="Markdown",
+            display_name="是否返回markdown（默认为True）",
+            value=True,
         ),
         StrInput(
             name="scrape_api_base",
-            display_name="Scrape API Base URL",
-            info="The base url for the scraping api.",
+            display_name="服务URL",
+            info="爬虫API基础服务URL",
             advanced=True,
-            value="SCRAPE_API_BASE",
+            value="http://dhgate-aiagent-tools-service.dhgate/api",
         ),
     ]
 
     outputs = [
-        Output(name="api_run_model", display_name="Data", method="run_model"),
-        Output(name="api_build_tool", display_name="Tool", method="build_tool"),
-        Output(name="api_run_model_message", display_name="Message", method="run_model_message"),
+        Output(name="api_run_model", display_name="Data（调试）", method="run_model"),
+        Output(name="api_build_tool", display_name="Tool（Agent）", method="build_tool"),
+        Output(name="api_run_model_message", display_name="Message（调试）", method="run_model_message"),
     ]
 
     class WebContentToolSchema(BaseModel):
