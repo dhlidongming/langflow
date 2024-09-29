@@ -31,7 +31,7 @@ ENV LANGFLOW_DATABASE_URL postgresql://dh_aiagent:dh_aiagent@172.22.100.175:5432
 ENV LANGFLOW_AUTO_LOGIN False
 ENV LANGFLOW_HOST=0.0.0.0
 ENV LANGFLOW_PORT=80
-ENV LANGFLOW_PROMETHEUS_PORT=9090
+#ENV LANGFLOW_PROMETHEUS_PORT=9090
 ENV DO_NOT_TRACK=True
 ENV LANGFLOW_DB_LIMIT=10
 
@@ -42,5 +42,13 @@ RUN rm poetry.lock* README.md pyproject.toml*
 RUN rm -r src
 RUN rm -f langflow/langflow.db*
 
-#CMD [ "uvicorn", "--host", "0.0.0.0", "--port", "80", "--factory", "langflow.main:create_app", "--loop", "asyncio" ]
-CMD [ "python", "-m", "langflow", "run", "--timeout", "3600"]
+ENV OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES
+ENV no_proxy=*
+ENV LANGFLOW_FRONTEND_PATH=/app/langflow/frontend/
+ENV LANGFLOW_LOG_LEVEL=debug
+ENV UVICORN_WORKERS=4
+
+RUN mkdir doc_web_index
+
+CMD [ "uvicorn", "--host", "0.0.0.0", "--port", "80", "--factory", "langflow.dagate_deploy_main:create_app", "--loop", "asyncio" ]
+#CMD [ "python", "-m", "langflow", "run", "--timeout", "3600"]
