@@ -52,6 +52,46 @@ class DirectoryReader:
         self.directory_path = directory_path
         self.compress_code_field = compress_code_field
 
+        self.include_files = (['agents/SequentialCrew.py', 'agents/CrewAIAgent.py', 'agents/OpenAPIAgent.py',
+                               'agents/VectorStoreAgent.py', 'agents/SQLAgent.py', 'agents/JsonAgent.py',
+                               'agents/VectorStoreRouterAgent.py', 'agents/CSVAgent.py', 'agents/ToolCallingAgent.py',
+                               'agents/OpenAIToolsAgent.py', 'agents/XMLAgent.py', 'agents/SequentialTaskAgent.py',
+                               'agents/HierarchicalCrew.py'] +
+                              ['astra_assistants/run.py', 'astra_assistants/create_assistant.py',
+                               'astra_assistants/dotenv.py', 'astra_assistants/list_assistants.py',
+                               'astra_assistants/get_assistant.py', 'astra_assistants/getenvvar.py',
+                               'astra_assistants/create_thread.py'] +
+                              ['chains/ConversationChain.py', 'chains/LLMCheckerChain.py', 'chains/SQLGenerator.py',
+                               'chains/RetrievalQA.py', 'chains/LLMMathChain.py'] +
+                              ['data/APIRequest.py', 'data/URL.py', 'data/Webhook.py'] +
+                              ['documentloaders/GitLoader.py'] +
+                              ['embeddings/EmbeddingSimilarity.py', 'embeddings/TextEmbedder.py'] +
+                              ['helpers/CombineText.py', 'helpers/ParseData.py', 'helpers/SplitText.py',
+                               'helpers/HierarchicalTask.py', 'helpers/CreateList.py', 'helpers/MergeData.py',
+                               'helpers/CustomComponent.py', 'helpers/FilterData.py', 'helpers/IDGenerator.py',
+                               'helpers/SequentialTask.py', 'helpers/ParseJSONData.py'] +
+                              ['inputs/TextInput.py', 'inputs/ChatInput.py'] +
+                              ['langchain_utilities/JSONDocumentBuilder.py', 'langchain_utilities/SQLDatabase.py'] +
+                              ['link_extractors/HtmlLinkExtractor.py'] +
+                              ['outputs/TextOutput.py', 'outputs/ChatOutput.py'] +
+                              ['prompts/Prompt.py'] +
+                              ['prototypes/JSONCleaner.py', 'prototypes/PythonFunction.py', 'prototypes/SQLExecutor.py',
+                               'prototypes/FlowTool.py', 'prototypes/RunFlow.py', 'prototypes/SubFlow.py',
+                               'prototypes/Pass.py', 'prototypes/RunnableExecutor.py', 'prototypes/Notify.py',
+                               'prototypes/UpdateData.py', 'prototypes/CreateData.py',
+                               'prototypes/ConditionalRouter.py', 'prototypes/SelectData.py', 'prototypes/Listen.py'] +
+                              ['retrievers/MultiQueryRetriever.py', 'retrievers/SelfQueryRetriever.py',
+                               'retrievers/VectorStoreRetriever.py'] +
+                              ['textsplitters/NaturalLanguageTextSplitter.py',
+                               'textsplitters/RecursiveCharacterTextSplitter.py',
+                               'textsplitters/CharacterTextSplitter.py',
+                               'textsplitters/LanguageRecursiveTextSplitter.py'] +
+                              ['toolkits/VectorStoreInfo.py'] +
+                              ['tools/PythonCodeStructuredTool.py', 'tools/Calculator.py', 'tools/WikipediaAPI.py',
+                               'tools/PythonREPLTool.py'])
+        self.include_files += ['helpers/CombineData.py', 'tools/MyGoogleSearch.py', 'tools/RetrievalToolLC.py',
+                               'tools/WebContent.py', 'vectorstores/MyFAISS.py']
+
     def get_safe_path(self):
         """Check if the path is valid and return it, or None if it's not."""
         return self.directory_path if self.is_valid_path() else None
@@ -131,6 +171,9 @@ class DirectoryReader:
         for file_path in safe_path_obj.rglob("*.py"):
             # Check if the file is in the folder `deactivated` and if so, skip it
             if "deactivated" in file_path.parent.name:
+                continue
+
+            if str(file_path.relative_to(file_path.parent.parent)) not in self.include_files:
                 continue
 
             # The other condtion is that it should be
