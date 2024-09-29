@@ -14,7 +14,7 @@ from langflow.services.database.models.vertex_builds.crud import (
     get_vertex_builds_by_flow_id,
 )
 from langflow.services.database.models.vertex_builds.model import VertexBuildMapModel
-from langflow.services.deps import get_session
+from langflow.services.deps import get_session, get_settings_service
 from langflow.services.monitor.schema import MessageModelResponse
 
 router = APIRouter(prefix="/monitor", tags=["Monitor"])
@@ -24,9 +24,11 @@ router = APIRouter(prefix="/monitor", tags=["Monitor"])
 async def get_vertex_builds(
     flow_id: UUID = Query(),
     session: Session = Depends(get_session),
+    settings_service=Depends(get_settings_service),
 ):
     try:
-        vertex_builds = get_vertex_builds_by_flow_id(session, flow_id)
+        limit = settings_service.settings.db_limit  # set limit to avoid out of memory error
+        vertex_builds = get_vertex_builds_by_flow_id(session, flow_id, limit=limit)
         return VertexBuildMapModel.from_list_of_dicts(vertex_builds)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
@@ -128,9 +130,11 @@ async def delete_messages_session(
 async def get_transactions(
     flow_id: UUID = Query(),
     session: Session = Depends(get_session),
+    settings_service=Depends(get_settings_service),
 ):
     try:
-        transactions = get_transactions_by_flow_id(session, flow_id)
+        limit = settings_service.settings.db_limit  # set limit to avoid out of memory error
+        transactions = get_transactions_by_flow_id(session, flow_id, limit=limit)
         return [
             TransactionReadResponse(
                 transaction_id=t.id,

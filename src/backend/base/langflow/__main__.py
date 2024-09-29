@@ -138,6 +138,11 @@ def run(
         help="Defines the number of retries for the health check.",
         envvar="LANGFLOW_HEALTH_CHECK_MAX_RETRIES",
     ),
+    db_limit: int = typer.Option(
+        1000,
+        help="The limit of rows to return from the database.",
+        envvar="LANGFLOW_DB_LIMIT",
+    ),
 ):
     """
     Run Langflow.
@@ -158,6 +163,7 @@ def run(
         auto_saving=auto_saving,
         auto_saving_interval=auto_saving_interval,
         health_check_max_retries=health_check_max_retries,
+        db_limit=db_limit,
     )
     # create path object if path is provided
     static_files_dir: Path | None = Path(path) if path else None

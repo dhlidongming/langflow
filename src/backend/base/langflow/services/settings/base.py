@@ -76,6 +76,8 @@ class Settings(BaseSettings):
     If not provided, the default is 20."""
     db_connect_timeout: int = 20
     """The number of seconds to wait before giving up on a lock to released or establishing a connection to the database."""
+    db_limit: int = 1000
+    """The limit of rows to return from the database. If not provided, the default is 1000."""
 
     # sqlite configuration
     sqlite_pragmas: dict | None = {"synchronous": "NORMAL", "journal_mode": "WAL"}
