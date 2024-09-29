@@ -47,6 +47,7 @@ ENV no_proxy=*
 ENV LANGFLOW_FRONTEND_PATH=/app/langflow/frontend/
 ENV LANGFLOW_LOG_LEVEL=debug
 ENV UVICORN_WORKERS=4
+ENV LANGFLOW_WORKER_TIMEOUT=3600
 
 RUN mkdir doc_web_index
 
