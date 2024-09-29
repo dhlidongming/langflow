@@ -25,10 +25,12 @@ def create_app():
     backend_only = os.environ.get('LANGFLOW_BACKEND_ONLY', False)
     timeout = os.environ.get('LANGFLOW_WORKER_TIMEOUT', 300)
     db_limit = os.environ.get('LANGFLOW_DB_LIMIT', 1000)
+    components_path = os.environ.get('LANGFLOW_COMPONENTS_PATH', Path(__file__).parent / "components")
 
     settings_service.set("backend_only", backend_only)
     settings_service.set("worker_timeout", timeout)
     settings_service.set("db_limit", db_limit)
+    settings_service.set("components_path", components_path)
 
     lifespan = get_lifespan(version=__version__)
     app = FastAPI(lifespan=lifespan, title="Langflow", version=__version__)
