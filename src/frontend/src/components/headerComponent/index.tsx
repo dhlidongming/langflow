@@ -287,18 +287,18 @@ export default function Header(): JSX.Element {
                 {/*  />*/}
                 {/*  Discussions*/}
                 {/*</DropdownMenuItem>*/}
-                {/*{!autoLogin && (*/}
-                {/*  <>*/}
-                {/*    <DropdownMenuSeparator />*/}
-                {/*    <DropdownMenuItem*/}
-                {/*      className="cursor-pointer gap-2"*/}
-                {/*      onClick={handleLogout}*/}
-                {/*    >*/}
-                {/*      <ForwardedIconComponent name="LogOut" className="w-4" />*/}
-                {/*      Log Out*/}
-                {/*    </DropdownMenuItem>*/}
-                {/*  </>*/}
-                {/*)}*/}
+                {!autoLogin && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      className="cursor-pointer gap-2"
+                      onClick={handleLogout}
+                    >
+                      <ForwardedIconComponent name="LogOut" className="w-4" />
+                      Log Out
+                    </DropdownMenuItem>
+                  </>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           </>
