@@ -90,7 +90,8 @@ class DirectoryReader:
                               ['tools/PythonCodeStructuredTool.py', 'tools/Calculator.py', 'tools/WikipediaAPI.py',
                                'tools/PythonREPLTool.py'])
         self.include_files += ['helpers/CombineData.py', 'tools/MyGoogleSearch.py', 'tools/RetrievalToolLC.py',
-                               'tools/WebContent.py', 'vectorstores/MyFAISS.py']
+                               'tools/WebContent.py', 'vectorstores/MyFAISS.py', 'models/dhgate_llm.py',
+                               'embeddings/dhgate_embeddings.py']
 
     def get_safe_path(self):
         """Check if the path is valid and return it, or None if it's not."""
