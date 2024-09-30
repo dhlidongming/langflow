@@ -30,7 +30,7 @@ def create_app():
     settings_service.set("backend_only", backend_only)
     settings_service.set("worker_timeout", timeout)
     settings_service.set("db_limit", db_limit)
-    settings_service.settings.update_settings("components_path", components_path)
+    settings_service.settings.update_settings(components_path=components_path)
 
     lifespan = get_lifespan(version=__version__)
     app = FastAPI(lifespan=lifespan, title="Langflow", version=__version__)
