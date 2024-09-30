@@ -32,7 +32,7 @@ class WebContentComponent(LCToolComponent):
             name="scrape_api_base",
             display_name="服务URL",
             info="爬虫API基础服务URL",
-            advanced=True,
+            # advanced=True,
             value="http://dhgate-aiagent-tools-service.dhgate/api",
         ),
     ]
@@ -49,9 +49,11 @@ class WebContentComponent(LCToolComponent):
     def _url_parser(self, urls: str) -> list[str]:
         """Parse URL and return readable format."""
         result = []
-        for url in urls:
+        batch_size = 20
+        for idx in range(0, len(urls), batch_size):
+            url_batch = urls[idx:idx+batch_size]
             try:
-                payload = json.dumps({"url": url, "raw": not self.is_markdown})
+                payload = json.dumps({"url": url_batch, "raw": not self.is_markdown})
                 headers = {
                     "Content-Type": "application/json",
                 }
@@ -59,13 +61,12 @@ class WebContentComponent(LCToolComponent):
                 api_url = f"{self.scrape_api_base}/page_content"
                 response = requests.post(api_url, headers=headers, data=payload)
                 if response.status_code == 200:
-                    markdown = response.text
-                    result.append(markdown)
+                    result += response.json()
                 else:
-                    result.append("")
+                    result += ["" for _ in range(len(url_batch))]
             except requests.RequestException as error:
-                print(f"Error fetching or converting HTML from {url}:", error)
-                result.append("")
+                print(f"Error fetching or converting HTML from {url_batch}:", error)
+                result += ["" for _ in range(len(url_batch))]
         return result
 
     def run_model_message(self) -> Union[Message, list[Message]]:

@@ -26,7 +26,7 @@ class MyGoogleSearchAPIComponent(LCToolComponent):
             name="scrape_api_base",
             display_name="服务URL",
             info="爬虫API基础服务URL",
-            advanced=True,
+            # advanced=True,
             value="http://dhgate-aiagent-tools-service.dhgate/api",
         ),
     ]
