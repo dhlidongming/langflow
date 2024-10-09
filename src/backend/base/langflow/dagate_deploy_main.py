@@ -1,5 +1,6 @@
 import warnings
 from pathlib import Path
+from pydantic import SecretStr
 
 from multiprocess import cpu_count  # type: ignore
 from multiprocess.context import Process  # type: ignore
@@ -22,14 +23,18 @@ def create_app():
     configure()
 
     settings_service = get_settings_service()
+    settings_service.auth_settings.SECRET_KEY = SecretStr(os.environ.get('LANGFLOW_SECRET_KEY', ''))
+
     backend_only = os.environ.get('LANGFLOW_BACKEND_ONLY', False)
     timeout = os.environ.get('LANGFLOW_WORKER_TIMEOUT', 300)
     db_limit = os.environ.get('LANGFLOW_DB_LIMIT', 1000)
     components_path = os.environ.get('LANGFLOW_COMPONENTS_PATH', Path(__file__).parent / "components")
+    sentry_dsn = os.environ.get('SENTRY_DSN', None)
 
     settings_service.set("backend_only", backend_only)
     settings_service.set("worker_timeout", timeout)
     settings_service.set("db_limit", db_limit)
+    settings_service.set('sentry_dsn', sentry_dsn)
     settings_service.settings.update_settings(components_path=components_path)
 
     lifespan = get_lifespan(version=__version__)
