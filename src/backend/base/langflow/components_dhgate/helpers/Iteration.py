@@ -1,0 +1,107 @@
+from typing import Any
+
+from loguru import logger
+
+from langflow.base.flow_processing.utils import build_data_from_result_data
+from langflow.custom import Component
+from langflow.graph.graph.base import Graph
+from langflow.graph.vertex.base import Vertex
+from langflow.helpers.flow import get_flow_inputs
+from langflow.io import DropdownInput, Output, DataInput, StrInput
+from langflow.schema import Data, dotdict
+
+
+class IterationFlowComponent(Component):
+    display_name = "Iteration"
+    description = "选择flow，迭代执行数据"
+    name = "IterationFlow"
+
+    def get_flow_names(self) -> list[str]:
+        flow_data = self.list_flows()
+        return [flow_data.data["name"] for flow_data in flow_data]
+
+    def get_flow(self, flow_name: str) -> Data | None:
+        flow_datas = self.list_flows()
+        for flow_data in flow_datas:
+            if flow_data.data["name"] == flow_name:
+                return flow_data
+        return None
+
+    def update_build_config(self, build_config: dotdict, field_value: Any, field_name: str | None = None):
+        if field_name == "flow_name":
+            build_config["flow_name"]["options"] = self.get_flow_names()
+
+        for key in list(build_config.keys()):
+            if key not in [x.name for x in self.inputs] + ["code", "_type", "get_final_results_only"]:
+                del build_config[key]
+        if field_value is not None and field_value != "" and field_name == "flow_name":
+            build_config["input_data"]['info'] = f"包含字段：{list(self.get_inputs(field_value).keys())}"
+
+        return build_config
+
+    def get_inputs(self, flow_name):
+        try:
+            flow_data = self.get_flow(flow_name)
+            if not flow_data:
+                raise ValueError(f"Flow {flow_name} not found.")
+            graph = Graph.from_payload(flow_data.data["data"])
+            # Get all inputs from the graph
+            inputs_vertex = get_flow_inputs(graph)
+
+            filed_dict = {}
+            for vertex in inputs_vertex:
+                field_template = vertex.data["node"]["template"]
+                for inp in field_template.keys():
+                    if inp not in ["code", "_type", "files", "sender", "sender_name", "session_id",
+                                   "should_store_message"]:
+                        field_name = field_template[inp]["display_name"]
+                        if field_name in filed_dict:
+                            raise KeyError(f"flow的输入字段 {field_name} 重复，请重新命名")
+                        filed_dict[field_name] = vertex.id + "|" + inp
+            return filed_dict
+        except Exception as e:
+            logger.error(f"Error getting flow {flow_name}: {str(e)}")
+            raise e
+
+    inputs = [
+        DropdownInput(
+            name="flow_name",
+            display_name="Flow Name",
+            info="The name of the flow to run.",
+            options=[],
+            refresh_button=True,
+            real_time_refresh=True,
+        ),
+        DataInput(name="input_data", display_name="输入Data"),
+    ]
+
+    outputs = [Output(name="outputs", display_name="Outputs", method="generate_results")]
+
+    async def generate_results(self) -> list[Data]:
+        flow_name = self._attributes.get("flow_name")
+        flow_inputs = self.get_inputs(flow_name)
+        result_data = []
+        for d in self.input_data:
+            data = d.data
+            tweaks: dict = {}
+            for display_key, flow_field_real in flow_inputs.items():
+                [node, name] = flow_field_real.split("|")
+                if node not in tweaks.keys():
+                    tweaks[node] = {}
+                tweaks[node][name] = data[display_key]
+
+            run_outputs = await self.run_flow(
+                tweaks=tweaks,
+                flow_name=flow_name,
+                output_type="all",
+            )
+            if not run_outputs:
+                continue
+            run_output = run_outputs[0]
+
+            if run_output is not None:
+                for output in run_output.outputs:
+                    if output:
+                        data['result'] = output.results['message'].data[output.results['message'].text_key]
+                        result_data.append(Data(data=data))
+        return result_data
