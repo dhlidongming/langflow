@@ -6,3 +6,4 @@ export const ENABLE_SOCIAL_LINKS = false;
 export const ENABLE_BRANDING = false;
 export const ENABLE_MVPS = false;
 export const ENABLE_CUSTOM_PARAM = false;
+export const ENABLE_INTEGRATIONS = false;
