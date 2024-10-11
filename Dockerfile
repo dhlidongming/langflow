@@ -21,7 +21,7 @@ RUN apt-get update \
     # gcc
     gcc \
     && apt-get clean \
-    && rm -rf /var/lib/apt/lists/* \
+    && rm -rf /var/lib/apt/lists/*
 
 COPY pyproject.toml uv.lock README.md /app/
 RUN mkdir ./src
