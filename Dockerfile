@@ -8,19 +8,26 @@ RUN cd /frontend && npm install
 
 RUN cd /frontend && npm run build
 
-FROM python:3.10-slim
+FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim AS builder
 WORKDIR /app
 
-RUN apt-get update && apt-get install git -y
+# Enable bytecode compilation
+ENV UV_COMPILE_BYTECODE=1
 
-COPY pyproject.toml poetry.lock README.md /app/
+RUN apt-get update \
+    && apt-get install --no-install-recommends -y \
+    # deps for building python deps
+    build-essential \
+    # gcc
+    gcc \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/* \
+
+COPY pyproject.toml uv.lock README.md /app/
 RUN mkdir ./src
 COPY src/backend ./src/backend
 
-ENV POETRY_VIRTUALENVS_CREATE=false
-RUN pip install poetry
-RUN poetry lock --no-update && poetry install --no-interaction --no-ansi
-RUN pip install PyJWT==2.8.0
+RUN uv sync --frozen --no-editable
 
 RUN mv ./src/backend/base/langflow ./
 RUN mv ./src/backend/langflow/version ./langflow/
@@ -38,7 +45,7 @@ ENV LANGFLOW_DB_LIMIT=10
 EXPOSE 80
 EXPOSE 9090
 
-RUN rm poetry.lock* README.md pyproject.toml*
+RUN rm uv.lock* README.md pyproject.toml*
 RUN rm -r src
 RUN rm -f langflow/langflow.db*
 
@@ -53,6 +60,8 @@ ENV LANGFLOW_SECRET_KEY="KMXD(2vw\3(wIn9EE6)u"
 ENV SENTRY_DSN="https://a72c2a7c7806a8f3c08d922f2eef4627@sentry.dhgate.com/3047"
 
 RUN mkdir doc_web_index
+
+ENV PATH="/app/.venv/bin:$PATH"
 
 CMD [ "uvicorn", "--host", "0.0.0.0", "--port", "80", "--factory", "langflow.dagate_deploy_main:create_app", "--loop", "asyncio" ]
 #CMD [ "python", "-m", "langflow", "run", "--timeout", "3600"]
