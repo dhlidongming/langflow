@@ -5,7 +5,7 @@ import requests
 from langchain_core.tools import Tool
 
 from langflow.base.langchain_utilities.model import LCToolComponent
-from langflow.inputs import SecretStrInput, MultilineInput, IntInput, StrInput
+from langflow.inputs import SecretStrInput, MultilineInput, IntInput, StrInput, BoolInput
 from langflow.io import Output
 from langflow.schema import Data
 from pydantic import BaseModel, Field
@@ -29,6 +29,11 @@ class MyGoogleSearchAPIComponent(LCToolComponent):
             # advanced=True,
             value="http://dhgate-aiagent-tools-service.dhgate/api",
         ),
+        BoolInput(
+            name="url_only",
+            display_name="是否只返回搜索结果URL，默认为false",
+            value=False,
+        ),
     ]
 
     outputs = [
@@ -41,7 +46,7 @@ class MyGoogleSearchAPIComponent(LCToolComponent):
 
     def _google_search_api(self, query: str) -> list[str]:
         """Run query through GoogleSearch and parse result."""
-        url = f"{self.scrape_api_base}/search_content"
+        url = f"{self.scrape_api_base}/search_content" if not self.url_only else f"{self.scrape_api_base}/search"
         payload = json.dumps({"q": query, 'top_k': self.k})
         headers = {
             "Content-Type": "application/json"
