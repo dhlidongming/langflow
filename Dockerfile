@@ -26,10 +26,11 @@ RUN apt-get update \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-COPY pyproject.toml uv.lock README.md /app/
+COPY pyproject.toml README.md /app/
 RUN mkdir ./src
 COPY src/backend ./src/backend
 
+RUN uv lock
 RUN uv sync --frozen --no-editable
 
 RUN mv ./src/backend/base/langflow ./
