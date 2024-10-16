@@ -40,13 +40,15 @@ class DHGateLLMModelComponent(OpenAIModelComponent):
 
     inputs = []
     for _input in OpenAIModelComponent.inputs:
+        if _input.name in ['openai_api_base', 'api_key']:
+            continue
         if _input.name in name_display_info:
             display_info = name_display_info[_input.name]
             if 'display' in display_info:
                 _input.display_name = display_info['display']
             if 'info' in display_info:
                 _input.info = display_info['info']
-            inputs.append(_input)
+        inputs.append(_input)
 
     SUPPORT_MODEL_NAMES = [
         "dhgate-aiagent-model"
