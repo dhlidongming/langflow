@@ -51,47 +51,28 @@ class DirectoryReader:
         self.directory_path = directory_path
         self.compress_code_field = compress_code_field
 
-        self.include_files = (['agents/SequentialCrew.py', 'agents/CrewAIAgent.py', 'agents/OpenAPIAgent.py',
-                               'agents/VectorStoreAgent.py', 'agents/SQLAgent.py', 'agents/JsonAgent.py',
-                               'agents/VectorStoreRouterAgent.py', 'agents/CSVAgent.py', 'agents/ToolCallingAgent.py',
-                               'agents/OpenAIToolsAgent.py', 'agents/XMLAgent.py', 'agents/SequentialTaskAgent.py',
-                               'agents/HierarchicalCrew.py'] +
-                              ['astra_assistants/run.py', 'astra_assistants/create_assistant.py',
-                               'astra_assistants/dotenv.py', 'astra_assistants/list_assistants.py',
-                               'astra_assistants/get_assistant.py', 'astra_assistants/getenvvar.py',
-                               'astra_assistants/create_thread.py'] +
-                              ['chains/ConversationChain.py', 'chains/LLMCheckerChain.py', 'chains/SQLGenerator.py',
-                               'chains/RetrievalQA.py', 'chains/LLMMathChain.py'] +
-                              ['data/APIRequest.py', 'data/URL.py', 'data/Webhook.py'] +
-                              ['documentloaders/GitLoader.py'] +
-                              ['embeddings/EmbeddingSimilarity.py', 'embeddings/TextEmbedder.py'] +
-                              ['helpers/CombineText.py', 'helpers/ParseData.py', 'helpers/SplitText.py',
-                               'helpers/HierarchicalTask.py', 'helpers/CreateList.py', 'helpers/MergeData.py',
-                               'helpers/CustomComponent.py', 'helpers/FilterData.py', 'helpers/IDGenerator.py',
-                               'helpers/SequentialTask.py', 'helpers/ParseJSONData.py'] +
-                              ['inputs/TextInput.py', 'inputs/ChatInput.py'] +
-                              ['langchain_utilities/JSONDocumentBuilder.py', 'langchain_utilities/SQLDatabase.py'] +
-                              ['link_extractors/HtmlLinkExtractor.py'] +
-                              ['outputs/TextOutput.py', 'outputs/ChatOutput.py'] +
-                              ['prompts/Prompt.py'] +
-                              ['prototypes/JSONCleaner.py', 'prototypes/PythonFunction.py', 'prototypes/SQLExecutor.py',
-                               'prototypes/FlowTool.py', 'prototypes/RunFlow.py', 'prototypes/SubFlow.py',
-                               'prototypes/Pass.py', 'prototypes/RunnableExecutor.py', 'prototypes/Notify.py',
-                               'prototypes/UpdateData.py', 'prototypes/CreateData.py',
-                               'prototypes/ConditionalRouter.py', 'prototypes/SelectData.py', 'prototypes/Listen.py'] +
-                              ['retrievers/MultiQueryRetriever.py', 'retrievers/SelfQueryRetriever.py',
-                               'retrievers/VectorStoreRetriever.py'] +
-                              ['textsplitters/NaturalLanguageTextSplitter.py',
-                               'textsplitters/RecursiveCharacterTextSplitter.py',
-                               'textsplitters/CharacterTextSplitter.py',
-                               'textsplitters/LanguageRecursiveTextSplitter.py'] +
-                              ['toolkits/VectorStoreInfo.py'] +
-                              ['tools/PythonCodeStructuredTool.py', 'tools/Calculator.py', 'tools/WikipediaAPI.py',
-                               'tools/PythonREPLTool.py'])
-        self.include_files += ['helpers/CombineData.py', 'tools/MyGoogleSearch.py', 'tools/RetrievalToolLC.py',
-                               'tools/WebContent.py', 'vectorstores/MyFAISS.py', 'models/dhgate_llm.py',
-                               'embeddings/dhgate_embeddings.py', 'tools/BaiduSearch.py', 'helpers/Condition.py',
-                               "helpers/Iteration.py", "data/GithubAPI.py"]
+        self.exclude_files = {
+            'assemblyai': ['*'],
+            'data': ['Directory.py', 'File.py', 'GoogleDrive.py', 'Gmail.py', 'GoogleDriveSearch.py'],
+            'documentloaders': ['Confluence.py', 'Unstructured.py'],
+            'embeddings': ['AIMLEmbeddings.py', 'AmazonBedrockEmbeddings.py', 'AstraVectorize.py',
+                           'AzureOpenAIEmbeddings.py', 'CohereEmbeddings.py', 'GoogleGenerativeAIEmbeddings.py',
+                           'HuggingFaceInferenceAPIEmbeddings.py', 'MistalAIEmbeddings.py', 'NVIDIAEmbeddings.py',
+                           'OllamaEmbeddings.py', 'OpenAIEmbeddings.py', 'VertexAIEmbeddings.py'],
+            'helpers': ['CSVtoData.py', 'JSONtoData.py'],
+            'langchain_utilities': ['FirecrawlCrawlApi.py', 'FirecrawlScrapeApi.py', 'SpiderTool.py'],
+            'memories': ['*'],
+            'models': ['*'],
+            'Notion': ['*'],
+            'prompts': ['LangChainHubPrompt.py'],
+            'retrievers': ['AmazonKendra.py', 'CohereRerank.py', 'MetalRetriever.py', 'NvidiaRerank.py',
+                           'VectaraSelfQueryRetriver.py'],
+            'toolkits': ['ComposioAPI.py', 'Metaphor.py'],
+            'tools': ['BingSearchAPI.py', 'DuckDuckGoSearchRun.py', 'GleanSearchAPI.py', 'GoogleSearchAPI.py',
+                      'GoogleSerperAPI.py', 'RetrieverTool.py', 'SearchAPI.py', 'SearXNGTool.py', 'SerpAPI.py',
+                      'TavilyAISearch.py', 'WolframAlphaAPI.py', 'YfinanceTool.py'],
+            'vectorstores': ['*'],
+        }
 
     def get_safe_path(self):
         """Check if the path is valid and return it, or None if it's not."""
@@ -175,8 +156,11 @@ class DirectoryReader:
             if "deactivated" in file_path.parent.name:
                 continue
 
-            if str(file_path.relative_to(file_path.parent.parent)) not in self.include_files:
-                continue
+            if file_path.parent.parent.name == 'components':
+                if file_path.parent.name in self.exclude_files:
+                    exclude_files = self.exclude_files[file_path.parent.name]
+                    if '*' in exclude_files or file_path.name in exclude_files:
+                        continue
 
             # The other condtion is that it should be
             # in the safe_path/[folder]/[file].py format
