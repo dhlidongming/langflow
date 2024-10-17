@@ -4,7 +4,7 @@
 bind = "0.0.0.0:80"
 
 # 指定 worker 数量，可以根据应用的需求和服务器的CPU核数调整
-workers = 2
+workers = 16
 
 # 使用 Uvicorn 工作类型
 worker_class = "uvicorn.workers.UvicornWorker"
