@@ -63,7 +63,9 @@ class DirectoryReader:
             'toolkits': ['ComposioAPI.py', 'Metaphor.py'],
             'tools': ['BingSearchAPI.py', 'DuckDuckGoSearchRun.py', 'GleanSearchAPI.py', 'GoogleSearchAPI.py',
                       'GoogleSerperAPI.py', 'RetrieverTool.py', 'SearchAPI.py', 'SearXNGTool.py', 'SerpAPI.py',
-                      'TavilyAISearch.py', 'WolframAlphaAPI.py', 'YfinanceTool.py'],
+                      'TavilyAISearch.py', 'WolframAlphaAPI.py', 'YfinanceTool.py', 'AstraDBCQLTool.py',
+                      'AstraDBTool.py'],
+            'astra_assistants': ['*'],
             'vectorstores': ['*'],
         }
 
