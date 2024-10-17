@@ -4,10 +4,12 @@
 bind = "0.0.0.0:80"
 
 # 指定 worker 数量，可以根据应用的需求和服务器的CPU核数调整
-workers = 16
+workers = 2
 
 # 使用 Uvicorn 工作类型
-worker_class = "uvicorn.workers.UvicornWorker"
+# worker_class = "uvicorn.workers.UvicornWorker"
+worker_class = "langflow.server.LangflowUvicornWorker"
+logger_class = "langflow.server.Logger"
 
 # 设置超时时间（秒）
 timeout = 3600
