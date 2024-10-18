@@ -5,11 +5,13 @@ import requests
 from langchain_core.tools import Tool
 
 from langflow.base.langchain_utilities.model import LCToolComponent
-from langflow.inputs import SecretStrInput, MultilineInput, IntInput, BoolInput, StrInput
+from langflow.inputs import SecretStrInput, MultilineInput, IntInput, BoolInput, StrInput, DropdownInput
 from langflow.io import Output
 from langflow.schema.message import Message
 from langflow.schema import Data
 from pydantic import BaseModel, Field
+import aiohttp
+import asyncio
 
 
 class WebContentComponent(LCToolComponent):
@@ -35,6 +37,14 @@ class WebContentComponent(LCToolComponent):
             # advanced=True,
             value="http://dhgate-aiagent-tools-service.dhgate/api",
         ),
+        DropdownInput(
+            name="wait_until",
+            display_name="网页等待策略",
+            info="网页等待策略",
+            options=["networkidle", "domcontentloaded", "load"],
+            advanced=True,
+            value="domcontentloaded",
+        ),
     ]
 
     outputs = [
@@ -53,7 +63,7 @@ class WebContentComponent(LCToolComponent):
         for idx in range(0, len(urls), batch_size):
             url_batch = urls[idx:idx+batch_size]
             try:
-                payload = json.dumps({"url": url_batch, "raw": not self.is_markdown})
+                payload = json.dumps({"url": url_batch, "raw": not self.is_markdown, 'wait_until': self.wait_until})
                 headers = {
                     "Content-Type": "application/json",
                 }
@@ -69,16 +79,42 @@ class WebContentComponent(LCToolComponent):
                 result += ["" for _ in range(len(url_batch))]
         return result
 
-    def run_model_message(self) -> Union[Message, list[Message]]:
-        results = self._url_parser(urls=self.url)
+    async def afetch(self, url, headers, url_batch):
+        payload = json.dumps({"url": url_batch, "raw": not self.is_markdown, 'wait_until': self.wait_until})
+        async with aiohttp.ClientSession() as session:
+            async with session.post(url, headers=headers, data=payload) as response:
+                if response.status == 200:
+                    return await response.json()
+        return ["" for _ in range(len(url_batch))]
+
+    async def _aurl_parser(self, urls: str) -> list[str]:
+        """Parse URL and return readable format."""
+        result = []
+        batch_size = 20
+        headers = {
+            "Content-Type": "application/json",
+        }
+        api_url = f"{self.scrape_api_base}/page_content"
+        tasks = []
+        for idx in range(0, len(urls), batch_size):
+            url_batch = urls[idx:idx+batch_size]
+            tasks.append(self.afetch(api_url, headers, url_batch))
+        responses = await asyncio.gather(*tasks)
+
+        for response in responses:
+            result += response
+        return result
+
+    async def run_model_message(self) -> Union[Message, list[Message]]:
+        results = await self._aurl_parser(urls=self.url)
         data = [Message(text=res) for res in results]
         if len(data) == 1:
             data = data[0]
         self.status = data
         return data
 
-    def run_model(self) -> Union[Data, list[Data]]:
-        results = self._url_parser(urls=self.url)
+    async def run_model(self) -> Union[Data, list[Data]]:
+        results = await self._aurl_parser(urls=self.url)
         data = [Data(url=url, content=res) for res, url in zip(results, self.url)]
         if len(data) == 1:
             data = data[0]

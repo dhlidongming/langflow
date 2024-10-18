@@ -5,10 +5,11 @@ import requests
 from langchain_core.tools import Tool
 
 from langflow.base.langchain_utilities.model import LCToolComponent
-from langflow.inputs import SecretStrInput, MultilineInput, IntInput, StrInput
+from langflow.inputs import SecretStrInput, MultilineInput, IntInput, StrInput, DropdownInput, BoolInput
 from langflow.io import Output
 from langflow.schema import Data
 from pydantic import BaseModel, Field
+import aiohttp
 
 
 class BaiduSearchAPIComponent(LCToolComponent):
@@ -29,6 +30,19 @@ class BaiduSearchAPIComponent(LCToolComponent):
             # advanced=True,
             value="http://dhgate-aiagent-tools-service.dhgate/api",
         ),
+        DropdownInput(
+            name="wait_until",
+            display_name="网页等待策略",
+            info="网页等待策略",
+            options=["networkidle", "domcontentloaded", "load"],
+            advanced=True,
+            value="domcontentloaded",
+        ),
+        BoolInput(
+            name="url_only",
+            display_name="是否只返回搜索结果URL，默认为false",
+            value=False,
+        ),
     ]
 
     outputs = [
@@ -41,8 +55,8 @@ class BaiduSearchAPIComponent(LCToolComponent):
 
     def _baidu_search_api(self, query: str) -> list[str]:
         """Run query through BaiduSearch and parse result."""
-        url = f"{self.scrape_api_base}/search_content"
-        payload = json.dumps({"q": query, 'top_k': self.k, "search_engine": "baidu"})
+        url = f"{self.scrape_api_base}/search_content" if not self.url_only else f"{self.scrape_api_base}/search"
+        payload = json.dumps({"q": query, 'top_k': self.k, "search_engine": "baidu", 'wait_until': self.wait_until})
         headers = {
             "Content-Type": "application/json"
         }
@@ -55,8 +69,24 @@ class BaiduSearchAPIComponent(LCToolComponent):
             snippets = response.json()[:self.k]
         return snippets
 
-    def run_model(self) -> Union[Data, list[Data]]:
-        results = self._baidu_search_api(query=self.input_value)
+    async def _abaidu_search_api(self, query: str) -> list[str]:
+        """Run query through BaiduSearch and parse result."""
+        url = f"{self.scrape_api_base}/search_content" if not self.url_only else f"{self.scrape_api_base}/search"
+        payload = json.dumps({"q": query, 'top_k': self.k, "search_engine": "baidu", 'wait_until': self.wait_until})
+        headers = {
+            "Content-Type": "application/json"
+        }
+
+        snippets = []
+        async with aiohttp.ClientSession() as session:
+            async with session.post(url, headers=headers, data=payload) as response:
+                if response.status == 200:
+                    snippets = (await response.json())[:self.k]
+        return snippets
+
+    async def run_model(self) -> Union[Data, list[Data]]:
+        # TODO 组件作为工作流一部分，可以用异步方法；作为agent工具来调用存在问题。
+        results = await self._abaidu_search_api(query=self.input_value)
         # print(f"results: {results}")
         data = [Data(text=res) for res in results if len(res) > 0]
         self.status = data
