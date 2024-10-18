@@ -4,7 +4,6 @@ from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 import httpx
-import requests
 from loguru import logger
 
 from langflow.custom import Component
@@ -136,7 +135,8 @@ class GithubAPIComponent(Component):
         url_parts[4] = urlencode(query)
         return urlunparse(url_parts)
 
-    def make_request_paginated(self, method: str, url: str, headers: dict | None = None, body: dict | None = None, timeout: int = 5) -> Data:
+    async def make_request_paginated(self, client: httpx.AsyncClient, method: str, url: str, headers: dict | None = None,
+                               body: dict | None = None, timeout: int = 5) -> Data:
         method = method.upper()
         if method not in ["GET", "POST", "PATCH", "PUT", "DELETE"]:
             msg = f"Unsupported method: {method}"
@@ -157,7 +157,7 @@ class GithubAPIComponent(Component):
         is_end = False
         while not is_end:
             try:
-                response = requests.request(method, url, json=data, headers=headers, timeout=timeout)
+                response = await client.request(method, url, headers=headers, json=data, timeout=timeout)
                 try:
                     results += response.json()
                 except Exception:  # noqa: BLE001
@@ -218,10 +218,10 @@ class GithubAPIComponent(Component):
 
         url = self.add_query_params(url, query_params)
 
-        if self.is_paginated:
-            result = self.make_request_paginated(method, url, headers, body, timeout)
-        else:
-            async with httpx.AsyncClient() as client:
+        async with httpx.AsyncClient() as client:
+            if self.is_paginated:
+                result = await asyncio.gather(self.make_request_paginated(client, method, url, headers, body, timeout))
+            else:
                 result = await asyncio.gather(self.make_request(client, method, url, headers, body, timeout))
         self.status = result
         return result
