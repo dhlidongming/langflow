@@ -5,7 +5,7 @@ from loguru import logger
 
 from langflow.base.vectorstores.model import LCVectorStoreComponent, check_cached_vector_store
 from langflow.helpers.data import docs_to_data
-from langflow.io import BoolInput, DataInput, HandleInput, IntInput, MultilineInput, StrInput
+from langflow.io import BoolInput, DataInput, HandleInput, IntInput, MultilineInput, StrInput, Output
 from langflow.schema import Data
 from langflow.schema.message import Message
 
