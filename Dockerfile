@@ -26,7 +26,7 @@ RUN apt-get update \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-COPY pyproject.toml README.md gunicorn_config.py /app/
+COPY pyproject.toml README.md /app/
 RUN mkdir ./src
 COPY src/backend ./src/backend
 
@@ -67,6 +67,6 @@ RUN mkdir doc_web_index
 
 ENV PATH="/app/.venv/bin:$PATH"
 
-CMD [ "gunicorn", "langflow.dhgate_deploy_main:create_app", "-c", "gunicorn_config.py" ]
-#CMD [ "uvicorn", "--host", "0.0.0.0", "--port", "80", "--factory", "langflow.dhgate_deploy_main:create_app", "--loop", "asyncio" ]
+#CMD [ "gunicorn", "langflow.dhgate_deploy_main:create_app", "-c", "gunicorn_config.py" ]
+CMD [ "uvicorn", "--host", "0.0.0.0", "--port", "80", "--factory", "langflow.dhgate_deploy_main:create_app", "--loop", "asyncio" ]
 #CMD [ "python", "-m", "langflow", "run", "--timeout", "3600"]
