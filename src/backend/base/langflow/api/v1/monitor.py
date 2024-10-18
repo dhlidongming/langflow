@@ -53,8 +53,11 @@ async def get_messages(
     sender: Annotated[str | None, Query()] = None,
     sender_name: Annotated[str | None, Query()] = None,
     order_by: Annotated[str | None, Query()] = "timestamp",
+    settings_service=Depends(get_settings_service),
 ):
     try:
+        limit = settings_service.settings.db_limit  # set limit to avoid out of memory error
+        session_id = flow_id  # only show default session in playground for now
         stmt = select(MessageTable)
         if flow_id:
             stmt = stmt.where(MessageTable.flow_id == flow_id)
@@ -67,6 +70,8 @@ async def get_messages(
         if order_by:
             col = getattr(MessageTable, order_by).asc()
             stmt = stmt.order_by(col)
+        if limit:
+            stmt = stmt.limit(limit)
         messages = session.exec(stmt)
         return [MessageResponse.model_validate(d, from_attributes=True) for d in messages]
     except Exception as e:
