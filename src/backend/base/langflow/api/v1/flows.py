@@ -340,6 +340,8 @@ def update_flow(
                     public_user_id = session.exec(select(User).where(User.username == 'public')).first()
                     public_user_id = public_user_id.id if public_user_id else None
                     db_flow.user_id = public_user_id
+                else:
+                    db_flow.user_id = current_user.id
 
         session.add(db_flow)
         session.commit()
