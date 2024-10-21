@@ -117,7 +117,7 @@ if __name__ == '__main__':
     uvicorn.run(
         "langflow.dhgate_deploy_main:create_app",
         host="127.0.0.1",
-        port=3001,
+        port=7860,
         workers=1,
         log_level="error",
         reload=False,
