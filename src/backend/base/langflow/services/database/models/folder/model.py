@@ -35,6 +35,7 @@ class Folder(FolderBase, table=True):  # type: ignore[call-arg]
 class FolderCreate(FolderBase):
     components_list: list[UUID] | None = None
     flows_list: list[UUID] | None = None
+    user_id: UUID | None = Field(default=None)
 
 
 class FolderRead(FolderBase):

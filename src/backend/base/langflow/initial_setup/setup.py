@@ -514,7 +514,11 @@ def create_starter_folder(session):
 
 def create_public_folder(session):
     if not folder_exists(session, PUBLIC_FOLDER_NANE):
-        new_folder = FolderCreate(name=PUBLIC_FOLDER_NANE, description=PUBLIC_FOLDER_DESCRIPTION, is_public=True)
+        import uuid
+        public_user = create_super_user(db=session, username='public', password=str(uuid.uuid4()))
+        public_user_id = public_user.id if public_user else None
+        new_folder = FolderCreate(name=PUBLIC_FOLDER_NANE, description=PUBLIC_FOLDER_DESCRIPTION, is_public=True,
+                                  user_id=public_user_id)
         db_folder = Folder.model_validate(new_folder, from_attributes=True)
         session.add(db_folder)
         session.commit()

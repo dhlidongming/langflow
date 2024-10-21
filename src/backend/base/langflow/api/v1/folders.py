@@ -93,6 +93,14 @@ def read_folders(
                 or_(Folder.user_id == current_user.id, Folder.user_id == None)  # noqa: E711
             )
         ).all()
+        if current_user.is_superuser:
+            public_user_id = session.exec(select(User).where(User.username == 'public')).first()
+            public_user_id = public_user_id.id if public_user_id else None
+            folders = session.exec(
+                select(Folder).where(
+                    or_(Folder.user_id == current_user.id, Folder.user_id == public_user_id)  # noqa: E711
+                )
+            ).all()
         folders = [folder for folder in folders if folder.name != STARTER_FOLDER_NAME]
         return sorted(folders, key=lambda x: x.name != DEFAULT_FOLDER_NAME)
     except Exception as e:
@@ -111,7 +119,11 @@ def read_folder(
     search: str = "",
 ):
     try:
-        folder = session.exec(select(Folder).where(Folder.id == folder_id)).first()
+        folder = session.exec(select(Folder).where(Folder.id == folder_id, Folder.user_id == current_user.id)).first()
+        if current_user.is_superuser:
+            public_user_id = session.exec(select(User).where(User.username == 'public')).first()
+            public_user_id = public_user_id.id if public_user_id else None
+            folder = session.exec(select(Folder).where(Folder.id == folder_id, (Folder.user_id == current_user.id) | (Folder.user_id == public_user_id))).first()
     except Exception as e:
         if "No result found" in str(e):
             raise HTTPException(status_code=404, detail="Folder not found") from e
@@ -121,7 +133,12 @@ def read_folder(
         raise HTTPException(status_code=404, detail="Folder not found")
 
     try:
-        stmt = select(Flow).where(Flow.folder_id == folder_id)
+        stmt = select(Flow).where(Flow.folder_id == folder_id, Flow.user_id == current_user.id)
+        if current_user.is_superuser:
+            public_user_id = session.exec(select(User).where(User.username == 'public')).first()
+            public_user_id = public_user_id.id if public_user_id else None
+            stmt = select(Flow).where(Flow.folder_id == folder_id,
+                                      (Flow.user_id == current_user.id) | (Flow.user_id == public_user_id))
 
         if Flow.updated_at is not None:
             stmt = stmt.order_by(Flow.updated_at.desc())  # type: ignore[attr-defined]
