@@ -52,9 +52,9 @@ def create_flow(
         # so we need to check if the name is unique with `like` operator
         # if we find a flow with the same name, we add a number to the end of the name
         # based on the highest number found
-        if session.exec(select(Flow).where(Flow.name == flow.name).where(Flow.user_id == current_user.id)).first():
+        if session.exec(select(Flow).where(Flow.name == flow.name).where((Flow.user_id == current_user.id) | (Flow.user_id == None))).first():
             flows = session.exec(
-                select(Flow).where(Flow.name.like(f"{flow.name} (%")).where(Flow.user_id == current_user.id)  # type: ignore[attr-defined]
+                select(Flow).where(Flow.name.like(f"{flow.name} (%")).where((Flow.user_id == current_user.id) | (Flow.user_id == None))  # type: ignore[attr-defined]
             ).all()
             if flows:
                 extract_number = re.compile(r"\((\d+)\)$")
@@ -71,13 +71,13 @@ def create_flow(
         if (
             flow.endpoint_name
             and session.exec(
-                select(Flow).where(Flow.endpoint_name == flow.endpoint_name).where(Flow.user_id == current_user.id)
+                select(Flow).where(Flow.endpoint_name == flow.endpoint_name).where((Flow.user_id == current_user.id) | (Flow.user_id == None))
             ).first()
         ):
             flows = session.exec(
                 select(Flow)
                 .where(Flow.endpoint_name.like(f"{flow.endpoint_name}-%"))  # type: ignore[union-attr]
-                .where(Flow.user_id == current_user.id)
+                .where((Flow.user_id == current_user.id) | (Flow.user_id == None))
             ).all()
             if flows:
                 # The endpoitn name is like "my-endpoint","my-endpoint-1", "my-endpoint-2"
@@ -98,6 +98,11 @@ def create_flow(
             ).first()
             if default_folder:
                 db_flow.folder_id = default_folder.id
+
+        if db_flow.folder_id is not None:
+            public_folder = session.exec(select(Folder).where(Folder.is_public == True, Folder.id == db_flow.folder_id)).first()
+            if public_folder:
+                db_flow.user_id = None
 
         session.add(db_flow)
         session.commit()
@@ -170,7 +175,7 @@ def read_flows(
                 (Flow.user_id == None) | (Flow.user_id == current_user.id)  # noqa: E711
             )
         else:
-            stmt = select(Flow).where(Flow.user_id == current_user.id)
+            stmt = select(Flow).where((Flow.user_id == current_user.id) | (Flow.user_id == None))
 
         if remove_example_flows:
             stmt = stmt.where(Flow.folder_id != starter_folder_id)
@@ -269,6 +274,13 @@ def update_flow(
             default_folder = session.exec(select(Folder).where(Folder.name == DEFAULT_FOLDER_NAME)).first()
             if default_folder:
                 db_flow.folder_id = default_folder.id
+
+        if db_flow.folder_id is not None:
+            # TODO flow表有约束：user_id和endpoint_name是unique，public目录没有user_id，endpoint重复设置时无法拒绝并报错.
+            public_folder = session.exec(select(Folder).where(Folder.is_public == True, Folder.id == db_flow.folder_id)).first()
+            if public_folder:
+                db_flow.user_id = None
+
         session.add(db_flow)
         session.commit()
         session.refresh(db_flow)

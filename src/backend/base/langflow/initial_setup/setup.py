@@ -40,6 +40,9 @@ from langflow.utils.util import escape_json_dump
 STARTER_FOLDER_NAME = "Starter Projects"
 STARTER_FOLDER_DESCRIPTION = "Starter projects to help you get started in Langflow."
 
+PUBLIC_FOLDER_NANE = "公共项目"
+PUBLIC_FOLDER_DESCRIPTION = "公共项目，可以被所有用户使用。"
+
 # In the folder ./starter_projects we have a few JSON files that represent
 # starter projects. We want to load these into the database so that users
 # can use them as a starting point for their own projects.
@@ -509,6 +512,17 @@ def create_starter_folder(session):
     return session.exec(select(Folder).where(Folder.name == STARTER_FOLDER_NAME)).first()
 
 
+def create_public_folder(session):
+    if not folder_exists(session, PUBLIC_FOLDER_NANE):
+        new_folder = FolderCreate(name=PUBLIC_FOLDER_NANE, description=PUBLIC_FOLDER_DESCRIPTION, is_public=True)
+        db_folder = Folder.model_validate(new_folder, from_attributes=True)
+        session.add(db_folder)
+        session.commit()
+        session.refresh(db_folder)
+        return db_folder
+    return session.exec(select(Folder).where(Folder.name == PUBLIC_FOLDER_NANE)).first()
+
+
 def _is_valid_uuid(val):
     try:
         uuid_obj = UUID(val)
@@ -600,6 +614,7 @@ async def create_or_update_starter_projects(get_all_components_coro: Awaitable[d
         logger.exception("Error loading components")
         raise
     with session_scope() as session:
+        create_public_folder(session)
         new_folder = create_starter_folder(session)
         starter_projects = load_starter_projects()
         delete_start_projects(session, new_folder.id)

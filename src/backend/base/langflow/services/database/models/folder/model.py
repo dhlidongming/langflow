@@ -11,6 +11,7 @@ from langflow.services.database.models.user.model import User
 class FolderBase(SQLModel):
     name: str = Field(index=True)
     description: str | None = Field(default=None, sa_column=Column(Text))
+    is_public: bool | None = Field(default=False)
 
 
 class Folder(FolderBase, table=True):  # type: ignore[call-arg]
