@@ -17,7 +17,7 @@ from langchain_core.documents import Document
 
 
 class APIRequestComponent(Component):
-    display_name = "API Request"
+    display_name = "API请求"
     description = (
         "此组件允许发送 HTTP 请求并返回响应。"
         "它支持 GET、POST、PATCH 和 PUT 方法，并且可以接受标头和正文数据作为输入。"

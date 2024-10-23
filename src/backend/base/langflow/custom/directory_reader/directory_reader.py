@@ -46,7 +46,7 @@ class DirectoryReader:
 
         self.exclude_files = {
             'assemblyai': ['*'],
-            'data': ['Directory.py', 'File.py', 'GoogleDrive.py', 'Gmail.py', 'GoogleDriveSearch.py'],
+            'data': ['Directory.py', 'File.py', 'GoogleDrive.py', 'Gmail.py', 'GoogleDriveSearch.py', 'APIRequest.py'],
             'documentloaders': ['Confluence.py', 'Unstructured.py'],
             'embeddings': ['AIMLEmbeddings.py', 'AmazonBedrockEmbeddings.py', 'AstraVectorize.py',
                            'AzureOpenAIEmbeddings.py', 'CohereEmbeddings.py', 'GoogleGenerativeAIEmbeddings.py',
