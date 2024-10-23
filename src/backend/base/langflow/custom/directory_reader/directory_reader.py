@@ -68,6 +68,9 @@ class DirectoryReader:
             'astra_assistants': ['*'],
             'vectorstores': ['*'],
         }
+        self.include_files = {
+            'vectorstores': ['Qdrant.py']
+        }
 
     def get_safe_path(self):
         """Check if the path is valid and return it, or None if it's not."""
@@ -144,7 +147,10 @@ class DirectoryReader:
             if file_path.parent.parent.name == 'components':
                 if file_path.parent.name in self.exclude_files:
                     exclude_files = self.exclude_files[file_path.parent.name]
-                    if '*' in exclude_files or file_path.name in exclude_files:
+                    include_files = self.include_files.get(file_path.parent.name, [])
+                    if file_path.name in exclude_files:
+                        continue
+                    if '*' in exclude_files and file_path.name not in include_files:
                         continue
 
             # The other condtion is that it should be

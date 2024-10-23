@@ -15,7 +15,7 @@ class FaissVectorStoreComponent(LCVectorStoreComponent):
     FAISS Vector Store with search capabilities
     """
 
-    display_name: str = "MyFAISS"
+    display_name: str = "FAISS"
     description: str = "FAISS Vector Store with search capabilities"
     documentation = "https://python.langchain.com/docs/modules/data_connection/vectorstores/integrations/faiss"
     name = "FAISS"

@@ -8,7 +8,7 @@ RUN cd /frontend && npm install
 
 RUN cd /frontend && npm run build
 
-FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim AS builder
+FROM ghcr.io/astral-sh/uv:python3.12-bookworm AS builder
 
 ENV TZ=Asia/Shanghai
 
