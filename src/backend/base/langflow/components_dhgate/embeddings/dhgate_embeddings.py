@@ -43,7 +43,7 @@ class DHGateEmbeddingsComponent(LCModelComponent):
     ]
 
     def build_embeddings(self) -> Embeddings:
-        api_key = self.variables('dhgate-llm-api-key', '')
+        api_key = self.variables('dhgate-llm-api-key', 'api_key')
         return MistralAIEmbeddings(
             api_key=api_key,
             model=self.model,
