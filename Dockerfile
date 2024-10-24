@@ -38,7 +38,6 @@ RUN mv ./src/backend/langflow/version ./langflow/
 
 COPY --from=builder-base-frontend /frontend/build ./langflow/frontend
 
-ENV LANGFLOW_DATABASE_URL postgresql://dh_aiagent:dh_aiagent@172.22.100.175:5432/dh_aiagent
 ENV LANGFLOW_AUTO_LOGIN False
 ENV LANGFLOW_HOST=0.0.0.0
 ENV LANGFLOW_PORT=80
@@ -67,6 +66,10 @@ RUN mkdir doc_web_index
 
 ENV PATH="/app/.venv/bin:$PATH"
 
+COPY entrypoint.sh ./
+RUN chmod +x entrypoint.sh
+CMD [ "./entrypoint.sh" ]
+
 #CMD [ "gunicorn", "langflow.dhgate_deploy_main:create_app", "-c", "gunicorn_config.py" ]
-CMD [ "uvicorn", "--host", "0.0.0.0", "--port", "80", "--factory", "langflow.dhgate_deploy_main:create_app", "--loop", "asyncio" ]
+#CMD [ "uvicorn", "--host", "0.0.0.0", "--port", "80", "--factory", "langflow.dhgate_deploy_main:create_app", "--loop", "asyncio" ]
 #CMD [ "python", "-m", "langflow", "run", "--timeout", "3600"]

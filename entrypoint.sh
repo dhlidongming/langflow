@@ -1,0 +1,16 @@
+#!/bin/bash
+
+if [ -z "$DEPLOY_ENV_CODE" ]; then
+    echo "DEPLOY_ENV_CODE is not set"
+fi
+
+if [ "$DEPLOY_ENV_CODE" = "qa" ]; then
+    export SENTRY_ENVIRONMENT = "$DEPLOY_ENV_CODE"
+    export LANGFLOW_DATABASE_URL="postgresql://dh_aiagent:dh_aiagent@172.22.100.175:5432/dh_aiagent"
+elif [ "$DEPLOY_ENV_CODE" = "prod-jxq-multilang" ]; then
+    export SENTRY_ENVIRONMENT = "$DEPLOY_ENV_CODE"
+else
+    echo "local debug"
+fi
+
+uvicorn --host 0.0.0.0 --port 80 --factory langflow.dhgate_deploy_main:create_app --loop asyncio

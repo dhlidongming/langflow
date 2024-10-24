@@ -69,7 +69,7 @@ class DirectoryReader:
             'vectorstores': ['*'],
         }
         self.include_files = {
-            'vectorstores': ['Qdrant.py']
+            'vectorstores': []
         }
 
     def get_safe_path(self):
