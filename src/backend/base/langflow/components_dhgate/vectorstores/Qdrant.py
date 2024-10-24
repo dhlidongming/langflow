@@ -30,7 +30,7 @@ class QdrantVectorStoreComponent(LCVectorStoreComponent):
         BoolInput(name="is_new_collection", display_name="新建 Collection", refresh_button=True, value=True,
                   real_time_refresh=True, advanced=True),
         MultilineInput(name="collection_name", display_name="新Collection名称"),
-        StrInput(name="host", display_name="Host", value="172.19.80.149", advanced=True),
+        StrInput(name="host", display_name="Host", value="milvus.jxq.dhgateinternal.com", advanced=True),
         IntInput(name="port", display_name="Port", value=32760, advanced=True),
         IntInput(name="grpc_port", display_name="gRPC Port", value=32761, advanced=True),
         SecretStrInput(name="api_key", load_from_db=False, display_name="API Key", advanced=True),
