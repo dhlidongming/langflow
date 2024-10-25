@@ -250,7 +250,7 @@ class APIRequestComponent(Component):
         headers = self.headers or {}
         body = self.body or {}
         timeout = self.timeout
-        query_params = self.query_params.data if self.query_params else {}
+        query_params = self.query_params if self.query_params else {}
 
         if isinstance(headers, Data):
             headers = headers.data
