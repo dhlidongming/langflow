@@ -9,7 +9,7 @@ from loguru import logger
 from langflow.base.curl.parse import parse_context
 from langflow.custom import Component
 from langflow.field_typing.range_spec import RangeSpec
-from langflow.io import DataInput, DropdownInput, IntInput, MultilineInput, NestedDictInput, Output, DictInput, StrInput
+from langflow.io import DataInput, DropdownInput, IntInput, MultilineInput, NestedDictInput, Output, DictInput, BoolInput
 from langflow.schema import Data
 from langflow.schema.message import Message
 from langflow.schema.dotdict import dotdict
@@ -100,6 +100,12 @@ class APIRequestComponent(Component):
             advanced=True,
             info="The timeout to use for the request.",
         ),
+        BoolInput(
+            name="is_paginated",
+            display_name="是否翻页",
+            info="如果为True，则会自动处理分页结果并返回所有数据。",
+            value=True,
+        ),
     ]
 
     outputs = [
@@ -185,7 +191,7 @@ class APIRequestComponent(Component):
             headers: dict | None = None,
             body: dict | None = None,
             timeout: int = 5,
-    ) -> Data:
+    ) -> dict:
         method = method.upper()
         if method not in {"GET", "POST", "PATCH", "PUT", "DELETE"}:
             msg = f"Unsupported method: {method}"
@@ -209,40 +215,93 @@ class APIRequestComponent(Component):
             except Exception:  # noqa: BLE001
                 logger.opt(exception=True).debug("Error decoding JSON response")
                 result = response.text
-            output_filter = self.output_filter or {}
-            output_filter = {k: v for k, v in output_filter.items() if k != '' and v != ''}
-            if len(output_filter) > 0:
-                result_dict = {}
-                for filed, field_alias in output_filter.items():
-                    result_dict[field_alias] = self.response_filter(result, filed)
-                result = result_dict
-            return Data(
-                data={
+            return {
                     "source": url,
                     "headers": headers,
                     "status_code": response.status_code,
                     "result": result,
-                },
-            )
+                }
         except httpx.TimeoutException:
-            return Data(
-                data={
+            return {
                     "source": url,
                     "headers": headers,
                     "status_code": 408,
                     "error": "Request timed out",
-                },
-            )
+                }
         except Exception as exc:  # noqa: BLE001
             logger.opt(exception=True).debug(f"Error making request to {url}")
-            return Data(
-                data={
+            return {
                     "source": url,
                     "headers": headers,
                     "status_code": 500,
                     "error": str(exc),
-                },
-            )
+                }
+
+    async def _make_request_paginated(self, client: httpx.AsyncClient, method: str, url: str,
+                                      headers: dict | None = None, body: dict | None = None, timeout: int = 5) -> dict:
+        method = method.upper()
+        if method not in {"GET", "POST", "PATCH", "PUT", "DELETE"}:
+            msg = f"Unsupported method: {method}"
+            raise ValueError(msg)
+
+        if isinstance(body, str) and body:
+            try:
+                body = json.loads(body)
+            except Exception as e:
+                msg = f"Error decoding JSON data: {e}"
+                logger.exception(msg)
+                body = None
+                raise ValueError(msg) from e
+
+        data = body or None
+
+        results = []
+        is_end = False
+        while not is_end:
+            try:
+                response = await client.request(method, url, headers=headers, json=data, timeout=timeout)
+                try:
+                    result = response.json()
+                    if isinstance(result, list):
+                        results += result
+                    else:
+                        results.append(result)
+                except Exception:  # noqa: BLE001
+                    logger.opt(exception=True).debug("Error decoding JSON response")
+                    results.append(response.text)
+
+                try:
+                    links = response.headers['link']
+                    links = links.split(',')
+                    next_url = [l.split(';')[0].strip(' <>') for l in links if
+                                l.split(';')[-1].split('=')[-1] == '"next"']
+                    if len(next_url) == 0:
+                        break
+                    url = next_url[0]
+                except Exception:  # noqa: BLE001
+                    is_end = True
+                    logger.opt(exception=True).debug("Error decoding headers")
+            except httpx.TimeoutException:
+                return {
+                        "source": url,
+                        "headers": headers,
+                        "status_code": 408,
+                        "error": "Request timed out",
+                    }
+            except Exception as exc:  # noqa: BLE001
+                logger.opt(exception=True).debug(f"Error making request to {url}")
+                return {
+                        "source": url,
+                        "headers": headers,
+                        "status_code": 500,
+                        "error": str(exc),
+                    }
+        return {
+                "source": url,
+                "headers": headers,
+                "status_code": 200,
+                "result": results,
+            }
 
     async def make_request(self) -> Data:
         method = self.method
@@ -275,7 +334,21 @@ class APIRequestComponent(Component):
         url = self.add_query_params(url, query_params)
 
         async with httpx.AsyncClient() as client:
-            result = await self._make_request(client, method, url, headers, body, timeout)
+            if self.is_paginated:
+                result = await self._make_request_paginated(client, method, url, headers, body, timeout)
+            else:
+                result = await self._make_request(client, method, url, headers, body, timeout)
+
+        # filter output
+        output_filter = self.output_filter or {}
+        output_filter = {k: v for k, v in output_filter.items() if k != '' and v != ''}
+        if len(output_filter) > 0:
+            result_dict = {}
+            for filed, field_alias in output_filter.items():
+                result_dict[field_alias] = self.response_filter(result['result'], filed)
+            result['result'] = result_dict
+
+        result = Data(data=result)
         self.status = result
         return result
 
