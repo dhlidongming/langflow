@@ -136,20 +136,21 @@ class APIRequestComponent(Component):
 
     def response_filter(self, response, select_fields):
         current_field, *other_fields = select_fields.split('.')
-        if isinstance(response, dict):
+        if isinstance(response, list):
+            response = [self.response_filter(r, select_fields) for r in response]
+            response = [r for r in response if r != '']
+            return response
+        elif isinstance(response, dict):
             if current_field in response:
                 response = response[current_field]
             else:
                 return ''
-        elif isinstance(response, list):
-            response = [self.response_filter(r, select_fields) for r in response]
-            response = [r for r in response if r != '']
+            if len(other_fields) == 0:
+                return response
+            else:
+                return self.response_filter(response, '.'.join(other_fields))
         else:
             raise TypeError(f"{response} type {type(response)} is not supported")
-        if len(other_fields) == 0:
-            return response
-        else:
-            return self.response_filter(response, '.'.join(other_fields))
 
     def get_dict_from_dictinput(self, dict_input):
         # TODO DictInput与不同类型输出连接，接收到数据可能有多种类型，分别进行处理。
