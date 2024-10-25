@@ -57,10 +57,10 @@ class APIRequestComponent(Component):
             info="要附加到 URL 的查询参数。",
             input_types=["Data"],
         ),
-        StrInput(
+        DictInput(
             name="output_filter",
             display_name="Output JSON Filter",
-            info="选择要从输出json中提取的字段。如果留空，则返回整个响应。",
+            info="选择要从输出json中提取的字段。如果留空，则返回整个响应。key为结果json的key, value为要返回的字段名称。",
             is_list=True,
         ),
         IntInput(
@@ -208,13 +208,12 @@ class APIRequestComponent(Component):
             except Exception:  # noqa: BLE001
                 logger.opt(exception=True).debug("Error decoding JSON response")
                 result = response.text
-            if isinstance(self.output_filter, list):
-                self.output_filter = [i for i in self.output_filter if len(i) > 0]
-            if self.output_filter and len(self.output_filter) > 0:
-                logger.error(f"{self.output_filter=}")
+            output_filter = self.output_filter or {}
+            output_filter = {k: v for k, v in output_filter.items() if k != '' and v != ''}
+            if len(output_filter) > 0:
                 result_dict = {}
-                for filed in self.output_filter:
-                    result_dict[filed] = self.response_filter(result, filed)
+                for filed, field_alias in output_filter.items():
+                    result_dict[field_alias] = self.response_filter(result, filed)
                 result = result_dict
             return Data(
                 data={
