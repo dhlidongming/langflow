@@ -35,12 +35,12 @@ class ConditionComponent(Component):
             value=False,
             advanced=True,
         ),
-        MessageInput(
+        MessageTextInput(
             name="true_message",
             display_name="True Message",
             info="条件为True时输出文本",
         ),
-        MessageInput(
+        MessageTextInput(
             name="false_message",
             display_name="False Message",
             info="条件为False时输出文本",
@@ -73,26 +73,32 @@ class ConditionComponent(Component):
     def true_response(self) -> Message:
         result = self.evaluate_condition(self.input_text, self.match_text, self.operator, self.case_sensitive)
         if result:
-            self.status = self.true_message
-            return self.true_message
+            result = Message(text=self.true_message)
+            self.status = result
+            return result
         else:
+            self.status = None
             self.stop("true_result")
             return None  # type: ignore
 
     def false_response(self) -> Message:
         result = self.evaluate_condition(self.input_text, self.match_text, self.operator, self.case_sensitive)
         if not result:
-            self.status = self.false_message
-            return self.false_message
+            result = Message(text=self.false_message)
+            self.status = result
+            return result
         else:
+            self.status = None
             self.stop("false_result")
             return None  # type: ignore
 
     def message_response(self) -> Message:
         result = self.evaluate_condition(self.input_text, self.match_text, self.operator, self.case_sensitive)
         if result:
-            self.status = self.true_message
-            return self.true_message
+            result = Message(text=self.true_message)
+            self.status = result
+            return result
         else:
-            self.status = self.false_message
-            return self.false_message
+            result = Message(text=self.false_message)
+            self.status = result
+            return result
