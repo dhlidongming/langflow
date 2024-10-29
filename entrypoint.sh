@@ -16,6 +16,4 @@ else
     echo "local debug"
 fi
 
-cd langflow && alembic upgrade head && cd .. # alembic migrate in new environment
-
 uvicorn --host 0.0.0.0 --port 80 --factory langflow.dhgate_deploy_main:create_app --loop asyncio
