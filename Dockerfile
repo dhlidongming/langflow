@@ -65,8 +65,6 @@ RUN mkdir doc_web_index
 
 ENV PATH="/app/.venv/bin:$PATH"
 
-RUN cd langflow && alembic upgrade head # alembic migrate in new environment
-
 COPY entrypoint.sh ./
 RUN chmod +x entrypoint.sh
 CMD [ "./entrypoint.sh" ]
