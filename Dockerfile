@@ -61,11 +61,11 @@ ENV LANGFLOW_WORKER_TIMEOUT=3600
 ENV LANGFLOW_COMPONENTS_PATH=langflow/components_dhgate
 ENV SENTRY_DSN="https://a72c2a7c7806a8f3c08d922f2eef4627@sentry.dhgate.com/3047"
 
-RUN cd langflow && alembic upgrade head # alembic migrate in new environment
-
 RUN mkdir doc_web_index
 
 ENV PATH="/app/.venv/bin:$PATH"
+
+RUN cd langflow && alembic upgrade head # alembic migrate in new environment
 
 COPY entrypoint.sh ./
 RUN chmod +x entrypoint.sh
