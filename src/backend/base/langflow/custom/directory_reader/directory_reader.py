@@ -67,6 +67,7 @@ class DirectoryReader:
                       'AstraDBTool.py'],
             'astra_assistants': ['*'],
             'vectorstores': ['*'],
+            'prototypes': ['CreateData.py']
         }
         self.include_files = {
             'vectorstores': []
