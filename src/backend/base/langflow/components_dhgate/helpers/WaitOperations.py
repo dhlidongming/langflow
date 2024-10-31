@@ -11,13 +11,13 @@ class WaitComponent(Component):
     name = "WaitComponent"
 
     inputs = [
-        MessageTextInput(name="input_1", display_name="Input 1", value=""),
-        MessageTextInput(name="input_2", display_name="Input 2", value=""),
-        MessageTextInput(name="return_text", display_name="Return", value=""),
+        MessageTextInput(name="input_1", display_name="输入 1", value=""),
+        MessageTextInput(name="input_2", display_name="输入 2", value=""),
+        MessageTextInput(name="return_text", display_name="返回文本", value=""),
     ]
 
     outputs = [
-        Output(display_name="Output", name="output", method="build_output"),
+        Output(display_name="输出文本", name="output", method="build_output"),
     ]
 
     def build_output(self) -> Message:

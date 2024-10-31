@@ -7,13 +7,13 @@ import json
 
 
 class CombineDataComponent(Component):
-    display_name = "合并Data"
-    description = "根据传入的Key，将多个Data object合并为一个Data object。"
+    display_name = "合并（merge）Data"
+    description = "根据传入的主键，将多个Data object合并为一个Data object。"
     name = "CombineDataComponent"
 
     inputs = [
-        DataInput(name="data", is_list=True, display_name="输入Data"),
-        StrInput(name='key', display_name='Key')
+        DataInput(name="data列表", info="输入Data列表，可以将多个Data连接到此节点", is_list=True, display_name="输入Data"),
+        StrInput(name='key', display_name='主键')
     ]
 
     outputs = [

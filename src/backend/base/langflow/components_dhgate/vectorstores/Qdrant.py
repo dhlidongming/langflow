@@ -21,7 +21,7 @@ from langflow.schema.dotdict import dotdict
 
 
 class QdrantVectorStoreComponent(LCVectorStoreComponent):
-    display_name = "Qdrant"
+    display_name = "Qdrant向量库"
     description = "具有搜索功能的Qdrant向量存储"
     documentation = "https://python.langchain.com/docs/modules/data_connection/vectorstores/integrations/qdrant"
     icon = "Qdrant"

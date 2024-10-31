@@ -12,7 +12,7 @@ from langflow.schema import Data, dotdict
 
 
 class IterationFlowComponent(Component):
-    display_name = "Iteration"
+    display_name = "循环执行flow"
     description = "选择flow，迭代执行数据"
     name = "IterationFlow"
 

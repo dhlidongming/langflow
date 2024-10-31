@@ -7,15 +7,15 @@ import json
 
 
 class JoinDataComponent(Component):
-    display_name = "JoinData"
-    description = "根据传入的Key，将多个Data object合并为一个Data object。"
+    display_name = "合并（Join）Data"
+    description = "根据传入的主键，将多个Data object合并为一个Data object。"
     name = "JoinDataComponent"
 
     inputs = [
         DataInput(name="data1", display_name="输入Data1", is_list=True),
         DataInput(name="data2", display_name="输入Data2", is_list=True),
-        StrInput(name='key1', display_name='Key1'),
-        StrInput(name='key2', display_name='Key2'),
+        StrInput(name='key1', display_name='输入1的主键'),
+        StrInput(name='key2', display_name='输入2的主键'),
         DropdownInput(name='join_type', display_name='join方法', options=['inner', 'left', 'right', 'full']),
     ]
 

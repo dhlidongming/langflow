@@ -12,7 +12,7 @@ class ConditionComponent(Component):
     inputs = [
         MessageTextInput(
             name="input_text",
-            display_name="Input Text",
+            display_name="输入文本",
             info="The primary text input for the operation.",
         ),
         DropdownInput(
@@ -25,32 +25,32 @@ class ConditionComponent(Component):
         ),
         MessageTextInput(
             name="match_text",
-            display_name="Match Text",
+            display_name="匹配文本",
             info="The text input to compare against.",
         ),
         BoolInput(
             name="case_sensitive",
-            display_name="Case Sensitive",
+            display_name="区分大小写",
             info="If true, the comparison will be case sensitive.",
             value=False,
             advanced=True,
         ),
         MessageTextInput(
             name="true_message",
-            display_name="True Message",
+            display_name="True 消息",
             info="条件为True时输出文本",
         ),
         MessageTextInput(
             name="false_message",
-            display_name="False Message",
+            display_name="False 消息",
             info="条件为False时输出文本",
         ),
     ]
 
     outputs = [
-        Output(display_name="True", name="true_result", method="true_response"),
-        Output(display_name="False", name="false_result", method="false_response"),
-        Output(display_name="Response Message", name="response_message", method="message_response"),
+        Output(display_name="True 消息", name="true_result", method="true_response"),
+        Output(display_name="False 消息", name="false_result", method="false_response"),
+        Output(display_name="响应消息", name="response_message", method="message_response"),
     ]
 
     def evaluate_condition(self, input_text: str, match_text: str, operator: str, case_sensitive: bool) -> bool:

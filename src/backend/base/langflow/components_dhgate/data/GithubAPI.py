@@ -13,7 +13,7 @@ from langflow.schema.dotdict import dotdict
 
 
 class GithubAPIComponent(Component):
-    display_name = "Github API"
+    display_name = "Github API请求"
     description = (
         "允许您使用GitHub API执行各种操作。"
     )

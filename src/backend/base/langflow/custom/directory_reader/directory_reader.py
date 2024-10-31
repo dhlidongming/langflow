@@ -45,6 +45,7 @@ class DirectoryReader:
         self.compress_code_field = compress_code_field
 
         self.exclude_files = {
+            'agents': ['ToolCallingAgent.py'],
             'assemblyai': ['*'],
             'data': ['Directory.py', 'File.py', 'GoogleDrive.py', 'Gmail.py', 'GoogleDriveSearch.py', 'APIRequest.py'],
             'documentloaders': ['Confluence.py', 'Unstructured.py'],
@@ -52,14 +53,15 @@ class DirectoryReader:
                            'AzureOpenAIEmbeddings.py', 'CohereEmbeddings.py', 'GoogleGenerativeAIEmbeddings.py',
                            'HuggingFaceInferenceAPIEmbeddings.py', 'MistalAIEmbeddings.py', 'NVIDIAEmbeddings.py',
                            'OllamaEmbeddings.py', 'OpenAIEmbeddings.py', 'VertexAIEmbeddings.py'],
-            'helpers': ['CSVtoData.py', 'JSONtoData.py'],
-            'langchain_utilities': ['FirecrawlCrawlApi.py', 'FirecrawlScrapeApi.py', 'SpiderTool.py'],
+            'helpers': ['CSVtoData.py', 'JSONtoData.py', 'Memory.py', 'ParseJSONData.py', 'CustomComponent.py',
+                        'ParseData.py', 'StoreMessage.py'],
+            'langchain_utilities': ['*'],
             'memories': ['*'],
             'models': ['*'],
             'Notion': ['*'],
-            'prompts': ['LangChainHubPrompt.py'],
+            'prompts': ['LangChainHubPrompt.py', 'Prompt.py'],
             'retrievers': ['AmazonKendra.py', 'CohereRerank.py', 'MetalRetriever.py', 'NvidiaRerank.py',
-                           'VectaraSelfQueryRetriver.py'],
+                           'VectaraSelfQueryRetriver.py', 'MultiQueryRetriever.py', 'VectorStoreRetriever.py'],
             'toolkits': ['ComposioAPI.py', 'Metaphor.py'],
             'tools': ['BingSearchAPI.py', 'DuckDuckGoSearchRun.py', 'GleanSearchAPI.py', 'GoogleSearchAPI.py',
                       'GoogleSerperAPI.py', 'RetrieverTool.py', 'SearchAPI.py', 'SearXNGTool.py', 'SerpAPI.py',
@@ -67,7 +69,8 @@ class DirectoryReader:
                       'AstraDBTool.py'],
             'astra_assistants': ['*'],
             'vectorstores': ['*'],
-            'prototypes': ['CreateData.py']
+            'prototypes': ['CreateData.py', 'FlowTool.py', 'Listen.py', 'Notify.py', 'SQLExecutor.py',
+                           'UpdateData.py', ]
         }
         self.include_files = {
             'vectorstores': []
