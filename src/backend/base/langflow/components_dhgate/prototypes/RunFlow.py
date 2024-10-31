@@ -31,25 +31,25 @@ class RunFlowComponent(Component):
     inputs = [
         MessageTextInput(
             name="input_value",
-            display_name="输入值",  # "Input Value" translated to Chinese
-            info="要由flow处理的输入值。",  # "The input value to be processed by the flow." translated to Chinese
+            display_name="输入值",
+            info="要由flow处理的输入值。",
         ),
         DropdownInput(
             name="flow_name",
-            display_name="Flow名称",  # "Flow Name" translated to Chinese
-            info="要运行的Flow的名称。",  # "The name of the flow to run." translated to Chinese
+            display_name="Flow名称",
+            info="要运行的Flow的名称。",
             options=[],
             refresh_button=True,
         ),
         NestedDictInput(
             name="tweaks",
-            display_name="调整",  # "Tweaks" translated to Chinese
-            info="应用于flow的调整。",  # "Tweaks to apply to the flow." translated to Chinese
+            display_name="tweaks",
+            info="应用于flow的参数。",
         ),
     ]
 
     outputs = [
-        Output(display_name="运行输出", name="run_outputs", method="generate_results"),  # "Run Outputs" translated to Chinese
+        Output(display_name="运行输出", name="run_outputs", method="generate_results"),
     ]
 
     async def generate_results(self) -> list[Data]:

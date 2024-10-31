@@ -18,34 +18,34 @@ class UpdateDataComponent(Component):
     inputs = [
         DataInput(
             name="old_data",
-            display_name="Data",
-            info="The record to update.",
+            display_name="输入Data",
+            info="要更新的记录。",
             is_list=False,
         ),
         IntInput(
             name="number_of_fields",
-            display_name="Number of Fields",
-            info="Number of fields to be added to the record.",
+            display_name="字段数量",
+            info="要添加到数据的字段数量。",
             real_time_refresh=True,
             value=0,
             range_spec=RangeSpec(min=1, max=15, step=1, step_type="int"),
         ),
         MessageTextInput(
             name="text_key",
-            display_name="Text Key",
-            info="Key that identifies the field to be used as the text content.",
+            display_name="文本键",
+            info="标识要用作文本内容的字段的键。",
             advanced=True,
         ),
         BoolInput(
             name="text_key_validator",
-            display_name="Text Key Validator",
+            display_name="文本键验证器",
             advanced=True,
-            info="If enabled, checks if the given 'Text Key' is present in the given 'Data'.",
+            info="如果启用，将检查所给的“文本键”是否存在于所给的“数据”中。",
         ),
     ]
 
     outputs = [
-        Output(display_name="Data", name="data", method="build_data"),
+        Output(display_name="输出Data", name="data", method="build_data"),
     ]
 
     def update_build_config(self, build_config: dotdict, field_value: Any, field_name: str | None = None):

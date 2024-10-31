@@ -70,7 +70,7 @@ class DirectoryReader:
             'astra_assistants': ['*'],
             'vectorstores': ['*'],
             'prototypes': ['CreateData.py', 'FlowTool.py', 'Listen.py', 'Notify.py', 'SQLExecutor.py',
-                           'UpdateData.py', ]
+                           'UpdateData.py', 'RunFlow.py', 'SubFlow.py']
         }
         self.include_files = {
             'vectorstores': []
