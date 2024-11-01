@@ -58,10 +58,7 @@ class DatabaseService(Service):
                 "timeout": self.settings_service.settings.db_connect_timeout,
             }
         else:
-            connect_args = {
-                "pool_pre_ping": True,
-                "pool_recycle": 3600
-            }
+            connect_args = {}
         try:
             # register the event listener for sqlite as part of this class.
             # Using decorator will make the method not able to use self
@@ -69,6 +66,8 @@ class DatabaseService(Service):
 
             return create_engine(
                 self.database_url,
+                pool_pre_ping=True,
+                pool_recycle=3600,
                 connect_args=connect_args,
                 pool_size=self.settings_service.settings.pool_size,
                 max_overflow=self.settings_service.settings.max_overflow,
