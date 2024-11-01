@@ -58,7 +58,10 @@ class DatabaseService(Service):
                 "timeout": self.settings_service.settings.db_connect_timeout,
             }
         else:
-            connect_args = {}
+            connect_args = {
+                "pool_pre_ping": True,
+                "pool_recycle": 3600
+            }
         try:
             # register the event listener for sqlite as part of this class.
             # Using decorator will make the method not able to use self
