@@ -28,7 +28,7 @@ class QdrantVectorStoreComponent(LCVectorStoreComponent):
 
     inputs = [
         BoolInput(name="is_new_collection", display_name="新建 Collection", refresh_button=True, value=True,
-                  real_time_refresh=True, advanced=True),
+                  real_time_refresh=True),
         MultilineInput(name="collection_name", display_name="新Collection名称"),
         StrInput(name="host", display_name="Host", value="milvus.jxq.dhgateinternal.com", advanced=True),
         IntInput(name="port", display_name="Port", value=32760, advanced=True),
