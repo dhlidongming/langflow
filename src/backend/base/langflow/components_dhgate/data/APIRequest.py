@@ -104,7 +104,7 @@ class APIRequestComponent(Component):
             name="is_paginated",
             display_name="是否翻页",
             info="如果为True，则会自动处理分页结果并返回所有数据。",
-            value=True,
+            value=False,
         ),
     ]
 
@@ -316,6 +316,9 @@ class APIRequestComponent(Component):
 
         if isinstance(body, Data):
             body = body.data
+
+        if isinstance(query_params, Data):
+            query_params = query_params.data
 
         for key in self._attributes:
             if key.startswith('param_') and key.endswith('_key'):
