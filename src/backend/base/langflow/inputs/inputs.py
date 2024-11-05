@@ -402,7 +402,7 @@ class DictInput(BaseInputMixin, ListableInputMixin, InputTraceMixin):
     """
 
     field_type: SerializableFieldTypes = FieldTypes.DICT
-    value: dict | None = {}
+    value: dict | list[dict] | None = {}
 
 
 class DropdownInput(BaseInputMixin, DropDownMixin, MetadataTraceMixin):
