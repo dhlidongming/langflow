@@ -1,0 +1,1062 @@
+{
+  "data": {
+    "edges": [
+      {
+        "animated": false,
+        "className": "",
+        "data": {
+          "sourceHandle": {
+            "dataType": "TextInput",
+            "id": "TextInput-k2BMs",
+            "name": "text",
+            "output_types": [
+              "Message"
+            ]
+          },
+          "targetHandle": {
+            "fieldName": "field_1_key",
+            "id": "CreateData-F2b8x",
+            "inputTypes": [
+              "Message",
+              "Data"
+            ],
+            "type": "dict"
+          }
+        },
+        "id": "reactflow__edge-TextInput-k2BMs{œdataTypeœ:œTextInputœ,œidœ:œTextInput-k2BMsœ,œnameœ:œtextœ,œoutput_typesœ:[œMessageœ]}-CreateData-F2b8x{œfieldNameœ:œfield_1_keyœ,œidœ:œCreateData-F2b8xœ,œinputTypesœ:[œMessageœ,œDataœ],œtypeœ:œdictœ}",
+        "source": "TextInput-k2BMs",
+        "sourceHandle": "{œdataTypeœ: œTextInputœ, œidœ: œTextInput-k2BMsœ, œnameœ: œtextœ, œoutput_typesœ: [œMessageœ]}",
+        "target": "CreateData-F2b8x",
+        "targetHandle": "{œfieldNameœ: œfield_1_keyœ, œidœ: œCreateData-F2b8xœ, œinputTypesœ: [œMessageœ, œDataœ], œtypeœ: œdictœ}"
+      },
+      {
+        "animated": false,
+        "className": "",
+        "data": {
+          "sourceHandle": {
+            "dataType": "CreateData",
+            "id": "CreateData-F2b8x",
+            "name": "data",
+            "output_types": [
+              "Data"
+            ]
+          },
+          "targetHandle": {
+            "fieldName": "query_params",
+            "id": "APIRequest-TLjZ1",
+            "inputTypes": [
+              "Data"
+            ],
+            "type": "NestedDict"
+          }
+        },
+        "id": "reactflow__edge-CreateData-F2b8x{œdataTypeœ:œCreateDataœ,œidœ:œCreateData-F2b8xœ,œnameœ:œdataœ,œoutput_typesœ:[œDataœ]}-APIRequest-TLjZ1{œfieldNameœ:œquery_paramsœ,œidœ:œAPIRequest-TLjZ1œ,œinputTypesœ:[œDataœ],œtypeœ:œNestedDictœ}",
+        "source": "CreateData-F2b8x",
+        "sourceHandle": "{œdataTypeœ: œCreateDataœ, œidœ: œCreateData-F2b8xœ, œnameœ: œdataœ, œoutput_typesœ: [œDataœ]}",
+        "target": "APIRequest-TLjZ1",
+        "targetHandle": "{œfieldNameœ: œquery_paramsœ, œidœ: œAPIRequest-TLjZ1œ, œinputTypesœ: [œDataœ], œtypeœ: œNestedDictœ}"
+      },
+      {
+        "animated": false,
+        "className": "",
+        "data": {
+          "sourceHandle": {
+            "dataType": "APIRequest",
+            "id": "APIRequest-TLjZ1",
+            "name": "data",
+            "output_types": [
+              "Data"
+            ]
+          },
+          "targetHandle": {
+            "fieldName": "input_value",
+            "id": "ParseJSONData-RxrpJ",
+            "inputTypes": [
+              "Message",
+              "Data"
+            ],
+            "type": "other"
+          }
+        },
+        "id": "reactflow__edge-APIRequest-TLjZ1{œdataTypeœ:œAPIRequestœ,œidœ:œAPIRequest-TLjZ1œ,œnameœ:œdataœ,œoutput_typesœ:[œDataœ]}-ParseJSONData-RxrpJ{œfieldNameœ:œinput_valueœ,œidœ:œParseJSONData-RxrpJœ,œinputTypesœ:[œMessageœ,œDataœ],œtypeœ:œotherœ}",
+        "source": "APIRequest-TLjZ1",
+        "sourceHandle": "{œdataTypeœ: œAPIRequestœ, œidœ: œAPIRequest-TLjZ1œ, œnameœ: œdataœ, œoutput_typesœ: [œDataœ]}",
+        "target": "ParseJSONData-RxrpJ",
+        "targetHandle": "{œfieldNameœ: œinput_valueœ, œidœ: œParseJSONData-RxrpJœ, œinputTypesœ: [œMessageœ, œDataœ], œtypeœ: œotherœ}"
+      },
+      {
+        "animated": false,
+        "className": "",
+        "data": {
+          "sourceHandle": {
+            "dataType": "ParseJSONData",
+            "id": "ParseJSONData-RxrpJ",
+            "name": "filtered_data",
+            "output_types": [
+              "Data"
+            ]
+          },
+          "targetHandle": {
+            "fieldName": "data",
+            "id": "ParseData-PxVhN",
+            "inputTypes": [
+              "Data"
+            ],
+            "type": "other"
+          }
+        },
+        "id": "reactflow__edge-ParseJSONData-RxrpJ{œdataTypeœ:œParseJSONDataœ,œidœ:œParseJSONData-RxrpJœ,œnameœ:œfiltered_dataœ,œoutput_typesœ:[œDataœ]}-ParseData-PxVhN{œfieldNameœ:œdataœ,œidœ:œParseData-PxVhNœ,œinputTypesœ:[œDataœ],œtypeœ:œotherœ}",
+        "source": "ParseJSONData-RxrpJ",
+        "sourceHandle": "{œdataTypeœ: œParseJSONDataœ, œidœ: œParseJSONData-RxrpJœ, œnameœ: œfiltered_dataœ, œoutput_typesœ: [œDataœ]}",
+        "target": "ParseData-PxVhN",
+        "targetHandle": "{œfieldNameœ: œdataœ, œidœ: œParseData-PxVhNœ, œinputTypesœ: [œDataœ], œtypeœ: œotherœ}"
+      },
+      {
+        "animated": false,
+        "className": "",
+        "data": {
+          "sourceHandle": {
+            "dataType": "ParseData",
+            "id": "ParseData-PxVhN",
+            "name": "text",
+            "output_types": [
+              "Message"
+            ]
+          },
+          "targetHandle": {
+            "fieldName": "input_value",
+            "id": "TextOutput-Iw4EH",
+            "inputTypes": [
+              "Message"
+            ],
+            "type": "str"
+          }
+        },
+        "id": "reactflow__edge-ParseData-PxVhN{œdataTypeœ:œParseDataœ,œidœ:œParseData-PxVhNœ,œnameœ:œtextœ,œoutput_typesœ:[œMessageœ]}-TextOutput-Iw4EH{œfieldNameœ:œinput_valueœ,œidœ:œTextOutput-Iw4EHœ,œinputTypesœ:[œMessageœ],œtypeœ:œstrœ}",
+        "source": "ParseData-PxVhN",
+        "sourceHandle": "{œdataTypeœ: œParseDataœ, œidœ: œParseData-PxVhNœ, œnameœ: œtextœ, œoutput_typesœ: [œMessageœ]}",
+        "target": "TextOutput-Iw4EH",
+        "targetHandle": "{œfieldNameœ: œinput_valueœ, œidœ: œTextOutput-Iw4EHœ, œinputTypesœ: [œMessageœ], œtypeœ: œstrœ}"
+      }
+    ],
+    "nodes": [
+      {
+        "data": {
+          "id": "TextInput-k2BMs",
+          "node": {
+            "base_classes": [
+              "Message"
+            ],
+            "beta": false,
+            "conditional_paths": [],
+            "custom_fields": {},
+            "description": "用户名对应的拼音，例如zhangsan。",
+            "display_name": "用户名",
+            "documentation": "",
+            "edited": true,
+            "field_order": [
+              "input_value"
+            ],
+            "frozen": false,
+            "icon": "type",
+            "metadata": {},
+            "output_types": [],
+            "outputs": [
+              {
+                "cache": true,
+                "display_name": "文本",
+                "method": "text_response",
+                "name": "text",
+                "selected": "Message",
+                "types": [
+                  "Message"
+                ],
+                "value": "__UNDEFINED__"
+              }
+            ],
+            "pinned": false,
+            "template": {
+              "_type": "Component",
+              "code": {
+                "advanced": true,
+                "dynamic": true,
+                "fileTypes": [],
+                "file_path": "",
+                "info": "",
+                "list": false,
+                "load_from_db": false,
+                "multiline": true,
+                "name": "code",
+                "password": false,
+                "placeholder": "",
+                "required": true,
+                "show": true,
+                "title_case": false,
+                "type": "code",
+                "value": "from langflow.base.io.text import TextComponent\nfrom langflow.io import MultilineInput, Output\nfrom langflow.schema.message import Message\n\n\nclass TextInputComponent(TextComponent):\n    display_name = \"文本输入\"\n    description = \"用户名对应的拼音，例如zhangsan。\"\n    icon = \"type\"\n    name = \"TextInput\"\n\n    inputs = [\n        MultilineInput(\n            name=\"input_value\",\n            display_name=\"文本\",\n            info=\"要作为输入传递的文本。\",\n        ),\n    ]\n    outputs = [\n        Output(display_name=\"文本\", name=\"text\", method=\"text_response\"),\n    ]\n\n    def text_response(self) -> Message:\n        return Message(\n            text=self.input_value,\n        )\n"
+              },
+              "input_value": {
+                "_input_type": "MultilineInput",
+                "advanced": false,
+                "display_name": "文本",
+                "dynamic": false,
+                "info": "要作为输入传递的文本。",
+                "input_types": [
+                  "Message"
+                ],
+                "list": false,
+                "load_from_db": false,
+                "multiline": true,
+                "name": "input_value",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true,
+                "type": "str",
+                "value": "lidongming"
+              }
+            }
+          },
+          "type": "TextInput"
+        },
+        "dragging": false,
+        "height": 289,
+        "id": "TextInput-k2BMs",
+        "position": {
+          "x": 100,
+          "y": 148.04237871708847
+        },
+        "positionAbsolute": {
+          "x": 100,
+          "y": 148.04237871708847
+        },
+        "selected": false,
+        "type": "genericNode",
+        "width": 384
+      },
+      {
+        "data": {
+          "id": "CreateData-F2b8x",
+          "node": {
+            "base_classes": [
+              "Data"
+            ],
+            "beta": false,
+            "conditional_paths": [],
+            "custom_fields": {},
+            "display_name": "创建Data",
+            "documentation": "",
+            "edited": false,
+            "field_order": [
+              "number_of_fields",
+              "text_key",
+              "text_key_validator"
+            ],
+            "frozen": false,
+            "lf_version": "1.0.19",
+            "metadata": {},
+            "output_types": [],
+            "outputs": [
+              {
+                "cache": true,
+                "display_name": "输出Data",
+                "method": "build_data",
+                "name": "data",
+                "selected": "Data",
+                "types": [
+                  "Data"
+                ],
+                "value": "__UNDEFINED__"
+              }
+            ],
+            "pinned": false,
+            "template": {
+              "_type": "Component",
+              "code": {
+                "advanced": true,
+                "dynamic": true,
+                "fileTypes": [],
+                "file_path": "",
+                "info": "",
+                "list": false,
+                "load_from_db": false,
+                "multiline": true,
+                "name": "code",
+                "password": false,
+                "placeholder": "",
+                "required": true,
+                "show": true,
+                "title_case": false,
+                "type": "code",
+                "value": "from typing import Any\n\nfrom langflow.custom import Component\nfrom langflow.field_typing.range_spec import RangeSpec\nfrom langflow.inputs.inputs import BoolInput, DictInput, IntInput, MessageTextInput\nfrom langflow.io import Output\nfrom langflow.schema import Data\nfrom langflow.schema.dotdict import dotdict\nfrom langflow.schema.message import Message\nfrom langchain_core.documents import Document\n\n\nclass CreateDataComponent(Component):\n    display_name: str = \"创建Data\"\n    description_cn: str = \"动态创建一个指定字段数量的Data。\"\n    name: str = \"CreateData\"\n    MAX_NUMBER_OF_FIELDS = 15\n\n    inputs = [\n        IntInput(\n            name=\"number_of_fields\",\n            display_name=\"字段数量\",\n            info=\"要添加到记录中的字段数量。\",\n            real_time_refresh=True,\n            value=1,\n            range_spec=RangeSpec(min=1, max=15, step=1, step_type=\"int\"),\n        ),\n        MessageTextInput(\n            name=\"text_key\",\n            display_name=\"文本键\",\n            info=\"用于标识要作为文本内容的字段的键。\",\n            advanced=True,\n        ),\n        BoolInput(\n            name=\"text_key_validator\",\n            display_name=\"文本键验证器\",\n            advanced=True,\n            info=\"如果启用，则检查给定的“文本键”是否存在于给定的“数据”中。\",\n        ),\n    ]\n\n    outputs = [\n        Output(display_name=\"输出Data\", name=\"data\", method=\"build_data\"),\n    ]\n\n    def update_build_config(self, build_config: dotdict, field_value: Any, field_name: str | None = None):\n        if field_name == \"number_of_fields\":\n            default_keys = [\"code\", \"_type\", \"number_of_fields\", \"text_key\", \"text_key_validator\"]\n            try:\n                field_value_int = int(field_value)\n            except ValueError:\n                return build_config\n            existing_fields = {}\n            if field_value_int > self.MAX_NUMBER_OF_FIELDS:\n                build_config[\"number_of_fields\"][\"value\"] = self.MAX_NUMBER_OF_FIELDS\n                msg = (\n                    f\"Number of fields cannot exceed {self.MAX_NUMBER_OF_FIELDS}. Try using a Component to combine two Data.\"\n                )\n                raise ValueError(msg)\n            if len(build_config) > len(default_keys):\n                # back up the existing template fields\n                for key in build_config.copy():\n                    if key not in default_keys:\n                        existing_fields[key] = build_config.pop(key)\n\n            for i in range(1, field_value_int + 1):\n                key = f\"field_{i}_key\"\n                if key in existing_fields:\n                    field = existing_fields[key]\n                    build_config[key] = field\n                else:\n                    field = DictInput(\n                        display_name=f\"Field {i}\",\n                        name=key,\n                        info=f\"Key for field {i}.\",\n                        input_types=[\"Message\", \"Data\"],\n                    )\n                    build_config[field.name] = field.to_dict()\n\n            build_config[\"number_of_fields\"][\"value\"] = field_value_int\n        return build_config\n\n    async def build_data(self) -> Data:\n        data = self.get_data()\n        return_data = Data(data=data, text_key=self.text_key)\n        self.status = return_data\n        if self.text_key_validator:\n            self.validate_text_key()\n        return return_data\n\n    def get_dict_from_dictinput(self, dict_input):\n        # TODO DictInput与不同类型输出连接，接收到数据可能有多种类型，分别进行处理。\n        _value_dict = {}\n        for _key, value in dict_input.items():\n            if isinstance(value, Message):\n                _value_dict[_key] = getattr(value, value.text_key)\n            elif isinstance(value, Data):\n                _value_dict[_key] = value.get_text()\n            elif isinstance(value, Document):\n                _value_dict[_key] = value.page_content\n            elif isinstance(value, list) and len(value) > 0 and isinstance(value[0], dict) and 'role' in value[0] and 'content' in value[0]:\n                _value_dict[_key] = value[0]['content']\n            elif isinstance(value, dict) and len(value) == 1:\n                _value_dict[_key] = list(value.values())[0]\n            elif isinstance(value, dict) and 'role' in value and 'content' in value:\n                _value_dict[_key] = value['content']\n            elif isinstance(value, str):\n                _value_dict[_key] = value\n        return _value_dict\n\n    def get_data(self):\n        \"\"\"Function to get the Data from the attributes.\"\"\"\n        data = {}\n        for value_dict in self._attributes.values():\n            if isinstance(value_dict, dict):\n                _value_dict = self.get_dict_from_dictinput(value_dict)\n                data.update(_value_dict)\n        return data\n\n    def validate_text_key(self):\n        \"\"\"This function validates that the Text Key is one of the keys in the Data.\"\"\"\n        data_keys = self.get_data().keys()\n        if self.text_key not in data_keys and self.text_key != \"\":\n            formatted_data_keys = \", \".join(data_keys)\n            msg = f\"Text Key: '{self.text_key}' not found in the Data keys: '{formatted_data_keys}'\"\n            raise ValueError(msg)\n"
+              },
+              "number_of_fields": {
+                "_input_type": "IntInput",
+                "advanced": false,
+                "display_name": "字段数量",
+                "dynamic": false,
+                "info": "要添加到记录中的字段数量。",
+                "list": false,
+                "name": "number_of_fields",
+                "placeholder": "",
+                "range_spec": {
+                  "max": 15,
+                  "min": 1,
+                  "step": 1,
+                  "step_type": "int"
+                },
+                "real_time_refresh": true,
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "trace_as_metadata": true,
+                "type": "int",
+                "value": 1
+              },
+              "text_key": {
+                "_input_type": "MessageTextInput",
+                "advanced": true,
+                "display_name": "文本键",
+                "dynamic": false,
+                "info": "用于标识要作为文本内容的字段的键。",
+                "input_types": [
+                  "Message"
+                ],
+                "list": false,
+                "load_from_db": false,
+                "name": "text_key",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true,
+                "type": "str",
+                "value": ""
+              },
+              "text_key_validator": {
+                "_input_type": "BoolInput",
+                "advanced": true,
+                "display_name": "文本键验证器",
+                "dynamic": false,
+                "info": "如果启用，则检查给定的“文本键”是否存在于给定的“数据”中。",
+                "list": false,
+                "name": "text_key_validator",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "trace_as_metadata": true,
+                "type": "bool",
+                "value": false
+              }
+            }
+          },
+          "type": "CreateData"
+        },
+        "dragging": false,
+        "height": 375,
+        "id": "CreateData-F2b8x",
+        "position": {
+          "x": 571.7351160650037,
+          "y": 120
+        },
+        "positionAbsolute": {
+          "x": 571.7351160650037,
+          "y": 120
+        },
+        "selected": false,
+        "type": "genericNode",
+        "width": 384
+      },
+      {
+        "data": {
+          "id": "APIRequest-TLjZ1",
+          "node": {
+            "base_classes": [
+              "Data",
+              "Message"
+            ],
+            "beta": false,
+            "conditional_paths": [],
+            "custom_fields": {},
+            "description": "此组件允许发送 HTTP 请求并返回响应。它支持 GET、POST、PATCH 和 PUT 方法，并且可以接受标头和正文数据作为输入。对输出的json对象，支持解析某几个key并返回",
+            "display_name": "API请求",
+            "documentation": "",
+            "edited": false,
+            "field_order": [
+              "url",
+              "method",
+              "headers",
+              "body",
+              "query_params",
+              "output_filter",
+              "number_of_header_fields",
+              "number_of_body_fields",
+              "number_of_param_field",
+              "timeout",
+              "is_paginated"
+            ],
+            "frozen": false,
+            "icon": "Globe",
+            "lf_version": "1.0.19",
+            "metadata": {},
+            "output_types": [],
+            "outputs": [
+              {
+                "cache": true,
+                "display_name": "Data",
+                "method": "make_request",
+                "name": "data",
+                "selected": "Data",
+                "types": [
+                  "Data"
+                ],
+                "value": "__UNDEFINED__"
+              },
+              {
+                "cache": true,
+                "display_name": "Message",
+                "method": "make_requests_message",
+                "name": "message",
+                "selected": "Message",
+                "types": [
+                  "Message"
+                ],
+                "value": "__UNDEFINED__"
+              }
+            ],
+            "pinned": false,
+            "template": {
+              "_type": "Component",
+              "body": {
+                "_input_type": "NestedDictInput",
+                "advanced": false,
+                "display_name": "Body",
+                "dynamic": false,
+                "info": "请求正文数据。",
+                "input_types": [
+                  "Data"
+                ],
+                "list": false,
+                "name": "body",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true,
+                "type": "NestedDict",
+                "value": {}
+              },
+              "code": {
+                "advanced": true,
+                "dynamic": true,
+                "fileTypes": [],
+                "file_path": "",
+                "info": "",
+                "list": false,
+                "load_from_db": false,
+                "multiline": true,
+                "name": "code",
+                "password": false,
+                "placeholder": "",
+                "required": true,
+                "show": true,
+                "title_case": false,
+                "type": "code",
+                "value": "import asyncio\nimport json\nfrom typing import Any\nfrom urllib.parse import parse_qsl, urlencode, urlparse, urlunparse\n\nimport httpx\nfrom loguru import logger\n\nfrom langflow.base.curl.parse import parse_context\nfrom langflow.custom import Component\nfrom langflow.field_typing.range_spec import RangeSpec\nfrom langflow.io import DataInput, DropdownInput, IntInput, MultilineInput, NestedDictInput, Output, DictInput, BoolInput\nfrom langflow.schema import Data\nfrom langflow.schema.message import Message\nfrom langflow.schema.dotdict import dotdict\nfrom langchain_core.documents import Document\n\n\nclass APIRequestComponent(Component):\n    display_name = \"API请求\"\n    description = (\n        \"此组件允许发送 HTTP 请求并返回响应。\"\n        \"它支持 GET、POST、PATCH 和 PUT 方法，并且可以接受标头和正文数据作为输入。\"\n        \"对输出的json对象，支持解析某几个key并返回\"\n    )\n    icon = \"Globe\"\n    name = \"APIRequest\"\n\n    inputs = [\n        MultilineInput(\n            name=\"url\",\n            display_name=\"URL\",\n            info=\"输入要发送请求的 URL。\",\n        ),\n        DropdownInput(\n            name=\"method\",\n            display_name=\"Method\",\n            options=[\"GET\", \"POST\", \"PATCH\", \"PUT\"],\n            value=\"GET\",\n            info=\"选择 HTTP 方法 (GET, POST, PATCH, PUT)。\",\n        ),\n        NestedDictInput(\n            name=\"headers\",\n            display_name=\"Headers\",\n            info=\"以字典形式发送的标头。\",\n            input_types=[\"Data\"],\n        ),\n        NestedDictInput(\n            name=\"body\",\n            display_name=\"Body\",\n            info=\"请求正文数据。\",\n            input_types=[\"Data\"],\n        ),\n        NestedDictInput(\n            name=\"query_params\",\n            display_name=\"Query Parameters\",\n            info=\"要附加到 URL 的查询参数。\",\n            input_types=[\"Data\"],\n        ),\n        DictInput(\n            name=\"output_filter\",\n            display_name=\"Output JSON Filter\",\n            info=\"选择要从输出json中提取的字段。如果留空，则返回整个响应。key为结果json的key, value为要返回的字段名称。\",\n            is_list=True,\n        ),\n        IntInput(\n            name=\"number_of_header_fields\",\n            display_name=\"Number of header fields\",\n            info=\"Headers包含字段的数量\",\n            refresh_button=True,\n            real_time_refresh=True,\n            advanced=True,\n            value=0,\n            range_spec=RangeSpec(min=0, max=5, step=1, step_type=\"int\"),\n        ),\n        IntInput(\n            name=\"number_of_body_fields\",\n            display_name=\"Number of body fields\",\n            info=\"Body包含字段的数量\",\n            refresh_button=True,\n            real_time_refresh=True,\n            advanced=True,\n            value=0,\n            range_spec=RangeSpec(min=0, max=5, step=1, step_type=\"int\"),\n        ),\n        IntInput(\n            name=\"number_of_param_field\",\n            display_name=\"Number of param fields\",\n            info=\"Query Parameters包含字段的数量\",\n            refresh_button=True,\n            real_time_refresh=True,\n            advanced=True,\n            value=0,\n            range_spec=RangeSpec(min=0, max=5, step=1, step_type=\"int\"),\n        ),\n        IntInput(\n            name=\"timeout\",\n            display_name=\"Timeout\",\n            value=5,\n            advanced=True,\n            info=\"The timeout to use for the request.\",\n        ),\n        BoolInput(\n            name=\"is_paginated\",\n            display_name=\"是否翻页\",\n            info=\"如果为True，则会自动处理分页结果并返回所有数据。\",\n            value=False,\n        ),\n    ]\n\n    outputs = [\n        Output(display_name=\"Data\", name=\"data\", method=\"make_request\"),\n        Output(display_name=\"Message\", name=\"message\", method=\"make_requests_message\"),\n    ]\n\n    def update_build_config(self, build_config: dotdict, field_value: Any, field_name: str | None = None):\n        if field_name in [\"number_of_header_fields\", \"number_of_body_fields\", \"number_of_param_field\"]:\n            autogen_key_name = field_name.split('_')[-2]\n            try:\n                field_value_int = int(field_value)\n            except ValueError:\n                return build_config\n            existing_fields = {}\n            for key in build_config.copy():\n                if key.startswith(autogen_key_name) and key.endswith('_key'):\n                    existing_fields[key] = build_config.pop(key)\n\n            for i in range(0, field_value_int):\n                key = f\"{autogen_key_name}_{i}_key\"\n                if key in existing_fields:\n                    field = existing_fields[key]\n                    build_config[key] = field\n                else:\n                    field = DictInput(\n                        display_name=f\"Param {i}\",\n                        name=key,\n                        info=f\"Key for param {i}.\",\n                        input_types=[\"Message\"],\n                    )\n                    build_config[key] = field.to_dict()\n        return build_config\n\n    def response_filter(self, response, select_fields):\n        current_field, *other_fields = select_fields.split('.')\n        if isinstance(response, list):\n            response = [self.response_filter(r, select_fields) for r in response]\n            response = [r for r in response if r != '']\n            return response\n        elif isinstance(response, dict):\n            if current_field in response:\n                response = response[current_field]\n            else:\n                return ''\n            if len(other_fields) == 0:\n                return response\n            else:\n                return self.response_filter(response, '.'.join(other_fields))\n        else:\n            raise TypeError(f\"{response} type {type(response)} is not supported\")\n\n    def get_dict_from_dictinput(self, dict_input):\n        # TODO DictInput与不同类型输出连接，接收到数据可能有多种类型，分别进行处理。\n        _value_dict = {}\n        for _key, value in dict_input.items():\n            if isinstance(value, Message):\n                _value_dict[_key] = getattr(value, value.text_key)\n            elif isinstance(value, Document):\n                _value_dict[_key] = value.page_content\n            elif isinstance(value, list) and len(value) > 0 and isinstance(value[0], dict) and 'role' in value[0] and 'content' in value[0]:\n                _value_dict[_key] = value[0]['content']\n            elif isinstance(value, dict) and len(value) == 1:\n                _value_dict[_key] = list(value.values())[0]\n            elif isinstance(value, dict) and 'role' in value and 'content' in value:\n                _value_dict[_key] = value['content']\n            elif isinstance(value, str):\n                _value_dict[_key] = value\n        return _value_dict\n\n    def add_query_params(self, url: str, params: dict) -> str:\n        url_parts = list(urlparse(url))\n        query = dict(parse_qsl(url_parts[4]))\n        query.update(params)\n        url_parts[4] = urlencode(query)\n        return urlunparse(url_parts)\n\n    async def _make_request(\n            self,\n            client: httpx.AsyncClient,\n            method: str,\n            url: str,\n            headers: dict | None = None,\n            body: dict | None = None,\n            timeout: int = 5,\n    ) -> dict:\n        method = method.upper()\n        if method not in {\"GET\", \"POST\", \"PATCH\", \"PUT\", \"DELETE\"}:\n            msg = f\"Unsupported method: {method}\"\n            raise ValueError(msg)\n\n        if isinstance(body, str) and body:\n            try:\n                body = json.loads(body)\n            except Exception as e:\n                msg = f\"Error decoding JSON data: {e}\"\n                logger.exception(msg)\n                body = None\n                raise ValueError(msg) from e\n\n        data = body or None\n\n        try:\n            response = await client.request(method, url, headers=headers, json=data, timeout=timeout)\n            try:\n                result = response.json()\n            except Exception:  # noqa: BLE001\n                logger.opt(exception=True).debug(\"Error decoding JSON response\")\n                result = response.text\n            return {\n                    \"source\": url,\n                    \"headers\": headers,\n                    \"status_code\": response.status_code,\n                    \"result\": result,\n                }\n        except httpx.TimeoutException:\n            return {\n                    \"source\": url,\n                    \"headers\": headers,\n                    \"status_code\": 408,\n                    \"error\": \"Request timed out\",\n                }\n        except Exception as exc:  # noqa: BLE001\n            logger.opt(exception=True).debug(f\"Error making request to {url}\")\n            return {\n                    \"source\": url,\n                    \"headers\": headers,\n                    \"status_code\": 500,\n                    \"error\": str(exc),\n                }\n\n    async def _make_request_paginated(self, client: httpx.AsyncClient, method: str, url: str,\n                                      headers: dict | None = None, body: dict | None = None, timeout: int = 5) -> dict:\n        method = method.upper()\n        if method not in {\"GET\", \"POST\", \"PATCH\", \"PUT\", \"DELETE\"}:\n            msg = f\"Unsupported method: {method}\"\n            raise ValueError(msg)\n\n        if isinstance(body, str) and body:\n            try:\n                body = json.loads(body)\n            except Exception as e:\n                msg = f\"Error decoding JSON data: {e}\"\n                logger.exception(msg)\n                body = None\n                raise ValueError(msg) from e\n\n        data = body or None\n\n        results = []\n        is_end = False\n        while not is_end:\n            try:\n                response = await client.request(method, url, headers=headers, json=data, timeout=timeout)\n                try:\n                    result = response.json()\n                    if isinstance(result, list):\n                        results += result\n                    else:\n                        results.append(result)\n                except Exception:  # noqa: BLE001\n                    logger.opt(exception=True).debug(\"Error decoding JSON response\")\n                    results.append(response.text)\n\n                try:\n                    links = response.headers['link']\n                    links = links.split(',')\n                    next_url = [l.split(';')[0].strip(' <>') for l in links if\n                                l.split(';')[-1].split('=')[-1] == '\"next\"']\n                    if len(next_url) == 0:\n                        break\n                    url = next_url[0]\n                except Exception:  # noqa: BLE001\n                    is_end = True\n                    logger.opt(exception=True).debug(\"Error decoding headers\")\n            except httpx.TimeoutException:\n                return {\n                        \"source\": url,\n                        \"headers\": headers,\n                        \"status_code\": 408,\n                        \"error\": \"Request timed out\",\n                    }\n            except Exception as exc:  # noqa: BLE001\n                logger.opt(exception=True).debug(f\"Error making request to {url}\")\n                return {\n                        \"source\": url,\n                        \"headers\": headers,\n                        \"status_code\": 500,\n                        \"error\": str(exc),\n                    }\n        return {\n                \"source\": url,\n                \"headers\": headers,\n                \"status_code\": 200,\n                \"result\": results,\n            }\n\n    async def make_request(self) -> Data:\n        method = self.method\n        url = self.url.strip()\n        headers = self.headers or {}\n        body = self.body or {}\n        timeout = self.timeout\n        query_params = self.query_params if self.query_params else {}\n\n        if isinstance(headers, Data):\n            headers = headers.data\n\n        if isinstance(body, Data):\n            body = body.data\n\n        if isinstance(query_params, Data):\n            query_params = query_params.data\n\n        for key in self._attributes:\n            if key.startswith('param_') and key.endswith('_key'):\n                value_dict = getattr(self, key)\n                if isinstance(value_dict, dict):\n                    query_params.update(self.get_dict_from_dictinput(value_dict))\n            elif key.startswith('body_') and key.endswith('_key'):\n                value_dict = getattr(self, key)\n                if isinstance(value_dict, dict):\n                    body.update(self.get_dict_from_dictinput(value_dict))\n            elif key.startswith('header_') and key.endswith('_key'):\n                value_dict = getattr(self, key)\n                if isinstance(value_dict, dict):\n                    headers.update(self.get_dict_from_dictinput(value_dict))\n\n        url = self.add_query_params(url, query_params)\n\n        async with httpx.AsyncClient() as client:\n            if self.is_paginated:\n                result = await self._make_request_paginated(client, method, url, headers, body, timeout)\n            else:\n                result = await self._make_request(client, method, url, headers, body, timeout)\n\n        # filter output\n        output_filter = self.output_filter or {}\n        output_filter = {k: v for k, v in output_filter.items() if k != '' and v != ''}\n        if len(output_filter) > 0:\n            result_dict = {}\n            for filed, field_alias in output_filter.items():\n                result_dict[field_alias] = self.response_filter(result['result'], filed)\n            result['result'] = result_dict\n\n        result = Data(data=result)\n        self.status = result\n        return result\n\n    async def make_requests_message(self) -> Message:\n        result_data = await self.make_request()\n        result = json.dumps(result_data.data['result'])\n        self.status = result\n        return Message(text=result)"
+              },
+              "headers": {
+                "_input_type": "NestedDictInput",
+                "advanced": false,
+                "display_name": "Headers",
+                "dynamic": false,
+                "info": "以字典形式发送的标头。",
+                "input_types": [
+                  "Data"
+                ],
+                "list": false,
+                "name": "headers",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true,
+                "type": "NestedDict",
+                "value": {}
+              },
+              "is_paginated": {
+                "_input_type": "BoolInput",
+                "advanced": false,
+                "display_name": "是否翻页",
+                "dynamic": false,
+                "info": "如果为True，则会自动处理分页结果并返回所有数据。",
+                "list": false,
+                "name": "is_paginated",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "trace_as_metadata": true,
+                "type": "bool",
+                "value": false
+              },
+              "method": {
+                "_input_type": "DropdownInput",
+                "advanced": false,
+                "combobox": false,
+                "display_name": "Method",
+                "dynamic": false,
+                "info": "选择 HTTP 方法 (GET, POST, PATCH, PUT)。",
+                "name": "method",
+                "options": [
+                  "GET",
+                  "POST",
+                  "PATCH",
+                  "PUT"
+                ],
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "trace_as_metadata": true,
+                "type": "str",
+                "value": "GET"
+              },
+              "number_of_body_fields": {
+                "_input_type": "IntInput",
+                "advanced": true,
+                "display_name": "Number of body fields",
+                "dynamic": false,
+                "info": "Body包含字段的数量",
+                "list": false,
+                "name": "number_of_body_fields",
+                "placeholder": "",
+                "range_spec": {
+                  "max": 5,
+                  "min": 0,
+                  "step": 1,
+                  "step_type": "int"
+                },
+                "real_time_refresh": true,
+                "refresh_button": true,
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "trace_as_metadata": true,
+                "type": "int",
+                "value": 0
+              },
+              "number_of_header_fields": {
+                "_input_type": "IntInput",
+                "advanced": true,
+                "display_name": "Number of header fields",
+                "dynamic": false,
+                "info": "Headers包含字段的数量",
+                "list": false,
+                "name": "number_of_header_fields",
+                "placeholder": "",
+                "range_spec": {
+                  "max": 5,
+                  "min": 0,
+                  "step": 1,
+                  "step_type": "int"
+                },
+                "real_time_refresh": true,
+                "refresh_button": true,
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "trace_as_metadata": true,
+                "type": "int",
+                "value": 0
+              },
+              "number_of_param_field": {
+                "_input_type": "IntInput",
+                "advanced": true,
+                "display_name": "Number of param fields",
+                "dynamic": false,
+                "info": "Query Parameters包含字段的数量",
+                "list": false,
+                "name": "number_of_param_field",
+                "placeholder": "",
+                "range_spec": {
+                  "max": 5,
+                  "min": 0,
+                  "step": 1,
+                  "step_type": "int"
+                },
+                "real_time_refresh": true,
+                "refresh_button": true,
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "trace_as_metadata": true,
+                "type": "int",
+                "value": 0
+              },
+              "output_filter": {
+                "_input_type": "DictInput",
+                "advanced": false,
+                "display_name": "Output JSON Filter",
+                "dynamic": false,
+                "info": "选择要从输出json中提取的字段。如果留空，则返回整个响应。key为结果json的key, value为要返回的字段名称。",
+                "list": true,
+                "name": "output_filter",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "trace_as_input": true,
+                "type": "dict",
+                "value": {}
+              },
+              "query_params": {
+                "_input_type": "NestedDictInput",
+                "advanced": false,
+                "display_name": "Query Parameters",
+                "dynamic": false,
+                "info": "要附加到 URL 的查询参数。",
+                "input_types": [
+                  "Data"
+                ],
+                "list": false,
+                "name": "query_params",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true,
+                "type": "NestedDict",
+                "value": {}
+              },
+              "timeout": {
+                "_input_type": "IntInput",
+                "advanced": true,
+                "display_name": "Timeout",
+                "dynamic": false,
+                "info": "The timeout to use for the request.",
+                "list": false,
+                "name": "timeout",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "trace_as_metadata": true,
+                "type": "int",
+                "value": 5
+              },
+              "url": {
+                "_input_type": "MultilineInput",
+                "advanced": false,
+                "display_name": "URL",
+                "dynamic": false,
+                "info": "输入要发送请求的 URL。",
+                "input_types": [
+                  "Message"
+                ],
+                "list": false,
+                "load_from_db": false,
+                "multiline": true,
+                "name": "url",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true,
+                "type": "str",
+                "value": "http://g4.dhgateinternal.com/box/app_list/?page=1&perPage=10"
+              }
+            }
+          },
+          "type": "APIRequest"
+        },
+        "dragging": false,
+        "height": 873,
+        "id": "APIRequest-TLjZ1",
+        "position": {
+          "x": 1133.388016669162,
+          "y": -96.45582728322029
+        },
+        "positionAbsolute": {
+          "x": 1133.388016669162,
+          "y": -96.45582728322029
+        },
+        "selected": false,
+        "type": "genericNode",
+        "width": 384
+      },
+      {
+        "data": {
+          "id": "ParseJSONData-RxrpJ",
+          "node": {
+            "base_classes": [
+              "Data"
+            ],
+            "beta": false,
+            "conditional_paths": [],
+            "custom_fields": {},
+            "description": "转换和提取JSON字段。",
+            "display_name": "JSON解析",
+            "documentation": "",
+            "edited": false,
+            "field_order": [
+              "input_value",
+              "query"
+            ],
+            "frozen": false,
+            "icon": "braces",
+            "lf_version": "1.0.19",
+            "metadata": {},
+            "output_types": [],
+            "outputs": [
+              {
+                "cache": true,
+                "display_name": "过滤后Data",
+                "method": "filter_data",
+                "name": "filtered_data",
+                "selected": "Data",
+                "types": [
+                  "Data"
+                ],
+                "value": "__UNDEFINED__"
+              }
+            ],
+            "pinned": false,
+            "template": {
+              "_type": "Component",
+              "code": {
+                "advanced": true,
+                "dynamic": true,
+                "fileTypes": [],
+                "file_path": "",
+                "info": "",
+                "list": false,
+                "load_from_db": false,
+                "multiline": true,
+                "name": "code",
+                "password": false,
+                "placeholder": "",
+                "required": true,
+                "show": true,
+                "title_case": false,
+                "type": "code",
+                "value": "import json\nfrom json import JSONDecodeError\n\nimport jq\nfrom json_repair import repair_json\nfrom loguru import logger\n\nfrom langflow.custom import Component\nfrom langflow.inputs import HandleInput, MessageTextInput\nfrom langflow.io import Output\nfrom langflow.schema import Data\nfrom langflow.schema.message import Message\n\n\nclass ParseJSONDataComponent(Component):\n    display_name = \"JSON解析\"\n    description = \"转换和提取JSON字段。\"\n    icon = \"braces\"\n    name = \"ParseJSONData\"\n\n    inputs = [\n        HandleInput(\n            name=\"input_value\",\n            display_name=\"输入Data/Message\",\n            info=\"要过滤的Data或Message对象。\",\n            required=True,\n            input_types=[\"Message\", \"Data\"],\n        ),\n        MessageTextInput(\n            name=\"query\",\n            display_name=\"JQ查询\",\n            info=\"使用JQ语言编写的查询，以过滤数据。输入始终是JSON列表。\",\n            required=True,\n        ),\n    ]\n\n    outputs = [\n        Output(display_name=\"过滤后Data\", name=\"filtered_data\", method=\"filter_data\"),\n    ]\n\n    def _parse_data(self, input_value) -> str:\n        if isinstance(input_value, Message) and isinstance(input_value.text, str):\n            return input_value.text\n        if isinstance(input_value, Data):\n            return json.dumps(input_value.data)\n        return str(input_value)\n\n    def filter_data(self) -> list[Data]:\n        to_filter = self.input_value\n        if not to_filter:\n            return []\n        if isinstance(to_filter, list):\n            to_filter = [self._parse_data(f) for f in to_filter]\n        else:\n            to_filter = [self._parse_data(to_filter)]\n\n        to_filter = [repair_json(f) for f in to_filter]\n        to_filter_as_dict = []\n        for f in to_filter:\n            try:\n                to_filter_as_dict.append(json.loads(f))\n            except JSONDecodeError:\n                try:\n                    to_filter_as_dict.append(json.loads(repair_json(f)))\n                except JSONDecodeError as e:\n                    msg = f\"Invalid JSON: {e}\"\n                    raise ValueError(msg) from e\n\n        full_filter_str = json.dumps(to_filter_as_dict)\n\n        logger.info(\"to_filter: \", to_filter)\n\n        results = jq.compile(self.query).input_text(full_filter_str).all()\n        logger.info(\"results: \", results)\n        return [Data(data=value) if isinstance(value, dict) else Data(text=str(value)) for value in results]\n"
+              },
+              "input_value": {
+                "_input_type": "HandleInput",
+                "advanced": false,
+                "display_name": "输入Data/Message",
+                "dynamic": false,
+                "info": "要过滤的Data或Message对象。",
+                "input_types": [
+                  "Message",
+                  "Data"
+                ],
+                "list": false,
+                "name": "input_value",
+                "placeholder": "",
+                "required": true,
+                "show": true,
+                "title_case": false,
+                "trace_as_metadata": true,
+                "type": "other",
+                "value": ""
+              },
+              "query": {
+                "_input_type": "MessageTextInput",
+                "advanced": false,
+                "display_name": "JQ查询",
+                "dynamic": false,
+                "info": "使用JQ语言编写的查询，以过滤数据。输入始终是JSON列表。",
+                "input_types": [
+                  "Message"
+                ],
+                "list": false,
+                "load_from_db": false,
+                "name": "query",
+                "placeholder": "",
+                "required": true,
+                "show": true,
+                "title_case": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true,
+                "type": "str",
+                "value": ".[] | .result.data.items[] | .app_name"
+              }
+            }
+          },
+          "type": "ParseJSONData"
+        },
+        "height": 337,
+        "id": "ParseJSONData-RxrpJ",
+        "position": {
+          "x": 1611.7851364704952,
+          "y": 304.644053138652
+        },
+        "selected": false,
+        "type": "genericNode",
+        "width": 384
+      },
+      {
+        "data": {
+          "id": "ParseData-PxVhN",
+          "node": {
+            "base_classes": [
+              "Message"
+            ],
+            "beta": false,
+            "conditional_paths": [],
+            "custom_fields": {},
+            "description": "根据指定模板将Data数据转换为纯文本。",
+            "display_name": "解析Data数据",
+            "documentation": "",
+            "edited": false,
+            "field_order": [
+              "data",
+              "template",
+              "sep"
+            ],
+            "frozen": false,
+            "icon": "braces",
+            "lf_version": "1.0.19",
+            "metadata": {},
+            "output_types": [],
+            "outputs": [
+              {
+                "cache": true,
+                "display_name": "输出文本",
+                "method": "parse_data",
+                "name": "text",
+                "selected": "Message",
+                "types": [
+                  "Message"
+                ],
+                "value": "__UNDEFINED__"
+              }
+            ],
+            "pinned": false,
+            "template": {
+              "_type": "Component",
+              "code": {
+                "advanced": true,
+                "dynamic": true,
+                "fileTypes": [],
+                "file_path": "",
+                "info": "",
+                "list": false,
+                "load_from_db": false,
+                "multiline": true,
+                "name": "code",
+                "password": false,
+                "placeholder": "",
+                "required": true,
+                "show": true,
+                "title_case": false,
+                "type": "code",
+                "value": "from langflow.custom import Component\nfrom langflow.helpers.data import data_to_text\nfrom langflow.io import DataInput, MultilineInput, Output, StrInput\nfrom langflow.schema.message import Message\n\n\nclass ParseDataComponent(Component):\n    display_name = \"解析Data数据\"\n    description = \"根据指定模板将Data数据转换为纯文本。\"\n    icon = \"braces\"\n    name = \"ParseData\"\n\n    inputs = [\n        DataInput(name=\"data\", display_name=\"输入Data\", info=\"要转换为文本的数据。\"),\n        MultilineInput(\n            name=\"template\",\n            display_name=\"模板\",\n            info=\"用于格式化数据的模板。它可以包含 {text}, {data} 或数据中的任何其他键。\",\n            value=\"{text}\",\n        ),\n        StrInput(name=\"sep\", display_name=\"分隔符\", advanced=True, value=\"\\n\"),\n    ]\n\n    outputs = [\n        Output(display_name=\"输出文本\", name=\"text\", method=\"parse_data\"),\n    ]\n\n    def parse_data(self) -> Message:\n        data = self.data if isinstance(self.data, list) else [self.data]\n        template = self.template\n\n        result_string = data_to_text(template, data, sep=self.sep)\n        self.status = result_string\n        return Message(text=result_string)\n"
+              },
+              "data": {
+                "_input_type": "DataInput",
+                "advanced": false,
+                "display_name": "输入Data",
+                "dynamic": false,
+                "info": "要转换为文本的数据。",
+                "input_types": [
+                  "Data"
+                ],
+                "list": false,
+                "name": "data",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true,
+                "type": "other",
+                "value": ""
+              },
+              "sep": {
+                "_input_type": "StrInput",
+                "advanced": true,
+                "display_name": "分隔符",
+                "dynamic": false,
+                "info": "",
+                "list": false,
+                "load_from_db": false,
+                "name": "sep",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "trace_as_metadata": true,
+                "type": "str",
+                "value": "\n"
+              },
+              "template": {
+                "_input_type": "MultilineInput",
+                "advanced": false,
+                "display_name": "模板",
+                "dynamic": false,
+                "info": "用于格式化数据的模板。它可以包含 {text}, {data} 或数据中的任何其他键。",
+                "input_types": [
+                  "Message"
+                ],
+                "list": false,
+                "load_from_db": false,
+                "multiline": true,
+                "name": "template",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true,
+                "type": "str",
+                "value": "{text}"
+              }
+            }
+          },
+          "type": "ParseData"
+        },
+        "dragging": false,
+        "height": 337,
+        "id": "ParseData-PxVhN",
+        "position": {
+          "x": 2116.2597773531543,
+          "y": 333.47117547480394
+        },
+        "positionAbsolute": {
+          "x": 2116.2597773531543,
+          "y": 333.47117547480394
+        },
+        "selected": false,
+        "type": "genericNode",
+        "width": 384
+      },
+      {
+        "data": {
+          "id": "TextOutput-Iw4EH",
+          "node": {
+            "base_classes": [
+              "Message"
+            ],
+            "beta": false,
+            "conditional_paths": [],
+            "custom_fields": {},
+            "description": "在测试场中显示文本输出。",
+            "display_name": "文本输出",
+            "documentation": "",
+            "edited": false,
+            "field_order": [
+              "input_value"
+            ],
+            "frozen": false,
+            "icon": "type",
+            "lf_version": "1.0.19",
+            "metadata": {},
+            "output_types": [],
+            "outputs": [
+              {
+                "cache": true,
+                "display_name": "文本",
+                "method": "text_response",
+                "name": "text",
+                "selected": "Message",
+                "types": [
+                  "Message"
+                ],
+                "value": "__UNDEFINED__"
+              }
+            ],
+            "pinned": false,
+            "template": {
+              "_type": "Component",
+              "code": {
+                "advanced": true,
+                "dynamic": true,
+                "fileTypes": [],
+                "file_path": "",
+                "info": "",
+                "list": false,
+                "load_from_db": false,
+                "multiline": true,
+                "name": "code",
+                "password": false,
+                "placeholder": "",
+                "required": true,
+                "show": true,
+                "title_case": false,
+                "type": "code",
+                "value": "from langflow.base.io.text import TextComponent\nfrom langflow.io import MultilineInput, Output\nfrom langflow.schema.message import Message\n\n\nclass TextOutputComponent(TextComponent):\n    display_name = \"文本输出\"\n    description = \"在测试场中显示文本输出。\"\n    icon = \"type\"\n    name = \"TextOutput\"\n\n    inputs = [\n        MultilineInput(\n            name=\"input_value\",\n            display_name=\"文本\",\n            info=\"要作为输出传递的文本。\",\n        ),\n    ]\n    outputs = [\n        Output(display_name=\"文本\", name=\"text\", method=\"text_response\"),\n    ]\n\n    def text_response(self) -> Message:\n        message = Message(\n            text=self.input_value,\n        )\n        self.status = self.input_value\n        return message\n"
+              },
+              "input_value": {
+                "_input_type": "MultilineInput",
+                "advanced": false,
+                "display_name": "文本",
+                "dynamic": false,
+                "info": "要作为输出传递的文本。",
+                "input_types": [
+                  "Message"
+                ],
+                "list": false,
+                "load_from_db": false,
+                "multiline": true,
+                "name": "input_value",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true,
+                "type": "str",
+                "value": ""
+              }
+            }
+          },
+          "type": "TextOutput"
+        },
+        "dragging": false,
+        "height": 289,
+        "id": "TextOutput-Iw4EH",
+        "position": {
+          "x": 2614.5571777352093,
+          "y": 382.8890994796359
+        },
+        "positionAbsolute": {
+          "x": 2614.5571777352093,
+          "y": 382.8890994796359
+        },
+        "selected": false,
+        "type": "genericNode",
+        "width": 384
+      }
+    ],
+    "viewport": {
+      "x": 240.76734590417988,
+      "y": 176.55951074978577,
+      "zoom": 0.32869017732183814
+    }
+  },
+  "description": "调用外部API的工作流",
+  "endpoint_name": null,
+  "folder_id": "ab162bff-a85b-4bb6-ad1c-03fa6a98c599",
+  "gradient": null,
+  "icon": null,
+  "icon_bg_color": null,
+  "id": "2491f1fa-c184-4708-89ea-fdf8449a4f5f",
+  "is_component": false,
+  "name": "API调用示例",
+  "tags": [
+    "agents"
+  ],
+  "updated_at": "2024-11-07T11:13:44+00:00",
+  "user_id": "fcae590a-8c17-4449-a780-e6d4f512ce17",
+  "webhook": false
+}

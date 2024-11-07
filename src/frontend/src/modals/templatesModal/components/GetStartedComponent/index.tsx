@@ -18,31 +18,31 @@ export default function GetStartedComponent() {
       bgImage: memoryChatbotBg,
       spiralImage: memoryChatbotSpiral,
       icon: "MessagesSquare",
-      category: "Chatbot",
-      title: "Memory Chatbot",
+      category: "聊天机器人",
+      title: "记忆聊天机器人",
       description:
-        "Get hands-on with Langflow by building a simple RAGbot that uses memory.",
-      flow: examples.find((example) => example.name === "Memory Chatbot"),
+        "构建一个使用记忆的简单聊天机器人。",
+      flow: examples.find((example) => example.name === "多轮聊天机器人"),
     },
     {
       bgImage: vectorRagBg,
       spiralImage: vectorRagSpiral,
       icon: "MessagesSquare",
-      category: "Vector RAG",
-      title: "Vector RAG",
+      category: "RAG",
+      title: "向量 RAG",
       description:
-        "Ingest data into a native vector store and efficiently retrieve it.",
-      flow: examples.find((example) => example.name === "Vector Store RAG"),
+        "将数据摄取到本地向量存储中，并高效地检索它。",
+      flow: examples.find((example) => example.name === "RAG示例"),
     },
     {
       bgImage: multiAgentBg,
       spiralImage: multiAgentSpiral,
       icon: "MessagesSquare",
-      category: "Agents",
-      title: "Multi-Agent",
-      flow: examples.find((example) => example.name === "Dynamic Agent"),
+      category: "Agent",
+      title: "智能体",
+      flow: examples.find((example) => example.name === "Agent示例"),
       description:
-        "Deploy a team of agents with a Manager-Worker structure to tackle complex tasks.",
+        "部署一个智能体（Agent），以解决复杂任务。",
     },
   ];
 

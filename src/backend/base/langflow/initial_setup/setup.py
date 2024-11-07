@@ -140,7 +140,7 @@ def update_projects_components_with_latest_component_versions(project_data, all_
                             )
                             node_data["template"][field_name][attr] = field_dict[attr]
             # Remove fields that are not in the latest template
-            if node_data.get("display_name") != "Prompt":
+            if node_data.get("display_name") != "提示词":
                 for field_name in list(node_data["template"].keys()):
                     if field_name not in latest_template:
                         node_data["template"].pop(field_name)
@@ -361,7 +361,7 @@ def log_node_changes(node_changes_log):
 
 def load_starter_projects(retries=3, delay=1) -> list[tuple[Path, dict]]:
     starter_projects = []
-    folder = Path(__file__).parent / "starter_projects"
+    folder = Path(__file__).parent / "dhgate_starter_projects"
     for file in folder.glob("*.json"):
         attempt = 0
         while attempt < retries:
