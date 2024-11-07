@@ -20,7 +20,7 @@ const useDuplicateFlows = (
       ),
     ).then(() => {
       resetFilter();
-      setSuccessData({ title: `${cardTypes} duplicated successfully` });
+      setSuccessData({ title: `${cardTypes} 组件复制成功` });
       setSelectedFlowsComponentsCards([]);
       handleSelectAll(false);
     });

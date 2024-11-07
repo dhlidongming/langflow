@@ -163,7 +163,7 @@ export default function ChatView({
       ) {
         console.log("Error uploading file");
         setErrorData({
-          title: "Error uploading file",
+          title: "上传文件时出错",
           list: [FS_ERROR_TEXT, SN_ERROR_TEXT],
         });
         return;
@@ -201,7 +201,7 @@ export default function ChatView({
               return newFiles;
             });
             setErrorData({
-              title: "Error uploading file",
+              title: "上传文件时出错",
               list: [error.response?.data?.detail],
             });
           },
@@ -234,7 +234,7 @@ export default function ChatView({
           ) : (
             <div className="chat-alert-box">
               <span>
-                👋 <span className="langflow-chat-span">Langflow Chat</span>
+                👋 <span className="langflow-chat-span">聊天窗口</span>
               </span>
               <br />
               <div className="langflow-chat-desc">

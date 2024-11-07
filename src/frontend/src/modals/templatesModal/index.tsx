@@ -24,18 +24,18 @@ export default function TemplatesModal({
   // Define categories and their items
   const categories: Category[] = [
     {
-      title: "Templates",
+      title: "模板",
       items: [
-        { title: "Get Started", icon: "SquarePlay", id: "get-started" },
-        { title: "All Templates", icon: "LayoutPanelTop", id: "all-templates" },
+        { title: "入门", icon: "SquarePlay", id: "get-started" },
+        { title: "所有模板", icon: "LayoutPanelTop", id: "all-templates" },
       ],
     },
     {
-      title: "Usecase",
+      title: "用例",
       items: [
-        { title: "Chatbots", icon: "MessagesSquare", id: "chatbots" },
+        { title: "聊天机器人", icon: "MessagesSquare", id: "chatbots" },
         { title: "RAG", icon: "Database", id: "rag" },
-        { title: "Agents", icon: "Bot", id: "agents" },
+        { title: "Agent", icon: "Bot", id: "agents" },
       ],
     },
   ];
@@ -74,9 +74,9 @@ export default function TemplatesModal({
             <BaseModal.Footer>
               <div className="flex w-full items-center justify-between pb-4">
                 <div className="flex flex-col items-start justify-center">
-                  <div className="font-semibold">Start from scratch</div>
+                  <div className="font-semibold">从头开始</div>
                   <div className="text-sm text-muted-foreground">
-                    Begin a fresh project to build from scratch.
+                    开始一个从头建立的新项目。
                   </div>
                 </div>
                 <Button
@@ -91,7 +91,7 @@ export default function TemplatesModal({
                   size="sm"
                   data-testid="blank-flow"
                 >
-                  Create Blank Project
+                  创建空白项目
                 </Button>
               </div>
             </BaseModal.Footer>

@@ -12,8 +12,8 @@ const useSelectOptionsChange = (
       const hasSelected = selectedFlowsComponentsCards?.length! > 0;
       if (!hasSelected) {
         setErrorData({
-          title: "No items selected",
-          list: ["Please select items to delete"],
+          title: "未选择任何工作流/组件",
+          list: ["请选择要删除的工作流/组件"],
         });
         return;
       }

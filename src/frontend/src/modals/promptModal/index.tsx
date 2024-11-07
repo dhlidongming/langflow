@@ -221,7 +221,7 @@ export default function PromptModal({
         <div className="flex w-full items-start gap-3">
           <div className="flex">
             <span className="pr-2" data-testid="modal-title">
-              Edit Prompt
+              编辑提示词
             </span>
             <IconComponent
               name="TerminalSquare"
@@ -279,7 +279,7 @@ export default function PromptModal({
                     className="flex h-4 w-4 text-primary"
                   />
                   <span className="text-md font-semibold text-primary">
-                    Prompt Variables:
+                    提示词变量:
                   </span>
 
                   {Array.from(wordsHighlight).map((word, index) => (
@@ -307,8 +307,7 @@ export default function PromptModal({
                 </div>
               </div>
               <span className="mt-2 text-xs text-muted-foreground">
-                Prompt variables can be created with any chosen name inside
-                curly brackets, e.g. {"{variable_name}"}
+                可以通过在花括号中放置任意选择的名称来创建提示变量，例如 {"{变量名}"}
               </span>
             </div>
           </div>
@@ -321,7 +320,7 @@ export default function PromptModal({
             }}
             type="submit"
           >
-            Check & Save
+            检查并保存
           </Button>
         </div>
       </BaseModal.Footer>

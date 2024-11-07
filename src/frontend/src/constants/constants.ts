@@ -98,116 +98,116 @@ export const limitScrollFieldsModal = 10;
  * The base text for subtitle of Export Dialog (Toolbar)
  * @constant
  */
-export const EXPORT_DIALOG_SUBTITLE = "Export flow as JSON file.";
+export const EXPORT_DIALOG_SUBTITLE = "将工作流导出为 JSON 文件。";
 /**
  * The base text for subtitle of Flow Settings (Menubar)
  * @constant
  */
 export const SETTINGS_DIALOG_SUBTITLE =
-  "Customize workspace settings and preferences.";
+  "自定义工作区设置和偏好。";
 
 /**
  * The base text for subtitle of Flow Logs (Menubar)
  * @constant
  */
 export const LOGS_DIALOG_SUBTITLE =
-  "Explore detailed logs of events and transactions between components.";
+  "浏览组件之间事件和事务的详细日志。";
 
 /**
  * The base text for subtitle of Code Dialog (Toolbar)
  * @constant
  */
 export const CODE_DIALOG_SUBTITLE =
-  "Export your flow to integrate it using this code.";
+  "导出你的工作流，以便通过此代码集成。";
 
 /**
  * The base text for subtitle of Chat Form
  * @constant
  */
 export const CHAT_FORM_DIALOG_SUBTITLE =
-  "Interact with your AI. Monitor inputs, outputs and memories.";
+  "与您的人工智能互动。监控输入、输出和记忆。";
 
 /**
  * The base text for subtitle of Edit Node Dialog
  * @constant
  */
 export const EDIT_DIALOG_SUBTITLE =
-  "Adjust component's settings and define parameter visibility. Remember to save your changes.";
+  "调整组件的设置并定义参数的可见性。记得保存您的更改。";
 
 /**
  * The base text for subtitle of Code Dialog
  * @constant
  */
 export const CODE_PROMPT_DIALOG_SUBTITLE =
-  "Edit your Python code snippet. Refer to the Langflow documentation for more information on how to write your own component.";
+  "编辑您的 Python 代码片段。";
 
 export const CODE_DICT_DIALOG_SUBTITLE =
-  "Customize your dictionary, adding or editing key-value pairs as needed. Supports adding new objects {} or arrays [].";
+  "自定义您的词典，根据需要添加或编辑键值对。支持添加新的对象 {} 或数组 []。";
 
 /**
  * The base text for subtitle of Prompt Dialog
  * @constant
  */
 export const PROMPT_DIALOG_SUBTITLE =
-  "Create your prompt. Prompts can help guide the behavior of a Language Model. Use curly brackets {} to introduce variables.";
+  "创建你的提示词。提示词可以帮助引导大语言模型的行为。使用花括号 {} 来引入变量。";
 
-export const CHAT_CANNOT_OPEN_TITLE = "Chat Cannot Open";
+export const CHAT_CANNOT_OPEN_TITLE = "聊天无法打开";
 
-export const CHAT_CANNOT_OPEN_DESCRIPTION = "This is not a chat flow.";
+export const CHAT_CANNOT_OPEN_DESCRIPTION = "这不是一个聊天工作流。";
 
-export const FLOW_NOT_BUILT_TITLE = "Flow not built";
+export const FLOW_NOT_BUILT_TITLE = "工作流尚未构建";
 
 export const FLOW_NOT_BUILT_DESCRIPTION =
-  "Please build the flow before chatting.";
+  "请在聊天前构建工作流。";
 
 /**
  * The base text for subtitle of Text Dialog
  * @constant
  */
-export const TEXT_DIALOG_SUBTITLE = "Edit text content.";
+export const TEXT_DIALOG_SUBTITLE = "编辑文本内容。";
 
 /**
  * The base text for subtitle of Import Dialog
  * @constant
  */
 export const IMPORT_DIALOG_SUBTITLE =
-  "Import flows from a JSON file or choose from pre-existing examples.";
+  "从 JSON 文件导入工作流或从现有示例中选择。";
 
 /**
  * The text that shows when a tooltip is empty
  * @constant
  */
-export const TOOLTIP_EMPTY = "No compatible components found.";
+export const TOOLTIP_EMPTY = "未找到兼容的组件。";
 
-export const CSVViewErrorTitle = "CSV output";
+export const CSVViewErrorTitle = "CSV 输出";
 
-export const CSVNoDataError = "No data available";
+export const CSVNoDataError = "无可用数据";
 
-export const PDFViewConstant = "Expand the ouptut to see the PDF";
+export const PDFViewConstant = "展开输出以查看 PDF";
 
-export const CSVError = "Error loading CSV";
+export const CSVError = "加载 CSV 时出错";
 
-export const PDFLoadErrorTitle = "Error loading PDF";
+export const PDFLoadErrorTitle = "加载 PDF 出错";
 
-export const PDFCheckFlow = "Please check your flow and try again";
+export const PDFCheckFlow = "请检查您的工作流并重试";
 
-export const PDFErrorTitle = "PDF Output";
+export const PDFErrorTitle = "PDF 输出";
 
-export const PDFLoadError = "Run the flow to see the pdf";
+export const PDFLoadError = "运行工作流以查看 PDF";
 
-export const IMGViewConstant = "Expand the view to see the image";
+export const IMGViewConstant = "展开视图以查看图像";
 
 export const IMGViewErrorMSG =
-  "Run the flow or inform a valid url to see your image";
+  "运行工作流或提供一个有效的 URL 以查看您的图像";
 
-export const IMGViewErrorTitle = "Image output";
+export const IMGViewErrorTitle = "图像输出";
 
 /**
  * The base text for subtitle of code dialog
  * @constant
  */
 export const EXPORT_CODE_DIALOG =
-  "Generate the code to integrate your flow into an external application.";
+  "生成代码以将您的工作流集成到外部应用程序中。";
 
 /**
  * The base text for subtitle of code dialog
@@ -224,27 +224,25 @@ export const NAV_DISPLAY_STYLE =
  * @constant
  */
 export const DESCRIPTIONS: string[] = [
-  "Chain the Words, Master Language!",
-  "Language Architect at Work!",
-  "Empowering Language Engineering.",
-  "Craft Language Connections Here.",
-  "Create, Connect, Converse.",
-  "Smart Chains, Smarter Conversations.",
-  "Bridging Prompts for Brilliance.",
-  "Language Models, Unleashed.",
-  "Your Hub for Text Generation.",
-  "Promptly Ingenious!",
-  "Building Linguistic Labyrinths.",
-  // "Langflow: Create, Chain, Communicate.",
-  "Connect the Dots, Craft Language.",
-  "Interactive Language Weaving.",
-  "Generate, Innovate, Communicate.",
-  "Conversation Catalyst Engine.",
-  "Language Chainlink Master.",
-  // "Design Dialogues with Langflow.",
-  "Nurture NLP Nodes Here.",
-  "Conversational Cartography Unlocked.",
-  "Design, Develop, Dialogize.",
+  "链接词汇，掌控语言！",
+  "语言建筑师的工作！",
+  "赋能语言工程。",
+  "在此创建语言连接。",
+  "创造，连接，交谈。",
+  "智能链条，更智慧的对话。",
+  "架桥为杰作。",
+  "释放语言模型。",
+  "您的文本生成中心。",
+  "快速且富有创意！",
+  "构建语言迷宫。",
+  "连接点，制作语言。",
+  "互动式语言编织。",
+  "生成，创新，交流。",
+  "对话催化引擎。",
+  "语言链连接主。",
+  "在此培育 NLP 节点。",
+  "解锁对话制图。",
+  "设计，开发，对话化。",
 ];
 export const BUTTON_DIV_STYLE =
   " flex gap-2 focus:ring-1 focus:ring-offset-1 focus:ring-ring focus:outline-none ";
@@ -254,113 +252,114 @@ export const BUTTON_DIV_STYLE =
  * @constant
  */
 export const ADJECTIVES: string[] = [
-  "admiring",
-  "adoring",
-  "agitated",
-  "amazing",
-  "angry",
-  "awesome",
-  "backstabbing",
-  "berserk",
-  "big",
-  "boring",
-  "clever",
-  "cocky",
-  "compassionate",
-  "condescending",
-  "cranky",
-  "desperate",
-  "determined",
-  "distracted",
-  "dreamy",
-  "drunk",
-  "ecstatic",
-  "elated",
-  "elegant",
-  "evil",
-  "fervent",
-  "focused",
-  "furious",
-  "gigantic",
-  "gloomy",
-  "goofy",
-  "grave",
-  "happy",
-  "high",
-  "hopeful",
-  "hungry",
-  "insane",
-  "jolly",
-  "jovial",
-  "kickass",
-  "lonely",
-  "loving",
-  "mad",
-  "modest",
-  "naughty",
-  "nauseous",
-  "nostalgic",
-  "pedantic",
-  "pensive",
-  "prickly",
-  "reverent",
-  "romantic",
-  "sad",
-  "serene",
-  "sharp",
-  "sick",
-  "silly",
-  "sleepy",
-  "small",
-  "stoic",
-  "stupefied",
-  "suspicious",
-  "tender",
-  "thirsty",
-  "tiny",
-  "trusting",
-  "bubbly",
-  "charming",
-  "cheerful",
-  "comical",
-  "dazzling",
-  "delighted",
-  "dynamic",
-  "effervescent",
-  "enthusiastic",
-  "exuberant",
-  "fluffy",
-  "friendly",
-  "funky",
-  "giddy",
-  "giggly",
-  "gleeful",
-  "goofy",
-  "graceful",
-  "grinning",
-  "hilarious",
-  "inquisitive",
-  "joyous",
-  "jubilant",
-  "lively",
-  "mirthful",
-  "mischievous",
-  "optimistic",
-  "peppy",
-  "perky",
-  "playful",
-  "quirky",
-  "radiant",
-  "sassy",
-  "silly",
-  "spirited",
-  "sprightly",
-  "twinkly",
-  "upbeat",
-  "vibrant",
-  "witty",
-  "zany",
-  "zealous",
+  "崇拜的",
+  "敬仰的",
+  "激动的",
+  "惊人的",
+  "愤怒的",
+  "了不起的",
+  "背信弃义的",
+  "狂暴的",
+  "大",
+  "无聊的",
+  "聪明的",
+  "自大的",
+  "富有同情心的",
+  "居高临下的",
+  "暴躁的",
+  "绝望的",
+  "坚定的",
+  "分心的",
+  "梦幻的",
+  "醉醺醺的",
+  "狂喜的",
+  "兴高采烈的",
+  "优雅的",
+  "邪恶的",
+  "热烈的",
+  "专注的",
+  "愤怒的",
+  "巨大的",
+  "忧郁的",
+  "愚蠢的",
+  "严肃的",
+  "快乐的",
+  "高高的",
+  "充满希望的",
+  "饥饿的",
+  "疯狂的",
+  "快乐的",
+  "快活的",
+  "出色的",
+  "孤独的",
+  "有爱心的",
+  "疯狂的",
+  "谦虚的",
+  "顽皮的",
+  "恶心的",
+  "怀旧的",
+  "学究的",
+  "沉思的",
+  "多刺的",
+  "虔敬的",
+  "浪漫的",
+  "悲伤的",
+  "宁静的",
+  "敏锐的",
+  "生病的",
+  "愚蠢的",
+  "困倦的",
+  "小的",
+  "坚忍的",
+  "傻愚笨的",
+  "多疑的",
+  "温柔的",
+  "口渴的",
+  "极小的",
+  "信任的",
+  "充满泡泡的",
+  "迷人的",
+  "高兴的",
+  "滑稽的",
+  "令人眼花缭乱的",
+  "高兴的",
+  "活力四射的",
+  "充满泡沫的",
+  "热情的",
+  "精力充沛的",
+  "蓬松的",
+  "友好的",
+  "时髦的",
+  "疯狂的",
+  "咯咯的",
+  "高兴的",
+  "愚蠢的",
+  "优雅的",
+  "笑嘻嘻的",
+  "欢乐的",
+  "好笑的",
+  "好奇的",
+  "愉快的",
+  "欢欣鼓舞的",
+  "活泼的",
+  "愉快的",
+  "恶作剧的",
+  "乐观的",
+  "活泼的",
+  "活泼的",
+  "顽皮的",
+  "古怪的",
+  "发光的",
+  "无礼的",
+  "愚蠢的",
+  "活泼的",
+  "活泼的",
+  "闪闪发光的",
+  "乐观的",
+  "充满活力的",
+  "机智的",
+  "滑稽的",
+  "热情的",
 ];
 /**
  * Nouns for the name of the flow
@@ -368,180 +367,179 @@ export const ADJECTIVES: string[] = [
  *
  */
 export const NOUNS: string[] = [
-  "albattani",
-  "allen",
-  "almeida",
-  "archimedes",
-  "ardinghelli",
-  "aryabhata",
-  "austin",
-  "babbage",
-  "banach",
-  "bardeen",
-  "bartik",
-  "bassi",
-  "bell",
-  "bhabha",
-  "bhaskara",
-  "blackwell",
-  "bohr",
-  "booth",
-  "borg",
-  "bose",
-  "boyd",
-  "brahmagupta",
-  "brattain",
-  "brown",
-  "carson",
-  "chandrasekhar",
-  "colden",
-  "cori",
-  "cray",
-  "curie",
-  "darwin",
-  "davinci",
-  "dijkstra",
-  "dubinsky",
-  "easley",
-  "einstein",
-  "elion",
-  "engelbart",
-  "euclid",
-  "euler",
-  "fermat",
-  "fermi",
-  "feynman",
-  "franklin",
-  "galileo",
-  "gates",
-  "goldberg",
-  "goldstine",
-  "goldwasser",
-  "golick",
-  "goodall",
-  "hamilton",
-  "hawking",
-  "heisenberg",
-  "heyrovsky",
-  "hodgkin",
-  "hoover",
-  "hopper",
-  "hugle",
-  "hypatia",
-  "jang",
-  "jennings",
-  "jepsen",
-  "joliot",
-  "jones",
-  "kalam",
-  "kare",
-  "keller",
-  "khorana",
-  "kilby",
-  "kirch",
-  "knuth",
-  "kowalevski",
-  "lalande",
-  "lamarr",
-  "leakey",
-  "leavitt",
-  "lichterman",
-  "liskov",
-  "lovelace",
-  "lumiere",
-  "mahavira",
-  "mayer",
-  "mccarthy",
-  "mcclintock",
-  "mclean",
-  "mcnulty",
-  "meitner",
-  "meninsky",
-  "mestorf",
-  "minsky",
-  "mirzakhani",
-  "morse",
-  "murdock",
-  "newton",
-  "nobel",
-  "noether",
-  "northcutt",
-  "noyce",
-  "panini",
-  "pare",
-  "pasteur",
-  "payne",
-  "perlman",
-  "pike",
-  "poincare",
-  "poitras",
-  "ptolemy",
-  "raman",
-  "ramanujan",
-  "ride",
-  "ritchie",
-  "roentgen",
-  "rosalind",
-  "saha",
-  "sammet",
-  "shaw",
-  "shirley",
-  "shockley",
-  "sinoussi",
-  "snyder",
-  "spence",
-  "stallman",
-  "stonebraker",
-  "swanson",
-  "swartz",
-  "swirles",
-  "tesla",
-  "thompson",
-  "torvalds",
-  "turing",
-  "varahamihira",
-  "visvesvaraya",
-  "volhard",
-  "wescoff",
-  "williams",
-  "wilson",
-  "wing",
-  "wozniak",
-  "wright",
-  "yalow",
-  "yonath",
-  "coulomb",
-  "degrasse",
-  "dewey",
-  "edison",
-  "eratosthenes",
-  "faraday",
-  "galton",
-  "gauss",
-  "herschel",
-  "hubble",
-  "joule",
-  "kaku",
-  "kepler",
-  "khayyam",
-  "lavoisier",
-  "maxwell",
-  "mendel",
-  "mendeleev",
-  "ohm",
-  "pascal",
-  "planck",
-  "riemann",
-  "schrodinger",
-  "sagan",
-  "tesla",
-  "tyson",
-  "volta",
-  "watt",
-  "weber",
-  "wien",
-  "zoBell",
-  "zuse",
+  "阿尔巴塔尼",
+  "艾伦",
+  "阿尔梅达",
+  "阿基米德",
+  "阿尔丁盖利",
+  "阿利亚巴塔",
+  "奥斯汀",
+  "巴贝奇",
+  "巴拿赫",
+  "巴丁",
+  "巴尔蒂克",
+  "巴西",
+  "贝尔",
+  "巴巴",
+  "巴斯卡拉",
+  "布莱克威尔",
+  "玻尔",
+  "布斯",
+  "博格",
+  "玻色",
+  "博伊德",
+  "婆罗摩笈多",
+  "布拉顿",
+  "布朗",
+  "卡森",
+  "钱德拉塞卡",
+  "科尔登",
+  "科里",
+  "克雷",
+  "居里",
+  "达尔文",
+  "达芬奇",
+  "戴克斯特拉",
+  "杜宾斯基",
+  "埃斯利",
+  "爱因斯坦",
+  "埃利昂",
+  "恩格尔巴特",
+  "欧几里得",
+  "欧拉",
+  "费马",
+  "费米",
+  "费曼",
+  "富兰克林",
+  "伽利略",
+  "盖茨",
+  "戈德堡",
+  "戈尔德斯坦",
+  "戈尔德瓦瑟",
+  "戈利克",
+  "古德尔",
+  "汉密尔顿",
+  "霍金",
+  "海森堡",
+  "海洛夫斯基",
+  "霍奇金",
+  "胡佛",
+  "霍珀",
+  "休格尔",
+  "希帕提亚",
+  "章礼",
+  "詹宁斯",
+  "杰普森",
+  "居里",
+  "琼斯",
+  "卡拉姆",
+  "卡尔",
+  "凯勒",
+  "科拉纳",
+  "基尔比",
+  "柯鸿",
+  "克努斯",
+  "柯瓦列夫斯基",
+  "拉朗德",
+  "拉玛尔",
+  "利基",
+  "勒维特",
+  "利希特曼",
+  "利斯科夫",
+  "洛夫莱斯",
+  "卢米埃",
+  "摩诃维",
+  "梅耶",
+  "麦卡锡",
+  "麦克林托克",
+  "麦克莱恩",
+  "麦克纳尔蒂",
+  "梅特纳",
+  "梅宁斯基",
+  "梅斯托夫",
+  "明斯基",
+  "米尔扎哈尼",
+  "莫尔斯",
+  "默多克",
+  "牛顿",
+  "诺贝尔",
+  "诺特",
+  "诺思卡特",
+  "诺伊斯",
+  "帕尼尼",
+  "帕雷",
+  "巴斯德",
+  "佩恩",
+  "珀尔曼",
+  "派克",
+  "庞加莱",
+  "普伊特拉",
+  "托勒密",
+  "拉曼",
+  "拉马努金",
+  "莱德",
+  "里奇",
+  "伦琴",
+  "罗莎琳",
+  "萨哈",
+  "萨姆",
+  "肖",
+  "雪莉",
+  "肖克利",
+  "西努西",
+  "斯奈德",
+  "斯彭斯",
+  "斯托尔曼",
+  "斯通布雷克",
+  "斯旺森",
+  "斯沃茨",
+  "斯威尔斯",
+  "特斯拉",
+  "汤普森",
+  "托瓦尔兹",
+  "图灵",
+  "婆罗讷密罗",
+  "维维斯瓦尔亚",
+  "沃尔哈德",
+  "威斯科夫",
+  "威廉斯",
+  "威尔逊",
+  "翼",
+  "沃兹尼亚克",
+  "赖特",
+  "雅睿",
+  "尤纳斯",
+  "库伦",
+  "德格拉斯",
+  "杜威",
+  "爱迪生",
+  "埃拉托斯特尼",
+  "法拉第",
+  "高尔顿",
+  "高斯",
+  "赫歇尔",
+  "哈勃",
+  "焦耳",
+  "加古",
+  "开普勒",
+  "哈亚姆",
+  "拉瓦锡",
+  "麦克斯韦",
+  "孟德尔",
+  "门捷列夫",
+  "欧姆",
+  "帕斯卡",
+  "普朗克",
+  "黎曼",
+  "薛定谔",
+  "萨根",
+  "泰森",
+  "伏打",
+  "瓦特",
+  "韦伯",
+  "温",
+  "佐贝尔",
+  "祖斯",
 ];
 
 /**
@@ -549,16 +547,16 @@ export const NOUNS: string[] = [
  * @constant
  *
  */
-export const USER_PROJECTS_HEADER = "My Collection";
+export const USER_PROJECTS_HEADER = "我的工作区";
 
-export const DEFAULT_FOLDER = "My Projects";
+export const DEFAULT_FOLDER = "我的文件夹";
 
 /**
  * Header text for admin page
  * @constant
  *
  */
-export const ADMIN_HEADER_TITLE = "Admin Page";
+export const ADMIN_HEADER_TITLE = "管理员页面";
 
 /**
  * Header description for admin page
@@ -566,7 +564,7 @@ export const ADMIN_HEADER_TITLE = "Admin Page";
  *
  */
 export const ADMIN_HEADER_DESCRIPTION =
-  "Navigate through this section to efficiently oversee all application users. From here, you can seamlessly manage user accounts.";
+  "浏览此部分，以便高效地监督所有应用程序用户。从这里，您可以无缝管理用户账户。";
 
 export const BASE_URL_API = custom.BASE_URL_API || "/api/v1/";
 
@@ -618,26 +616,26 @@ export const CONTROL_NEW_USER = {
 
 export const tabsCode = [];
 
-export const FETCH_ERROR_MESSAGE = "Couldn't establish a connection.";
+export const FETCH_ERROR_MESSAGE = "无法建立连接。";
 export const FETCH_ERROR_DESCRIPION =
-  "Check if everything is working properly and try again.";
+  "检查是否一切正常，然后重试。";
 
 export const TIMEOUT_ERROR_MESSAGE =
-  "Please wait a few moments while the server processes your request.";
-export const TIMEOUT_ERROR_DESCRIPION = "Server is busy.";
+  "请稍等片刻，服务器正在处理您的请求。";
+export const TIMEOUT_ERROR_DESCRIPION = "服务器繁忙。";
 
-export const SIGN_UP_SUCCESS = "Account created! Await admin activation. ";
+export const SIGN_UP_SUCCESS = "账户已创建！请等待管理员激活。";
 
 export const API_PAGE_PARAGRAPH =
-  "Your secret API keys are listed below. Do not share your API key with others, or expose it in the browser or other client-side code.";
+  "您的秘密 API 密钥列在下方。不要与他人分享您的 API 密钥，或将其暴露在浏览器或其他客户端代码中。";
 
 export const API_PAGE_USER_KEYS =
-  "This user does not have any keys assigned at the moment.";
+  "此用户目前没有任何分配的密钥。";
 
-export const LAST_USED_SPAN_1 = "The last time this key was used.";
+export const LAST_USED_SPAN_1 = "该密钥的最后一次使用时间。";
 
 export const LAST_USED_SPAN_2 =
-  "Accurate to within the hour from the most recent usage.";
+  "从最近使用的时间内准确到1小时以内。";
 
 export const LANGFLOW_SUPPORTED_TYPES = new Set([
   "str",
@@ -676,46 +674,46 @@ export const OUTPUT_TYPES = new Set([
 ]);
 
 export const CHAT_FIRST_INITIAL_TEXT =
-  "Start a conversation and click the agent's memories";
+  "开始对话并点击查看智能体的记忆";
 
 export const TOOLTIP_OUTDATED_NODE =
-  "Your component is outdated. Click to update (data may be lost)";
+  "您的组件已过时。点击更新（数据可能会丢失）";
 
-export const CHAT_SECOND_INITIAL_TEXT = "to inspect previous messages.";
+export const CHAT_SECOND_INITIAL_TEXT = "以查看先前的消息。";
 
-export const ZERO_NOTIFICATIONS = "No new notifications";
+export const ZERO_NOTIFICATIONS = "没有新通知";
 
-export const SUCCESS_BUILD = "Built sucessfully ✨";
+export const SUCCESS_BUILD = "构建成功 ✨";
 
 export const ALERT_SAVE_WITH_API =
-  "Caution: Unchecking this box only removes API keys from fields specifically designated for API keys.";
+  "注意：取消选中此框仅会从专用于 API 密钥的字段中移除 API 密钥。";
 
-export const SAVE_WITH_API_CHECKBOX = "Save with my API keys";
-export const EDIT_TEXT_MODAL_TITLE = "Edit Text";
-export const EDIT_TEXT_PLACEHOLDER = "Type message here.";
-export const INPUT_HANDLER_HOVER = "Avaliable input components:";
-export const OUTPUT_HANDLER_HOVER = "Avaliable output components:";
-export const TEXT_INPUT_MODAL_TITLE = "Inputs";
-export const OUTPUTS_MODAL_TITLE = "Outputs";
-export const LANGFLOW_CHAT_TITLE = "Langflow Chat";
+export const SAVE_WITH_API_CHECKBOX = "保存我的 API 密钥";
+export const EDIT_TEXT_MODAL_TITLE = "编辑文本";
+export const EDIT_TEXT_PLACEHOLDER = "在此处输入消息。";
+export const INPUT_HANDLER_HOVER = "可用的输入组件：";
+export const OUTPUT_HANDLER_HOVER = "可用的输出组件：";
+export const TEXT_INPUT_MODAL_TITLE = "输入";
+export const OUTPUTS_MODAL_TITLE = "输出";
+export const LANGFLOW_CHAT_TITLE = "Langflow 聊天";
 export const CHAT_INPUT_PLACEHOLDER =
-  "No chat input variables found. Click to run your flow.";
-export const CHAT_INPUT_PLACEHOLDER_SEND = "Send a message...";
-export const EDIT_CODE_TITLE = "Edit Code";
+  "未找到聊天输入变量。点击运行您的工作流。";
+export const CHAT_INPUT_PLACEHOLDER_SEND = "发送消息...";
+export const EDIT_CODE_TITLE = "编辑代码";
 export const MY_COLLECTION_DESC =
-  "Manage your projects. Download and upload entire collections.";
-export const STORE_DESC = "Explore community-shared flows and components.";
-export const STORE_TITLE = "Langflow Store";
-export const NO_API_KEY = "You don't have an API key.";
-export const INSERT_API_KEY = "Insert your Langflow API key.";
-export const INVALID_API_KEY = "Your API key is not valid. ";
-export const CREATE_API_KEY = `Don’t have an API key? Sign up at`;
-export const STATUS_BUILD = "Build to validate status.";
-export const STATUS_INACTIVE = "Execution blocked";
-export const STATUS_BUILDING = "Building...";
-export const SAVED_HOVER = "Last saved: ";
-export const RUN_TIMESTAMP_PREFIX = "Last Run: ";
-export const STARTER_FOLDER_NAME = "Starter Projects";
+  "管理您的文件夹。下载和上传整个工作区。";
+export const STORE_DESC = "探索社区共享的工作流和组件。";
+export const STORE_TITLE = "Langflow 商店";
+export const NO_API_KEY = "您没有 API 密钥。";
+export const INSERT_API_KEY = "插入您的 Langflow API 密钥。";
+export const INVALID_API_KEY = "您的 API 密钥无效。";
+export const CREATE_API_KEY = `没有 API 密钥？请在此注册`;
+export const STATUS_BUILD = "构建以验证状态。";
+export const STATUS_INACTIVE = "执行被阻止";
+export const STATUS_BUILDING = "正在构建...";
+export const SAVED_HOVER = "最后保存：";
+export const RUN_TIMESTAMP_PREFIX = "最后运行：";
+export const STARTER_FOLDER_NAME = "入门项目";
 export const PRIORITY_SIDEBAR_ORDER = [
   "saved_components",
   "inputs",
@@ -746,7 +744,7 @@ export const AUTHORIZED_DUPLICATE_REQUESTS = [
 ];
 
 export const BROKEN_EDGES_WARNING =
-  "Some connections were removed because they were invalid:";
+  "一些连接已被移除，因为它们无效：";
 
 export const SAVE_DEBOUNCE_TIME = 300;
 
@@ -754,67 +752,67 @@ export const IS_MAC = navigator.userAgent.toUpperCase().includes("MAC");
 
 export const defaultShortcuts = [
   {
-    name: "Advanced Settings",
+    name: "高级设置",
     shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + Shift + A`,
   },
   {
-    name: "Minimize",
+    name: "最小化",
     shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + Q`,
   },
   {
-    name: "Code",
+    name: "代码",
     shortcut: `Space`,
   },
   {
-    name: "Copy",
+    name: "复制",
     shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + C`,
   },
   {
-    name: "Duplicate",
+    name: "复制副本",
     shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + D`,
   },
   {
-    name: "Component Share",
+    name: "共享组件",
     shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + Shift + S`,
   },
   {
-    name: "Docs",
+    name: "文档",
     shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + Shift + D`,
   },
   {
-    name: "Changes Save",
+    name: "保存更改",
     shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + S`,
   },
   {
-    name: "Save Component",
+    name: "保存组件",
     shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + Alt + S`,
   },
   {
-    name: "Delete",
+    name: "删除",
     shortcut: "Backspace",
   },
   {
-    name: "Open playground",
+    name: "打开沙盒",
     shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + K`,
   },
   {
-    name: "Undo",
+    name: "撤销",
     shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + Z`,
   },
   {
-    name: "Redo",
+    name: "重做",
     shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + Y`,
   },
   {
-    name: "Group",
+    name: "组合",
     shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + G`,
   },
   {
-    name: "Cut",
+    name: "剪切",
     shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + X`,
   },
   {
-    name: "Paste",
+    name: "粘贴",
     shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + V`,
   },
   {
@@ -822,43 +820,43 @@ export const defaultShortcuts = [
     shortcut: `R`,
   },
   {
-    name: "Download",
+    name: "下载",
     shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + J`,
   },
   {
-    name: "Update",
+    name: "更新",
     shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + U`,
   },
   {
-    name: "Freeze",
+    name: "冻结",
     shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + F`,
   },
   {
-    name: "Freeze Path",
+    name: "冻结路径",
     shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + Shift + F`,
   },
   {
-    name: "Flow Share",
+    name: "共享工作流",
     shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + B`,
   },
   {
-    name: "Play",
+    name: "执行",
     shortcut: `P`,
   },
   {
-    name: "Output Inspection",
+    name: "输出检查",
     shortcut: `O`,
   },
 ];
 
-export const DEFAULT_TABLE_ALERT_MSG = `Oops! It seems there's no data to display right now. Please check back later.`;
+export const DEFAULT_TABLE_ALERT_MSG = `糟糕！当前没有可显示的数据。请稍后再试。`;
 
-export const DEFAULT_TABLE_ALERT_TITLE = "No Data Available";
+export const DEFAULT_TABLE_ALERT_TITLE = "无可用数据";
 
-export const NO_COLUMN_DEFINITION_ALERT_TITLE = "No Column Definitions";
+export const NO_COLUMN_DEFINITION_ALERT_TITLE = "无列定义";
 
 export const NO_COLUMN_DEFINITION_ALERT_DESCRIPTION =
-  "There are no column definitions available for this table.";
+  "此表格没有可用的列定义。";
 
 export const LOCATIONS_TO_RETURN = ["/flow/", "/settings/"];
 
@@ -872,24 +870,24 @@ export const ALLOWED_IMAGE_INPUT_EXTENSIONS = ["png", "jpg", "jpeg"];
 export const componentsToIgnoreUpdate = ["CustomComponent"];
 
 export const FS_ERROR_TEXT =
-  "Please ensure your file has one of the following extensions:";
+  "请确保您的文件具有以下扩展名之一：";
 export const SN_ERROR_TEXT = ALLOWED_IMAGE_INPUT_EXTENSIONS.join(", ");
 
 export const ERROR_UPDATING_COMPONENT =
-  "An unexpected error occurred while updating the Component. Please try again.";
+  "更新组件时发生意外错误。请重试。";
 export const TITLE_ERROR_UPDATING_COMPONENT =
-  "Error while updating the Component";
+  "更新组件时出错";
 
-export const EMPTY_INPUT_SEND_MESSAGE = "No input message provided.";
+export const EMPTY_INPUT_SEND_MESSAGE = "未提供输入消息。";
 
-export const EMPTY_OUTPUT_SEND_MESSAGE = "Message empty.";
+export const EMPTY_OUTPUT_SEND_MESSAGE = "消息为空。";
 
 export const TABS_ORDER = [
-  "run curl",
-  "python api",
-  "js api",
-  "python code",
-  "chat widget html",
+  "运行 curl",
+  "Python API",
+  "JS API",
+  "Python 代码",
+  "聊天小部件 HTML",
 ];
 
 export const LANGFLOW_ACCESS_TOKEN = "access_token_lf";
@@ -938,7 +936,7 @@ export const SHADOW_COLOR_OPTIONS = {
 export const maxSizeFilesInBytes = 10 * 1024 * 1024; // 10MB in bytes
 export const MAX_TEXT_LENGTH = 99999;
 
-export const SEARCH_TABS = ["All", "Flows", "Components"];
+export const SEARCH_TABS = ["全部", "工作流", "组件"];
 export const PAGINATION_SIZE = 10;
 export const PAGINATION_PAGE = 1;
 

@@ -78,7 +78,7 @@ export const useGetRefreshFlows: useMutationFunctionType<
       return [];
     } catch (e) {
       setErrorData({
-        title: "Could not load flows from database",
+        title: "无法从数据库加载工作流",
       });
       throw e;
     }

@@ -87,7 +87,7 @@ export default function SelectionMenu({
                   className="text-primary"
                   disabled={disable}
                 />
-                Group
+                组合
               </Button>
             </ShadTooltip>
           ) : (
@@ -107,7 +107,7 @@ export default function SelectionMenu({
                 className="text-primary"
                 disabled={disable}
               />
-              Group
+              组合
             </Button>
           )}
         </div>

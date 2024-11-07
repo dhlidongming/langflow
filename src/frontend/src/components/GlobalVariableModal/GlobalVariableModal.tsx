@@ -34,7 +34,7 @@ export default function GlobalVariableModal({
 }): JSX.Element {
   const [key, setKey] = useState(initialData?.name ?? "");
   const [value, setValue] = useState(initialData?.value ?? "");
-  const [type, setType] = useState(initialData?.type ?? "Generic");
+  const [type, setType] = useState(initialData?.type ?? "通用");
   const [fields, setFields] = useState<string[]>(
     initialData?.default_fields ?? [],
   );
@@ -86,16 +86,16 @@ export default function GlobalVariableModal({
         setOpen(false);
 
         setSuccessData({
-          title: `Variable ${name} ${initialData ? "updated" : "created"} successfully`,
+          title: `变量 ${name} ${initialData ? "更新" : "创建"}成功`,
         });
       },
       onError: (error) => {
         let responseError = error as ResponseErrorDetailAPI;
         setErrorData({
-          title: `Error ${initialData ? "updating" : "creating"} variable`,
+          title: `变量${initialData ? "更新" : "创建"}时出错`,
           list: [
             responseError?.response?.data?.detail ??
-              `An unexpected error occurred while ${initialData ? "updating a new" : "creating"} variable. Please try again.`,
+              `在${initialData ? "更新" : "创建"}变量时发生意外错误。请再试一次。`,
           ],
         });
       },
@@ -125,12 +125,12 @@ export default function GlobalVariableModal({
     >
       <BaseModal.Header
         description={
-          "This variable will be encrypted and will be available for you to use in any of your projects."
+          "该变量将被加密，并可用于您的任何工作流中。"
         }
       >
         <span className="pr-2">
           {" "}
-          {initialData ? "Update" : "Create"} Variable{" "}
+          {initialData ? "更新" : "创建"}变量{" "}
         </span>
         <ForwardedIconComponent
           name="Globe"
@@ -141,15 +141,15 @@ export default function GlobalVariableModal({
       <BaseModal.Trigger asChild={asChild}>{children}</BaseModal.Trigger>
       <BaseModal.Content>
         <div className="flex h-full w-full flex-col gap-4 align-middle">
-          <Label>Variable Name</Label>
+          <Label>变量名称</Label>
           <Input
             value={key}
             onChange={(e) => {
               setKey(e.target.value);
             }}
-            placeholder="Insert a name for the variable..."
+            placeholder="为变量插入一个名称..."
           ></Input>
-          <Label>Type (optional)</Label>
+          <Label>类型 (可选)</Label>
           <InputComponent
             disabled={initialData?.type !== undefined}
             setSelectedOption={(e) => {
@@ -157,19 +157,19 @@ export default function GlobalVariableModal({
             }}
             selectedOption={type}
             password={false}
-            options={["Generic", "Credential"]}
-            placeholder="Choose a type for the variable..."
+            options={["通用", "凭证"]}
+            placeholder="选择变量的类型..."
             id={"type-global-variables"}
           ></InputComponent>
-          <Label>Value</Label>
-          {type === "Credential" ? (
+          <Label>值</Label>
+          {type === "凭证" ? (
             <InputComponent
               password
               value={value}
               onChange={(e) => {
                 setValue(e);
               }}
-              placeholder="Insert a value for the variable..."
+              placeholder="为变量插入一个值..."
             />
           ) : (
             <Textarea
@@ -177,25 +177,25 @@ export default function GlobalVariableModal({
               onChange={(e) => {
                 setValue(e.target.value);
               }}
-              placeholder="Insert a value for the variable..."
+              placeholder="为变量插入一个值..."
               className="w-full resize-none custom-scroll"
             />
           )}
 
-          <Label>Apply To Fields (optional)</Label>
+          <Label>应用于字段 (可选)</Label>
           <InputComponent
             setSelectedOptions={(value) => setFields(value)}
             selectedOptions={fields}
             options={availableFields}
             password={false}
-            placeholder="Choose a field for the variable..."
+            placeholder="为变量选择一个字段..."
             id={"apply-to-fields"}
           ></InputComponent>
         </div>
       </BaseModal.Content>
       <BaseModal.Footer
         submit={{
-          label: `${initialData ? "Update" : "Save"} Variable`,
+          label: `${initialData ? "更新" : "保存"}变量`,
           dataTestId: "save-variable-btn",
         }}
       />

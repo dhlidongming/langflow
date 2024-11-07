@@ -19,9 +19,9 @@ const MyCollectionComponent = ({ type }: MyCollectionComponentProps) => {
   const [pageIndex, setPageIndex] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [filter, setFilter] = useState<string>(() => {
-    if (location.pathname.includes("components")) return "Components";
-    if (location.pathname.includes("flows")) return "Flows";
-    return "All";
+    if (location.pathname.includes("components")) return "组件";
+    if (location.pathname.includes("flows")) return "工作流";
+    return "全部";
   });
   const [search, setSearch] = useState<string>("");
 
@@ -29,8 +29,8 @@ const MyCollectionComponent = ({ type }: MyCollectionComponentProps) => {
     id: folderId ?? myCollectionId!,
     page: pageIndex,
     size: pageSize,
-    is_component: filter === "Components",
-    is_flow: filter === "Flows",
+    is_component: filter === "组件",
+    is_flow: filter === "工作流",
     search: search,
   });
 

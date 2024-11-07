@@ -181,7 +181,7 @@ export default function ExtraSidebar(): JSX.Element {
           type="text"
           name="search"
           id="search"
-          placeholder="Search"
+          placeholder="搜索"
           className="nopan nodelete nodrag noflow input-search"
           onChange={(event) => {
             handleSearchInput(event.target.value);
@@ -217,7 +217,7 @@ export default function ExtraSidebar(): JSX.Element {
       <div className="side-bar-components-div-arrangement">
         <div className="parent-disclosure-arrangement">
           <div className="flex w-full flex-col items-start justify-between gap-2.5">
-            <span className="text-sm font-medium">Components</span>
+            <span className="text-sm font-medium">组件</span>
             {filterType && (
               <SidebarFilterComponent
                 isInput={!!filterType.source}
@@ -253,7 +253,7 @@ export default function ExtraSidebar(): JSX.Element {
             defaultOpen={true}
             key={`${search.length !== 0}-${getFilterEdge.length !== 0}-Bundle`}
             button={{
-              title: "Integrations",
+              title: "集成",
               Icon: nodeIconsLucide.unknown,
             }}
             testId="bundle-extended-disclosure"
@@ -281,7 +281,7 @@ export default function ExtraSidebar(): JSX.Element {
           defaultOpen={search.length !== 0 || getFilterEdge.length !== 0}
           key={`${search.length !== 0}-${getFilterEdge.length !== 0}-Advanced`}
           button={{
-            title: "Experimental",
+            title: "高级",
             Icon: nodeIconsLucide.unknown,
             beta: true,
           }}
@@ -324,7 +324,7 @@ export default function ExtraSidebar(): JSX.Element {
                 />
 
                 <span className="components-disclosure-title">
-                  Discover More
+                  发现更多
                 </span>
               </div>
               <div className="components-disclosure-div">

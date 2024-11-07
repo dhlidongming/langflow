@@ -51,14 +51,14 @@ export default function HomePage(): JSX.Element {
       {
         onSuccess: () => {
           setSuccessData({
-            title: "Folder deleted successfully.",
+            title: "文件夹删除成功。",
           });
           navigate("/all");
         },
         onError: (err) => {
           console.error(err);
           setErrorData({
-            title: "Error deleting folder.",
+            title: "删除文件夹时出错。",
           });
         },
       },
@@ -85,7 +85,7 @@ export default function HomePage(): JSX.Element {
         button={
           <div className="flex gap-2">
             <DropdownButton
-              firstButtonName="New Project"
+              firstButtonName="新工作流"
               onFirstBtnClick={() => {
                 setOpenModal(true);
                 track("New Project Button Clicked");

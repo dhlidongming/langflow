@@ -21,10 +21,10 @@ const TabsSearchComponent = ({
       const location = window.location.pathname;
       let newLocation = "";
       switch (tabOption) {
-        case "Flows":
+        case "工作流":
           newLocation = location.replace(/.*\/(?:all|components)/, "/flows");
           break;
-        case "Components":
+        case "组件":
           newLocation = location.replace(/.*\/(?:flows|all)/, "/components");
           break;
         default:

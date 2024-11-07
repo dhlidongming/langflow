@@ -60,13 +60,12 @@ export default function EditMessageField({
             }}
             className="btn btn-secondary mt-2"
           >
-            Cancel
+            取消
           </Button>
         </div>
         <div>
           <span className="mr-4 text-sm text-muted-foreground">
-            Editing messages will update the memory but won't restart the
-            conversation.
+            编辑消息将更新内存，但不会重新启动对话。
           </span>
         </div>
       </div>

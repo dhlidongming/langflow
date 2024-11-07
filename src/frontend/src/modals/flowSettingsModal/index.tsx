@@ -47,7 +47,7 @@ export default function FlowSettingsModal({
         ?.then(() => {
           setOpen(false);
           setIsSaving(false);
-          setSuccessData({ title: "Changes saved successfully" });
+          setSuccessData({ title: "更改已成功保存" });
         })
         .catch(() => {
           setIsSaving(false);
@@ -91,7 +91,7 @@ export default function FlowSettingsModal({
       onSubmit={handleClick}
     >
       <BaseModal.Header description={SETTINGS_DIALOG_SUBTITLE}>
-        <span className="pr-2">Settings</span>
+        <span className="pr-2">工作流设置</span>
         <IconComponent name="Settings2" className="mr-2 h-4 w-4" />
       </BaseModal.Header>
       <BaseModal.Content>

@@ -172,7 +172,7 @@ export default function CollectionCardComponent({
                   ) : (
                     <Loading className="h-4 w-4 text-medium-indigo" />
                   )}
-                  Playground
+                  测试场
                 </Button>
               )}
             </div>

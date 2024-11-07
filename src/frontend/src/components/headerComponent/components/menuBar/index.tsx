@@ -62,7 +62,7 @@ export const MenuBar = ({}: {}): JSX.Element => {
           hour: "numeric",
           minute: "numeric",
         })
-      : "Saved";
+      : "已保存";
 
   function handleAddFlow() {
     try {
@@ -77,22 +77,22 @@ export const MenuBar = ({}: {}): JSX.Element => {
 
   function handleReloadComponents() {
     getTypes(true).then(() => {
-      setSuccessData({ title: "Components reloaded successfully" });
+      setSuccessData({ title: "组件重新加载成功" });
     });
   }
 
   function printByBuildStatus() {
     if (isBuilding) {
-      return "Building...";
+      return "构建中...";
     } else if (saveLoading) {
-      return "Saving...";
+      return "保存中...";
     }
     return savedText;
   }
 
   const handleSave = () => {
     saveFlow().then(() => {
-      setSuccessData({ title: "Saved successfully" });
+      setSuccessData({ title: "保存成功" });
     });
   };
 
@@ -119,7 +119,7 @@ export const MenuBar = ({}: {}): JSX.Element => {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent className="w-44">
-            <DropdownMenuLabel>Options</DropdownMenuLabel>
+            <DropdownMenuLabel>选项</DropdownMenuLabel>
             <DropdownMenuItem
               onClick={() => {
                 handleAddFlow();
@@ -127,7 +127,7 @@ export const MenuBar = ({}: {}): JSX.Element => {
               className="cursor-pointer"
             >
               <IconComponent name="Plus" className="header-menu-options" />
-              New
+              新建
             </DropdownMenuItem>
 
             <DropdownMenuItem
@@ -137,12 +137,12 @@ export const MenuBar = ({}: {}): JSX.Element => {
               className="cursor-pointer"
             >
               <IconComponent name="Settings2" className="header-menu-options" />
-              Settings
+              设置
             </DropdownMenuItem>
             {!autoSaving && (
               <DropdownMenuItem onClick={handleSave} className="cursor-pointer">
                 <ToolbarSelectItem
-                  value="Save"
+                  value="保存"
                   icon="Save"
                   dataTestId=""
                   shortcut={
@@ -163,7 +163,7 @@ export const MenuBar = ({}: {}): JSX.Element => {
                 name="ScrollText"
                 className="header-menu-options"
               />
-              Logs
+              日志
             </DropdownMenuItem>
             <DropdownMenuItem
               className="cursor-pointer"
@@ -171,7 +171,7 @@ export const MenuBar = ({}: {}): JSX.Element => {
                 uploadFlow({ position: { x: 300, y: 100 } })
                   .then(() => {
                     setSuccessData({
-                      title: "Uploaded successfully",
+                      title: "上传成功",
                     });
                   })
                   .catch((error) => {
@@ -183,7 +183,7 @@ export const MenuBar = ({}: {}): JSX.Element => {
               }}
             >
               <IconComponent name="FileUp" className="header-menu-options" />
-              Import
+              导入
             </DropdownMenuItem>
             <ExportModal>
               <div className="header-menubar-item">
@@ -191,7 +191,7 @@ export const MenuBar = ({}: {}): JSX.Element => {
                   name="FileDown"
                   className="header-menu-options"
                 />
-                Export
+                导出
               </div>
             </ExportModal>
             <DropdownMenuItem
@@ -201,7 +201,7 @@ export const MenuBar = ({}: {}): JSX.Element => {
               className="cursor-pointer"
             >
               <ToolbarSelectItem
-                value="Undo"
+                value="撤销"
                 icon="Undo"
                 dataTestId=""
                 shortcut={
@@ -217,7 +217,7 @@ export const MenuBar = ({}: {}): JSX.Element => {
               className="cursor-pointer"
             >
               <ToolbarSelectItem
-                value="Redo"
+                value="重做"
                 icon="Redo"
                 dataTestId=""
                 shortcut={
@@ -236,7 +236,7 @@ export const MenuBar = ({}: {}): JSX.Element => {
                 name="RefreshCcw"
                 className="header-menu-options"
               />
-              Refresh All
+              刷新全部
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -268,20 +268,20 @@ export const MenuBar = ({}: {}): JSX.Element => {
                     hour: "numeric",
                     minute: "numeric",
                   })
-                : "Never")
+                : "从未")
             ) : (
               <div className="flex w-48 flex-col gap-1 py-1">
                 <h2 className="text-base font-semibold">
-                  Auto-saving is disabled
+                  自动保存已禁用
                 </h2>
                 <p className="text-muted-foreground">
                   <a
                     href="https://docs.langflow.org/configuration-auto-saving"
                     className="text-primary underline"
                   >
-                    Enable auto-saving
+                    启用自动保存
                   </a>{" "}
-                  to avoid losing progress.
+                  以避免工作流进度丢失。
                 </p>
               </div>
             )
@@ -320,7 +320,7 @@ export const MenuBar = ({}: {}): JSX.Element => {
               }
             >
               <IconComponent name="Square" className="h-4 w-4" />
-              <span>Stop</span>
+              <span>停止</span>
             </button>
           </div>
         </ShadTooltip>

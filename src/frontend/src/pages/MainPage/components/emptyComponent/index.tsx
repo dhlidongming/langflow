@@ -15,7 +15,7 @@ const EmptyComponent = ({ handleOpenModal }: EmptyComponentProps) => {
       <div className="flex-max-width h-full flex-col">
         <div className="align-center flex w-full justify-center gap-1">
           <span className="text-muted-foreground">
-            This folder is empty. New?
+            这个文件夹是空的。 新建?
           </span>
           <span className="transition-colors hover:text-muted-foreground">
             <button
@@ -23,7 +23,7 @@ const EmptyComponent = ({ handleOpenModal }: EmptyComponentProps) => {
               disabled={isLoadingFolders}
               className="underline"
             >
-              Start Here
+              从这里开始
             </button>
           </span>
           <span className="animate-pulse">🚀</span>

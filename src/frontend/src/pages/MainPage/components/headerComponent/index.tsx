@@ -43,7 +43,7 @@ const HeaderComponent = ({
             <div className="flex items-center space-x-2">
               <Checkbox checked={!shouldSelectAll} id="terms" />
               <span className="label text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                {shouldSelectAll ? "Select All" : "Unselect All"}
+                {shouldSelectAll ? "全选" : "取消全选"}
               </span>
             </div>
           </a>
@@ -53,9 +53,9 @@ const HeaderComponent = ({
             <ShadTooltip
               content={
                 disableFunctions ? (
-                  <span>Select items to export</span>
+                  <span>选择工作流/组件以导出</span>
                 ) : (
-                  <span>Export selected items</span>
+                  <span>导出选定的工作流/组件</span>
                 )
               }
             >
@@ -75,9 +75,9 @@ const HeaderComponent = ({
             <ShadTooltip
               content={
                 disableFunctions ? (
-                  <span>Select items to duplicate</span>
+                  <span>选择工作流/组件以复制</span>
                 ) : (
-                  <span>Duplicate selected items</span>
+                  <span>复制选定的工作流/组件</span>
                 )
               }
             >
@@ -97,9 +97,9 @@ const HeaderComponent = ({
             <ShadTooltip
               content={
                 disableFunctions ? (
-                  <span>Select items to delete</span>
+                  <span>选择工作流/组件以删除</span>
                 ) : (
-                  <span>Delete selected items</span>
+                  <span>删除选定的工作流/组件</span>
                 )
               }
             >

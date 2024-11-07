@@ -126,7 +126,7 @@ export default function FlowToolbar(): JSX.Element {
                       name="BotMessageSquareIcon"
                       className={"h-5 w-5 transition-all"}
                     />
-                    Playground
+                    测试场
                   </div>
                 </IOModal>
               ) : (
@@ -138,7 +138,7 @@ export default function FlowToolbar(): JSX.Element {
                     name="BotMessageSquareIcon"
                     className={"h-5 w-5 transition-all"}
                   />
-                  Playground
+                  测试场
                 </div>
               )}
             </div>

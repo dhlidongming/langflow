@@ -54,7 +54,7 @@ export default function PaginatorComponent({
           }
         >
           <div className="flex items-center space-x-2">
-            <p className="text-sm font-medium">Rows per page</p>
+            <p className="text-sm font-medium">每页数量</p>
             <Select
               onValueChange={handleValueChange}
               value={pageSize.toString()}
@@ -72,7 +72,7 @@ export default function PaginatorComponent({
             </Select>
           </div>
           <div className="flex w-[100px] items-center justify-center text-sm font-medium">
-            Page {pageIndex}
+            第 {pageIndex} 页
             {!storeComponent && <> of {maxIndex}</>}
           </div>
           <div className="flex items-center space-x-2">

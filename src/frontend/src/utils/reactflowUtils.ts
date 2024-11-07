@@ -1018,7 +1018,7 @@ export function validateSelection(
       (n) => !clonedSelection.edges.some((e) => e.source === n.id),
     ).length > 1
   ) {
-    errorsArray.push("Select only one component with free outputs");
+    errorsArray.push("请选择包含空闲输出的单个组件");
   }
 
   // check if there is any node that does not have any connection
@@ -1029,7 +1029,7 @@ export function validateSelection(
         !clonedSelection.edges.some((edge) => edge.source === node.id),
     )
   ) {
-    errorsArray.push("Select only connected components");
+    errorsArray.push("请选择仅包含连接的组件");
   }
   return errorsArray;
 }
@@ -1592,8 +1592,9 @@ export const createNewFlow = (
   flow?: FlowType,
 ) => {
   return {
-    description: flow?.description ?? getRandomDescription(),
-    name: flow?.name ? flow.name : "Untitled document",
+    // description: flow?.description ?? getRandomDescription(),
+    description: flow?.description ?? "",
+    name: flow?.name ? flow.name : "未命名文档",
     data: flowData,
     id: "",
     is_component: flow?.is_component ?? false,

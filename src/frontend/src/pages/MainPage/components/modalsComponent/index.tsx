@@ -30,9 +30,9 @@ const ModalsComponent = ({
           handleDeleteFolder();
           setOpenDeleteFolderModal(false);
         }}
-        description="folder"
+        description="文件夹"
         note={
-          "Deleting the selected folder will remove all associated flows and components."
+          "删除选定的文件夹将移除所有相关的工作流和组件。"
         }
       >
         <Button variant="ghost" size="icon" className={"whitespace-nowrap"}>

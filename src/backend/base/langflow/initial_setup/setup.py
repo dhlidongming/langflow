@@ -40,8 +40,8 @@ from langflow.utils.util import escape_json_dump
 STARTER_FOLDER_NAME = "Starter Projects"
 STARTER_FOLDER_DESCRIPTION = "Starter projects to help you get started in Langflow."
 
-PUBLIC_FOLDER_NANE = "公共项目"
-PUBLIC_FOLDER_DESCRIPTION = "公共项目，可以被所有用户使用。"
+PUBLIC_FOLDER_NANE = "公共文件夹"
+PUBLIC_FOLDER_DESCRIPTION = "公共文件夹，可以被所有用户使用。"
 
 # In the folder ./starter_projects we have a few JSON files that represent
 # starter projects. We want to load these into the database so that users

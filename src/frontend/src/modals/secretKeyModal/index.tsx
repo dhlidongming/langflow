@@ -82,18 +82,15 @@ export default function SecretKeyModal({
           renderKey ? (
             <>
               {" "}
-              Please save this secret key somewhere safe and accessible. For
-              security reasons,{" "}
-              <strong>you won't be able to view it again</strong> through your
-              account. If you lose this secret key, you'll need to generate a
-              new one.
+              请将此密钥妥善保管在安全且易于访问的地方。出于安全原因，{" "}
+              <strong>您将无法通过您的账户再次查看它</strong>。如果您丢失此密钥，您需要重新生成新的密钥。
             </>
           ) : (
-            <>Create a secret API Key to use API.</>
+            <>创建一个用于 API 的密钥。</>
           )
         }
       >
-        <span className="pr-2">Create API Key</span>
+        <span className="pr-2">创建 API 密钥</span>
         <IconComponent
           name="Key"
           className="h-6 w-6 pl-1 text-foreground"
@@ -134,7 +131,7 @@ export default function SecretKeyModal({
                   onChange={({ target: { value } }) => {
                     setApiKeyName(value);
                   }}
-                  placeholder="Insert a name for your API Key"
+                  placeholder="输入您的 API 密钥名称"
                 />
               </Form.Control>
             </div>
@@ -142,7 +139,7 @@ export default function SecretKeyModal({
         )}
       </BaseModal.Content>
       <BaseModal.Footer
-        submit={{ label: renderKey ? "Done" : "Create Secret Key" }}
+        submit={{ label: renderKey ? "完成" : "创建秘钥" }}
       />
     </BaseModal>
   );

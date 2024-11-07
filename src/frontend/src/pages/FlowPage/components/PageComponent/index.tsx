@@ -244,7 +244,7 @@ export default function Page({ view }: { view?: boolean }): JSX.Element {
     if (checkOldComponents({ nodes })) {
       setNoticeData({
         title:
-          "Components created before Langflow 1.0 may be unstable. Ensure components are up to date.",
+          "旧版本创建的组件可能不稳定。请确保组件是最新的。",
       });
     }
   }, [currentFlowId]);

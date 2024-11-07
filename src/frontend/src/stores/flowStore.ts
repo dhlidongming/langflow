@@ -312,7 +312,7 @@ const useFlowStore = create<FlowStoreType>((set, get) => ({
       checkChatInput(get().nodes)
     ) {
       useAlertStore.getState().setNoticeData({
-        title: "You can only have one Chat Input component in a flow.",
+        title: "在一个工作流中只能有一个 Chat Input 组件。",
       });
       selection.nodes = selection.nodes.filter(
         (node) => node.data.type !== "ChatInput",
@@ -327,7 +327,7 @@ const useFlowStore = create<FlowStoreType>((set, get) => ({
       if (checkOldComponents({ nodes: selection.nodes ?? [] })) {
         useAlertStore.getState().setNoticeData({
           title:
-            "Components created before Langflow 1.0 may be unstable. Ensure components are up to date.",
+            "旧版本创建的组件可能不稳定。请确保组件是最新的。",
         });
       }
     }
@@ -644,7 +644,7 @@ const useFlowStore = create<FlowStoreType>((set, get) => ({
       setLockChat,
       onGetOrderSuccess: () => {
         if (!silent) {
-          setNoticeData({ title: "Running components" });
+          setNoticeData({ title: "正在运行组件" });
         }
       },
       onBuildComplete: (allNodesValid) => {
@@ -656,7 +656,7 @@ const useFlowStore = create<FlowStoreType>((set, get) => ({
                 ? `${
                     get().nodes.find((node) => node.id === nodeId)?.data.node
                       ?.display_name
-                  } built successfully`
+                  } 成功构建`
                 : FLOW_BUILD_SUCCESS_ALERT,
             });
           }
@@ -672,7 +672,7 @@ const useFlowStore = create<FlowStoreType>((set, get) => ({
       onBuildStopped: () => {
         get().setIsBuilding(false);
         setErrorData({
-          title: "Build stopped",
+          title: "构建已停止",
         });
         get().revertBuiltStatusFromBuilding();
         get().setLockChat(false);
@@ -686,7 +686,7 @@ const useFlowStore = create<FlowStoreType>((set, get) => ({
         if (get().componentsToUpdate)
           setErrorData({
             title:
-              "There are outdated components in the flow. The error could be related to them.",
+              "工作流中存在过时的组件。错误可能与它们有关。",
           });
         get().updateEdgesRunningByNodes(
           get().nodes.map((n) => n.id),

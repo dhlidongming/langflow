@@ -26,11 +26,11 @@ export function SaveChangesModal({
       onClose={onCancel}
       destructiveCancel
       title={
-        (autoSave ? "Flow" : truncate(flowName, { length: 32 })) +
-        " has unsaved changes"
+        (autoSave ? "工作流" : truncate(flowName, { length: 32 })) +
+        " 有未保存的更改"
       }
-      cancelText={autoSave ? undefined : "Exit anyway"}
-      confirmationText={autoSave ? undefined : "Save and Exit"}
+      cancelText={autoSave ? undefined : "仍然退出"}
+      confirmationText={autoSave ? undefined : "保存并退出"}
       onConfirm={
         autoSave
           ? undefined
@@ -47,7 +47,7 @@ export function SaveChangesModal({
         {autoSave ? (
           <div className="mb-4 flex w-full items-center gap-3 rounded-md bg-gray-100 px-4 py-2 text-gray-800 dark:bg-gray-900/40 dark:text-gray-100">
             <Loading className="h-5 w-5" />
-            Saving your changes...
+            正在保存您的更改...
           </div>
         ) : (
           <>
@@ -61,9 +61,9 @@ export function SaveChangesModal({
               className="underline"
               href="https://docs.langflow.org/configuration-auto-saving"
             >
-              Enable auto-saving
+              启用自动保存
             </a>{" "}
-            to avoid losing progress.
+            以避免进度丢失。
           </>
         )}
       </ConfirmationModal.Content>

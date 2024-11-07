@@ -83,7 +83,7 @@ export default function NodeToolbarComponent({
     }
     setNoticeData({
       title:
-        "Minimization are only available for components with one handle or fewer.",
+        "最小化仅适用于带有一个或更少连接点的组件。",
     });
     return;
   }
@@ -112,7 +112,7 @@ export default function NodeToolbarComponent({
 
   function handleCodeModal() {
     if (!hasCode)
-      setNoticeData({ title: `You can not access ${data.id} code` });
+      setNoticeData({ title: `您无法访问 ${data.id} 代码` });
     setOpenModal((state) => !state);
   }
 
@@ -125,7 +125,7 @@ export default function NodeToolbarComponent({
       flow: flowComponent,
       override: false,
     });
-    setSuccessData({ title: `${data.id} saved successfully` });
+    setSuccessData({ title: `${data.id} 已成功保存` });
     return;
   }
 
@@ -134,7 +134,7 @@ export default function NodeToolbarComponent({
       return openInNewTab(data.node?.documentation);
     }
     setNoticeData({
-      title: `${data.id} docs is not available at the moment.`,
+      title: `${data.id} 文档暂时不可用。`,
     });
   }
 
@@ -317,7 +317,7 @@ export default function NodeToolbarComponent({
               content={
                 <ShortcutDisplay
                   {...shortcuts.find(
-                    ({ name }) => name.split(" ")[0].toLowerCase() === "code",
+                    ({ name }) => name.split(" ")[0].toLowerCase() === "代码",
                   )!}
                 />
               }
@@ -340,7 +340,7 @@ export default function NodeToolbarComponent({
                 <ShortcutDisplay
                   {...shortcuts.find(
                     ({ name }) =>
-                      name.split(" ")[0].toLowerCase() === "advanced",
+                      name.split(" ")[0].toLowerCase() === "高级设置",
                   )!}
                 />
               }
@@ -364,7 +364,7 @@ export default function NodeToolbarComponent({
             content={
               <ShortcutDisplay
                 {...shortcuts.find(
-                  ({ name }) => name.toLowerCase() === "freeze path",
+                  ({ name }) => name.toLowerCase() === "冻结路径",
                 )!}
               />
             }
@@ -395,7 +395,7 @@ export default function NodeToolbarComponent({
           </ShadTooltip>
 
           <Select onValueChange={handleSelectChange} value="">
-            <ShadTooltip content="All" side="top">
+            <ShadTooltip content="全部" side="top">
               <SelectTrigger>
                 <div>
                   <div
@@ -417,9 +417,9 @@ export default function NodeToolbarComponent({
                 <SelectItem value={"code"}>
                   <ToolbarSelectItem
                     shortcut={
-                      shortcuts.find((obj) => obj.name === "Code")?.shortcut!
+                      shortcuts.find((obj) => obj.name === "代码")?.shortcut!
                     }
-                    value={"Code"}
+                    value={"代码"}
                     icon={"Code"}
                     dataTestId="code-button-modal"
                   />
@@ -429,10 +429,10 @@ export default function NodeToolbarComponent({
                 <SelectItem value={nodeLength === 0 ? "disabled" : "advanced"}>
                   <ToolbarSelectItem
                     shortcut={
-                      shortcuts.find((obj) => obj.name === "Advanced Settings")
+                      shortcuts.find((obj) => obj.name === "高级设置")
                         ?.shortcut!
                     }
-                    value={"Advanced"}
+                    value={"高级设置"}
                     icon={"Settings2"}
                     dataTestId="edit-button-modal"
                   />
@@ -441,10 +441,10 @@ export default function NodeToolbarComponent({
               <SelectItem value={"save"}>
                 <ToolbarSelectItem
                   shortcut={
-                    shortcuts.find((obj) => obj.name === "Save Component")
+                    shortcuts.find((obj) => obj.name === "保存组件")
                       ?.shortcut!
                   }
-                  value={"Save"}
+                  value={"保存组件"}
                   icon={"SaveAll"}
                   dataTestId="save-button-modal"
                 />
@@ -452,9 +452,9 @@ export default function NodeToolbarComponent({
               <SelectItem value={"duplicate"}>
                 <ToolbarSelectItem
                   shortcut={
-                    shortcuts.find((obj) => obj.name === "Duplicate")?.shortcut!
+                    shortcuts.find((obj) => obj.name === "复制副本")?.shortcut!
                   }
-                  value={"Duplicate"}
+                  value={"复制副本"}
                   icon={"Copy"}
                   dataTestId="copy-button-modal"
                 />
@@ -462,9 +462,9 @@ export default function NodeToolbarComponent({
               <SelectItem value={"copy"}>
                 <ToolbarSelectItem
                   shortcut={
-                    shortcuts.find((obj) => obj.name === "Copy")?.shortcut!
+                    shortcuts.find((obj) => obj.name === "复制")?.shortcut!
                   }
-                  value={"Copy"}
+                  value={"复制"}
                   icon={"Clipboard"}
                   dataTestId="copy-button-modal"
                 />
@@ -473,9 +473,9 @@ export default function NodeToolbarComponent({
                 <SelectItem value={"update"}>
                   <ToolbarSelectItem
                     shortcut={
-                      shortcuts.find((obj) => obj.name === "Update")?.shortcut!
+                      shortcuts.find((obj) => obj.name === "更新")?.shortcut!
                     }
-                    value={"Restore"}
+                    value={"更新"}
                     icon={"RefreshCcwDot"}
                     dataTestId="update-button-modal"
                   />
@@ -488,10 +488,10 @@ export default function NodeToolbarComponent({
                 >
                   <ToolbarSelectItem
                     shortcut={
-                      shortcuts.find((obj) => obj.name === "Component Share")
+                      shortcuts.find((obj) => obj.name === "共享组件")
                         ?.shortcut!
                     }
-                    value={"Share"}
+                    value={"共享组件"}
                     icon={"Share3"}
                     dataTestId="share-button-modal"
                   />
@@ -504,9 +504,9 @@ export default function NodeToolbarComponent({
               >
                 <ToolbarSelectItem
                   shortcut={
-                    shortcuts.find((obj) => obj.name === "Docs")?.shortcut!
+                    shortcuts.find((obj) => obj.name === "文档")?.shortcut!
                   }
-                  value={"Docs"}
+                  value={"文档"}
                   icon={"FileText"}
                   dataTestId="docs-button-modal"
                 />
@@ -515,10 +515,10 @@ export default function NodeToolbarComponent({
                 <SelectItem value={"show"}>
                   <ToolbarSelectItem
                     shortcut={
-                      shortcuts.find((obj) => obj.name === "Minimize")
+                      shortcuts.find((obj) => obj.name === "最小化")
                         ?.shortcut!
                     }
-                    value={showNode ? "Minimize" : "Expand"}
+                    value={showNode ? "最小化" : "Expand"}
                     icon={showNode ? "Minimize2" : "Maximize2"}
                     dataTestId="minimize-button-modal"
                   />
@@ -528,9 +528,9 @@ export default function NodeToolbarComponent({
                 <SelectItem value="ungroup">
                   <ToolbarSelectItem
                     shortcut={
-                      shortcuts.find((obj) => obj.name === "Group")?.shortcut!
+                      shortcuts.find((obj) => obj.name === "组合")?.shortcut!
                     }
-                    value={"Ungroup"}
+                    value={"取消组合"}
                     icon={"Ungroup"}
                     dataTestId="group-button-modal"
                   />
@@ -539,9 +539,9 @@ export default function NodeToolbarComponent({
               <SelectItem value="freeze">
                 <ToolbarSelectItem
                   shortcut={
-                    shortcuts.find((obj) => obj.name === "Freeze")?.shortcut!
+                    shortcuts.find((obj) => obj.name === "冻结")?.shortcut!
                   }
-                  value={"Freeze"}
+                  value={"冻结"}
                   icon={"Snowflake"}
                   dataTestId="freeze-button"
                   style={`${frozen ? " text-ice" : ""} transition-all`}
@@ -550,10 +550,10 @@ export default function NodeToolbarComponent({
               <SelectItem value="freezeAll">
                 <ToolbarSelectItem
                   shortcut={
-                    shortcuts.find((obj) => obj.name === "Freeze Path")
+                    shortcuts.find((obj) => obj.name === "冻结路径")
                       ?.shortcut!
                   }
-                  value={"Freeze Path"}
+                  value={"冻结路径"}
                   icon={"FreezeAll"}
                   dataTestId="freeze-path-button"
                   style={`${frozen ? " text-ice" : ""} transition-all`}
@@ -562,9 +562,9 @@ export default function NodeToolbarComponent({
               <SelectItem value="Download">
                 <ToolbarSelectItem
                   shortcut={
-                    shortcuts.find((obj) => obj.name === "Download")?.shortcut!
+                    shortcuts.find((obj) => obj.name === "下载")?.shortcut!
                   }
-                  value={"Download"}
+                  value={"下载"}
                   icon={"Download"}
                   dataTestId="download-button-modal"
                 />
@@ -575,7 +575,7 @@ export default function NodeToolbarComponent({
                     name="Trash2"
                     className="relative top-0.5 mr-2 h-4 w-4"
                   />{" "}
-                  <span className="">Delete</span>{" "}
+                  <span className="">删除</span>{" "}
                   <span
                     className={`absolute right-2 top-2 flex items-center justify-center rounded-sm px-1 py-[0.2]`}
                   >
@@ -602,7 +602,7 @@ export default function NodeToolbarComponent({
                 flow: flowComponent,
                 override: true,
               });
-              setSuccessData({ title: `${data.id} successfully overridden!` });
+              setSuccessData({ title: `${data.id} 已成功覆盖！` });
               setShowOverrideModal(false);
             }}
             onClose={() => setShowOverrideModal(false)}
@@ -611,13 +611,12 @@ export default function NodeToolbarComponent({
                 flow: flowComponent,
                 override: true,
               });
-              setSuccessData({ title: "New component successfully saved!" });
+              setSuccessData({ title: "新的组件已成功保存！" });
             }}
           >
             <ConfirmationModal.Content>
               <span>
-                It seems {data.node?.display_name} already exists. Do you want
-                to replace it with the current or create a new one?
+                看起来 {data.node?.display_name} 已经存在。您想用当前的替换它还是创建一个新的？
               </span>
             </ConfirmationModal.Content>
           </ConfirmationModal>

@@ -23,7 +23,7 @@ from langflow.services.auth.utils import (
     verify_password,
     get_password_hash,
 )
-from langflow.services.database.models.folder.utils import create_default_folder_if_it_doesnt_exist
+from langflow.services.database.models.folder.utils import UUID, Folder, DEFAULT_FOLDER_DESCRIPTION, DEFAULT_FOLDER_NAME, Flow, select, update, and_
 from langflow.services.deps import get_session, get_settings_service, get_variable_service
 from langflow.services.settings.service import SettingsService
 from langflow.services.variable.service import VariableService
@@ -66,6 +66,32 @@ def update_dhgate_llm_api_key(userid: str, username: str, db: Session, variable_
     except Exception as e:
         logger.exception(str(e))
         return None
+
+
+def create_dhgate_default_folder_if_it_doesnt_exist(session: Session, user_id: UUID):
+    folder = session.exec(
+        select(Folder).where(and_(Folder.user_id == user_id, Folder.name == DEFAULT_FOLDER_NAME))).first()
+    if not folder:
+        folder = Folder(
+            name=DEFAULT_FOLDER_NAME,
+            user_id=user_id,
+            description=DEFAULT_FOLDER_DESCRIPTION,
+        )
+        session.add(folder)
+        session.commit()
+        session.refresh(folder)
+        session.exec(
+            update(Flow)
+            .where(
+                and_(
+                    Flow.folder_id is None,
+                    Flow.user_id == user_id,
+                )
+            )
+            .values(folder_id=folder.id)
+        )
+        session.commit()
+    return folder
 
 
 def get_user_from_db(username: str, password: str, db: Session, variable_service: VariableService):
@@ -166,7 +192,7 @@ async def post_signin(response: Response, request: Request,
         )
         variable_service.initialize_user_variables(user.id, db)
         # Create default folder for user if it doesn't exist
-        create_default_folder_if_it_doesnt_exist(db, user.id)
+        create_dhgate_default_folder_if_it_doesnt_exist(db, user.id)
         return {"status": "ok", "data": tokens}
     else:
         raise HTTPException(

@@ -48,8 +48,8 @@ export default function GetStartedComponent() {
 
   return (
     <div className="flex flex-1 flex-col gap-8">
-      <BaseModal.Header description="Start building with templates that highlight Langflow's capabilities across Chatbot, RAG, and Agent use cases.">
-        Get Started
+      <BaseModal.Header description="开始构建展示在聊天机器人、RAG和Agent用例中功能的模板。">
+        开始使用
       </BaseModal.Header>
       <div className="grid flex-1 grid-cols-3 gap-4">
         {cardData.map((card, index) => (

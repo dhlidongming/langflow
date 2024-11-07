@@ -237,13 +237,13 @@ export default function Header(): JSX.Element {
                     <DropdownMenuSeparator />
                   </>
                 )}
-                <DropdownMenuLabel>General</DropdownMenuLabel>
+                <DropdownMenuLabel>通用</DropdownMenuLabel>
                 <DropdownMenuItem
                   className="cursor-pointer gap-2"
                   onClick={() => navigate("/settings")}
                 >
                   <ForwardedIconComponent name="Settings" className="w-4" />
-                  Settings
+                  设置
                 </DropdownMenuItem>
                 {!autoLogin && (
                   <>
@@ -295,7 +295,7 @@ export default function Header(): JSX.Element {
                       onClick={handleLogout}
                     >
                       <ForwardedIconComponent name="LogOut" className="w-4" />
-                      Log Out
+                      登出
                     </DropdownMenuItem>
                   </>
                 )}

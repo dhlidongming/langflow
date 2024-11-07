@@ -74,12 +74,12 @@ export default function ComponentsComponent({
 
   const cardTypes = useMemo(() => {
     if (location.pathname.includes("components")) {
-      return "Components";
+      return "组件";
     }
     if (location.pathname.includes("flows")) {
-      return "Flows";
+      return "工作流";
     }
-    return "Items";
+    return "项目";
   }, [location]);
 
   useEffect(() => {
@@ -160,7 +160,7 @@ export default function ComponentsComponent({
           link.click();
           document.body.removeChild(link);
 
-          setSuccessData({ title: `${cardTypes} exported successfully` });
+          setSuccessData({ title: `${cardTypes} 导出成功` });
           setSelectedFlowsComponentsCards([]);
           handleSelectAll(false);
           setShouldSelectAll(true);
@@ -185,13 +185,13 @@ export default function ComponentsComponent({
         handleSelectAll(false);
         setShouldSelectAll(true);
         setSuccessData({
-          title: "Selected items deleted successfully",
+          title: "选定的项目已成功删除",
         });
       })
       .catch(() => {
         setErrorData({
-          title: "Error deleting items",
-          list: ["Please try again"],
+          title: "删除项目时出错",
+          list: ["请重试"],
         });
       });
   };
@@ -224,7 +224,7 @@ export default function ComponentsComponent({
 
       <CardsWrapComponent
         onFileDrop={handleFileDrop}
-        dragMessage={`Drag your ${name} here`}
+        dragMessage={`将您的${name}拖到这里`}
       >
         <div
           className="flex h-full w-full flex-col justify-between"

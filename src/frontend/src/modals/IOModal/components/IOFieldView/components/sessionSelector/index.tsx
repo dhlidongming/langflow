@@ -153,7 +153,7 @@ export default function SessionSelector({
                   size="md"
                   className="block cursor-pointer truncate"
                 >
-                  {session === currentFlowId ? "Default Session" : session}
+                  {session === currentFlowId ? "默认会话" : session}
                 </Badge>
               </div>
             </ShadTooltip>
@@ -179,7 +179,7 @@ export default function SessionSelector({
             >
               <div className="flex items-center">
                 <IconComponent name="Pencil" className="mr-2 h-4 w-4" />
-                Rename
+                重命名
               </div>
             </SelectItem>
             <SelectItem
@@ -189,7 +189,7 @@ export default function SessionSelector({
               <div className="flex w-full items-center justify-between">
                 <div className="flex items-center">
                   <IconComponent name="ScrollText" className="mr-2 h-4 w-4" />
-                  Message logs
+                  消息日志
                 </div>
                 <IconComponent
                   name="ExternalLink"
@@ -203,7 +203,7 @@ export default function SessionSelector({
             >
               <div className="flex items-center text-status-red hover:text-status-red">
                 <IconComponent name="Trash2" className="mr-2 h-4 w-4" />
-                Delete
+                删除
               </div>
             </SelectItem>
           </SelectContent>

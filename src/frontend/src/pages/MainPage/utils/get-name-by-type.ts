@@ -1,10 +1,10 @@
 export const getNameByType = (type: string) => {
   switch (type) {
     case "all":
-      return "Component or Flow";
+      return "组件或工作流";
     case "component":
-      return "Component";
+      return "组件";
     default:
-      return "Flow";
+      return "工作流";
   }
 };
