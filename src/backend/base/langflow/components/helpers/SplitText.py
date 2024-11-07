@@ -17,7 +17,7 @@ class SplitTextComponent(Component):
             name="data_inputs",
             display_name="数据输入",
             info="要拆分的数据。",
-            input_types=["Data数据"],
+            input_types=["Data"],
             is_list=True,
         ),
         IntInput(
