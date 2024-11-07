@@ -8,8 +8,8 @@ from langflow.schema import Data
 
 
 class CSVToDataComponent(Component):
-    display_name = "CSV to Data List"
-    description = "Load a CSV file, CSV from a file path, or a valid CSV string and convert it to a list of Data"
+    display_name = "CSV 转换为数据列表"
+    description = "加载CSV文件、来自文件路径的CSV，或有效的CSV字符串并将其转换为数据列表"
     icon = "file-spreadsheet"
     beta = True
     name = "CSVtoData"
@@ -17,26 +17,25 @@ class CSVToDataComponent(Component):
     inputs = [
         FileInput(
             name="csv_file",
-            display_name="CSV File",
+            display_name="CSV 文件",
             file_types=["csv"],
-            info="Upload a CSV file to convert to a list of Data objects",
+            info="上传一个CSV文件以转换为数据对象列表",
         ),
         MessageTextInput(
             name="csv_path",
-            display_name="CSV File Path",
-            info="Provide the path to the CSV file as pure text",
+            display_name="CSV 文件路径",
+            info="以纯文本形式提供CSV文件的路径",
         ),
         MultilineInput(
             name="csv_string",
-            display_name="CSV String",
-            info="Paste a CSV string directly to convert to a list of Data objects",
+            display_name="CSV 字符串",
+            info="直接粘贴CSV字符串以转换为数据对象列表",
         ),
     ]
 
     outputs = [
-        Output(name="data_list", display_name="Data List", method="load_csv_to_data"),
+        Output(name="data_list", display_name="Data列表", method="load_csv_to_data"),
     ]
-
     def load_csv_to_data(self) -> list[Data]:
         if sum(bool(field) for field in [self.csv_file, self.csv_path, self.csv_string]) != 1:
             msg = "Please provide exactly one of: CSV file, file path, or CSV string."

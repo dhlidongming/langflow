@@ -8,42 +8,41 @@ from langflow.utils.constants import MESSAGE_SENDER_AI, MESSAGE_SENDER_NAME_AI
 
 
 class StoreMessageComponent(Component):
-    display_name = "Store Message"
-    description = "Stores a chat message or text into Langflow tables or an external memory."
+    display_name = "存储消息"
+    description = "将聊天消息或文本存储到表或外部内存中。"
     icon = "save"
     name = "StoreMessage"
 
     inputs = [
-        MessageInput(name="message", display_name="Message", info="The chat message to be stored.", required=True),
+        MessageInput(name="message", display_name="消息", info="要存储的聊天消息。", required=True),
         HandleInput(
             name="memory",
-            display_name="External Memory",
+            display_name="外部内存",
             input_types=["BaseChatMessageHistory"],
-            info="The external memory to store the message. If empty, it will use the Langflow tables.",
+            info="存储消息的外部内存。如果为空，将使用表。",
         ),
         MessageTextInput(
             name="sender",
-            display_name="Sender",
-            info="The sender of the message. Might be Machine or User. "
-            "If empty, the current sender parameter will be used.",
+            display_name="发送者",
+            info="消息的发送者。可能是机器或用户。如果为空，将使用当前的发送者参数。",
             advanced=True,
         ),
         MessageTextInput(
             name="sender_name",
-            display_name="Sender Name",
-            info="The name of the sender. Might be AI or User. If empty, the current sender parameter will be used.",
+            display_name="发送者名称",
+            info="发送者的名称。可能是AI或用户。如果为空，将使用当前的发送者参数。",
             advanced=True,
         ),
         MessageTextInput(
             name="session_id",
-            display_name="Session ID",
-            info="The session ID of the chat. If empty, the current session ID parameter will be used.",
+            display_name="会话ID",
+            info="聊天的会话ID。如果为空，将使用当前的会话ID参数。",
             value="",
         ),
     ]
 
     outputs = [
-        Output(display_name="Stored Messages", name="stored_messages", method="store_message"),
+        Output(display_name="存储的消息", name="stored_messages", method="store_message"),
     ]
 
     def store_message(self) -> Message:

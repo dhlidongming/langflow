@@ -4,10 +4,9 @@ from langflow.schema import Data
 
 
 class ExtractDataKeyComponent(Component):
-    display_name = "Extract Key"
+    display_name = "提取键"
     description = (
-        "Extract a specific key from a Data object or a list of "
-        "Data objects and return the extracted value(s) as Data object(s)."
+        "从Data对象或Data对象列表中提取特定键，并将提取的值作为Data对象返回。"
     )
     icon = "key"
     beta = True
@@ -16,18 +15,18 @@ class ExtractDataKeyComponent(Component):
     inputs = [
         DataInput(
             name="data_input",
-            display_name="Data Input",
-            info="The Data object or list of Data objects to extract the key from.",
+            display_name="数据输入",
+            info="提取键的Data对象或Data对象列表。",
         ),
         StrInput(
             name="key",
-            display_name="Key to Extract",
-            info="The key in the Data object(s) to extract.",
+            display_name="要提取的键",
+            info="要从Data对象中提取的键。",
         ),
     ]
 
     outputs = [
-        Output(display_name="Extracted Data", name="extracted_data", method="extract_key"),
+        Output(display_name="提取的数据", name="extracted_data", method="extract_key"),
     ]
 
     def extract_key(self) -> Data | list[Data]:

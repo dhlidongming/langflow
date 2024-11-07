@@ -10,26 +10,26 @@ if TYPE_CHECKING:
 
 
 class TextEmbedderComponent(Component):
-    display_name: str = "Text Embedder"
-    description: str = "Generate embeddings for a given message using the specified embedding model."
+    display_name: str = "文本嵌入器"
+    description: str = "使用指定的嵌入模型为给定消息生成嵌入。"
     icon = "binary"
 
     inputs = [
         HandleInput(
             name="embedding_model",
-            display_name="Embedding Model",
-            info="The embedding model to use for generating embeddings.",
+            display_name="嵌入模型",
+            info="用于生成嵌入的嵌入模型。",
             input_types=["Embeddings"],
         ),
         MessageInput(
             name="message",
-            display_name="Message",
-            info="The message to generate embeddings for.",
+            display_name="消息",
+            info="要生成嵌入的消息。",
         ),
     ]
 
     outputs = [
-        Output(display_name="Embedding Data", name="embeddings", method="generate_embeddings"),
+        Output(display_name="嵌入数据", name="embeddings", method="generate_embeddings"),
     ]
 
     def generate_embeddings(self) -> Data:

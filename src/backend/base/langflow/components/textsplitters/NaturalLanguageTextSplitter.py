@@ -8,8 +8,8 @@ from langflow.utils.util import unescape_string
 
 
 class NaturalLanguageTextSplitterComponent(LCTextSplitterComponent):
-    display_name = "Natural Language Text Splitter"
-    description = "Split text based on natural language boundaries, optimized for a specified language."
+    display_name = "自然语言文本分割器"
+    description = "基于自然语言边界分割文本，针对指定语言进行了优化。"
     documentation = (
         "https://python.langchain.com/v0.1/docs/modules/data_connection/document_transformers/split_by_token/#nltk"
     )
@@ -18,32 +18,31 @@ class NaturalLanguageTextSplitterComponent(LCTextSplitterComponent):
     inputs = [
         IntInput(
             name="chunk_size",
-            display_name="Chunk Size",
-            info="The maximum number of characters in each chunk after splitting.",
+            display_name="块大小",
+            info="分割后每个块的最大字符数。",
             value=1000,
         ),
         IntInput(
             name="chunk_overlap",
-            display_name="Chunk Overlap",
-            info="The number of characters that overlap between consecutive chunks.",
+            display_name="块重叠",
+            info="连续块之间重叠的字符数。",
             value=200,
         ),
         DataInput(
             name="data_input",
-            display_name="Input",
-            info="The text data to be split.",
-            input_types=["Document", "Data"],
+            display_name="输入",
+            info="需要分割的文本数据。",
+            input_types=["Document", "Data数据"],
         ),
         MessageTextInput(
             name="separator",
-            display_name="Separator",
-            info='The character(s) to use as a delimiter when splitting text.\nDefaults to "\\n\\n" if left empty.',
+            display_name="分隔符",
+            info='分割文本时使用的分隔符字符。\n如果留空，则默认使用"\\n\\n"。',
         ),
         MessageTextInput(
             name="language",
-            display_name="Language",
-            info='The language of the text. Default is "English". '
-            "Supports multiple languages for better text boundary recognition.",
+            display_name="语言",
+            info='文本的语言。默认是"英语"。支持多种语言以更好地识别文本边界。',
         ),
     ]
 

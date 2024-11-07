@@ -12,8 +12,8 @@ from langflow.schema import Data, dotdict
 
 
 class SubFlowComponent(Component):
-    display_name = "Sub Flow"
-    description = "Generates a Component from a Flow, with all of its inputs, and "
+    display_name = "子flow"
+    description = "根据选择的flow生成组件，包含其所有输入"
     name = "SubFlow"
     beta: bool = True
 
@@ -77,15 +77,15 @@ class SubFlowComponent(Component):
     inputs = [
         DropdownInput(
             name="flow_name",
-            display_name="Flow Name",
-            info="The name of the flow to run.",
+            display_name="flow名称",
+            info="要运行的flow名称。",
             options=[],
             refresh_button=True,
             real_time_refresh=True,
         ),
     ]
 
-    outputs = [Output(name="flow_outputs", display_name="Flow Outputs", method="generate_results")]
+    outputs = [Output(name="flow_outputs", display_name="flow输出", method="generate_results")]
 
     async def generate_results(self) -> list[Data]:
         tweaks: dict = {}

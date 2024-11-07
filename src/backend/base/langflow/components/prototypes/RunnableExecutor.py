@@ -7,41 +7,41 @@ from langflow.template import Output
 
 
 class RunnableExecComponent(Component):
-    description = "Execute a runnable. It will try to guess the input and output keys."
-    display_name = "Runnable Executor"
+    description = "执行一个可运行对象。它将尝试猜测输入和输出键。"
+    display_name = "可运行对象执行器"
     name = "RunnableExecutor"
     beta: bool = True
 
     inputs = [
-        MessageTextInput(name="input_value", display_name="Input", required=True),
+        MessageTextInput(name="input_value", display_name="输入", required=True),
         HandleInput(
             name="runnable",
-            display_name="Agent Executor",
+            display_name="Agent执行器",
             input_types=["Chain", "AgentExecutor", "Agent", "Runnable"],
             required=True,
         ),
         MessageTextInput(
             name="input_key",
-            display_name="Input Key",
+            display_name="输入键",
             value="input",
             advanced=True,
         ),
         MessageTextInput(
             name="output_key",
-            display_name="Output Key",
+            display_name="输出键",
             value="output",
             advanced=True,
         ),
         BoolInput(
             name="use_stream",
-            display_name="Stream",
+            display_name="流",
             value=False,
         ),
     ]
 
     outputs = [
         Output(
-            display_name="Text",
+            display_name="文本",
             name="text",
             method="build_executor",
         ),

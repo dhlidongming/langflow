@@ -12,13 +12,13 @@ from langflow.inputs import FileInput, HandleInput
 
 class JsonAgentComponent(LCAgentComponent):
     display_name = "JsonAgent"
-    description = "Construct a json agent from an LLM and tools."
+    description = "从语言模型和工具构建一个Json Agent。"
     name = "JsonAgent"
 
     inputs = [
         *LCAgentComponent._base_inputs,
-        HandleInput(name="llm", display_name="Language Model", input_types=["LanguageModel"], required=True),
-        FileInput(name="path", display_name="File Path", file_types=["json", "yaml", "yml"], required=True),
+        HandleInput(name="llm", display_name="语言模型", input_types=["LanguageModel"], required=True),
+        FileInput(name="path", display_name="文件路径", file_types=["json", "yaml", "yml"], required=True),
     ]
 
     def build_agent(self) -> AgentExecutor:

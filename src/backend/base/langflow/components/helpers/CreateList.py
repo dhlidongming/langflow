@@ -5,22 +5,22 @@ from langflow.template import Output
 
 
 class CreateListComponent(Component):
-    display_name = "Create List"
-    description = "Creates a list of texts."
+    display_name = "创建列表"
+    description = "创建文本列表。"
     icon = "list"
     name = "CreateList"
 
     inputs = [
         StrInput(
             name="texts",
-            display_name="Texts",
-            info="Enter one or more texts.",
+            display_name="文本",
+            info="输入一个或多个文本。",
             is_list=True,
         ),
     ]
 
     outputs = [
-        Output(display_name="Data List", name="list", method="create_list"),
+        Output(display_name="Data列表", name="list", method="create_list"),
     ]
 
     def create_list(self) -> list[Data]:

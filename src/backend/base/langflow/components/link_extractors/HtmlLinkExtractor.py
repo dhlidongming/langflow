@@ -8,19 +8,19 @@ from langflow.inputs import BoolInput, DataInput, StrInput
 
 
 class HtmlLinkExtractorComponent(LCDocumentTransformerComponent):
-    display_name = "HTML Link Extractor"
-    description = "Extract hyperlinks from HTML content."
+    display_name = "HTML 链接提取器"
+    description = "从HTML内容中提取超链接。"
     documentation = "https://python.langchain.com/v0.2/api_reference/community/graph_vectorstores/langchain_community.graph_vectorstores.extractors.html_link_extractor.HtmlLinkExtractor.html"
     name = "HtmlLinkExtractor"
 
     inputs = [
-        StrInput(name="kind", display_name="Kind of edge", value="hyperlink", required=False),
-        BoolInput(name="drop_fragments", display_name="Drop URL fragments", value=True, required=False),
+        StrInput(name="kind", display_name="边的种类", value="hyperlink", required=False),
+        BoolInput(name="drop_fragments", display_name="去除URL片段", value=True, required=False),
         DataInput(
             name="data_input",
-            display_name="Input",
-            info="The texts from which to extract links.",
-            input_types=["Document", "Data"],
+            display_name="输入",
+            info="要从中提取链接的文本。",
+            input_types=["Document", "Data数据"],
         ),
     ]
 

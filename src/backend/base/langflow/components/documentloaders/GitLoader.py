@@ -9,8 +9,8 @@ from langflow.schema import Data
 
 
 class GitLoaderComponent(Component):
-    display_name = "GitLoader"
-    description = "Load files from a Git repository"
+    display_name = "Git加载器"
+    description = "从Git仓库加载文件"
     documentation = "https://python.langchain.com/v0.2/docs/integrations/document_loaders/git/"
     trace_type = "tool"
     icon = "GitLoader"
@@ -19,44 +19,42 @@ class GitLoaderComponent(Component):
     inputs = [
         MessageTextInput(
             name="repo_path",
-            display_name="Repository Path",
+            display_name="仓库路径",
             required=True,
-            info="The local path to the Git repository.",
+            info="Git仓库的本地路径。",
         ),
         MessageTextInput(
             name="clone_url",
-            display_name="Clone URL",
+            display_name="克隆URL",
             required=False,
-            info="The URL to clone the Git repository from.",
+            info="用于克隆Git仓库的URL。",
         ),
         MessageTextInput(
             name="branch",
-            display_name="Branch",
+            display_name="分支",
             required=False,
             value="main",
-            info="The branch to load files from. Defaults to 'main'.",
+            info="要从中加载文件的分支。默认为'main'。",
         ),
         MessageTextInput(
             name="file_filter",
-            display_name="File Filter",
+            display_name="文件过滤器",
             required=False,
             advanced=True,
-            info="A list of patterns to filter files. Example to include only .py files: '*.py'. "
-            "Example to exclude .py files: '!*.py'. Multiple patterns can be separated by commas.",
+            info="用于过滤文件的模式列表。仅包含.py文件的示例：'*.py'。排除.py文件的示例：'!*.py'。多个模式可以用逗号分隔。",
         ),
         MessageTextInput(
             name="content_filter",
-            display_name="Content Filter",
+            display_name="内容过滤器",
             required=False,
             advanced=True,
-            info="A regex pattern to filter files based on their content.",
+            info="用于根据文件内容进行过滤的正则表达式模式。",
         ),
     ]
 
     outputs = [
-        Output(name="data", display_name="Data", method="load_documents"),
+        Output(name="data", display_name="Data数据", method="load_documents"),
     ]
-
     @staticmethod
     def is_binary(file_path: str) -> bool:
         """Check if a file is binary by looking for null bytes.

@@ -6,55 +6,55 @@ from langflow.utils.constants import MESSAGE_SENDER_AI, MESSAGE_SENDER_NAME_AI, 
 
 
 class ChatOutput(ChatComponent):
-    display_name = "Chat Output"
-    description = "Display a chat message in the Playground."
+    display_name = "聊天输出"
+    description = "在测试场中显示聊天消息。"
     icon = "ChatOutput"
     name = "ChatOutput"
 
     inputs = [
         MessageTextInput(
             name="input_value",
-            display_name="Text",
-            info="Message to be passed as output.",
+            display_name="文本",
+            info="要作为输出传递的消息。",
         ),
         BoolInput(
             name="should_store_message",
-            display_name="Store Messages",
-            info="Store the message in the history.",
+            display_name="存储消息",
+            info="在历史记录中存储消息。",
             value=True,
             advanced=True,
         ),
         DropdownInput(
             name="sender",
-            display_name="Sender Type",
+            display_name="发送者类型",
             options=[MESSAGE_SENDER_AI, MESSAGE_SENDER_USER],
             value=MESSAGE_SENDER_AI,
             advanced=True,
-            info="Type of sender.",
+            info="发送者的类型。",
         ),
         MessageTextInput(
             name="sender_name",
-            display_name="Sender Name",
-            info="Name of the sender.",
+            display_name="发送者姓名",
+            info="发送者的姓名。",
             value=MESSAGE_SENDER_NAME_AI,
             advanced=True,
         ),
         MessageTextInput(
             name="session_id",
-            display_name="Session ID",
-            info="The session ID of the chat. If empty, the current session ID parameter will be used.",
+            display_name="会话ID",
+            info="聊天的会话ID。如果为空，将使用当前会话ID参数。",
             advanced=True,
         ),
         MessageTextInput(
             name="data_template",
-            display_name="Data Template",
+            display_name="数据模板",
             value="{text}",
             advanced=True,
-            info="Template to convert Data to Text. If left empty, it will be dynamically set to the Data's text key.",
+            info="用于将Data数据转换为文本的模板。如果留空，将动态设置为Data数据的text键。",
         ),
     ]
     outputs = [
-        Output(display_name="Message", name="message", method="message_response"),
+        Output(display_name="消息", name="message", method="message_response"),
     ]
 
     def message_response(self) -> Message:

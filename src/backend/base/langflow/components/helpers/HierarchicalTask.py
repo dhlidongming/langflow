@@ -4,33 +4,33 @@ from langflow.io import HandleInput, MultilineInput, Output
 
 
 class HierarchicalTaskComponent(Component):
-    display_name: str = "Hierarchical Task"
-    description: str = "Each task must have a description, an expected output and an agent responsible for execution."
+    display_name: str = "分层任务"
+    description: str = "每个任务必须有描述、预期输出和负责执行的Agent。"
     icon = "CrewAI"
     inputs = [
         MultilineInput(
             name="task_description",
-            display_name="Description",
-            info="Descriptive text detailing task's purpose and execution.",
+            display_name="描述",
+            info="详细描述任务目的和执行的文本。",
         ),
         MultilineInput(
             name="expected_output",
-            display_name="Expected Output",
-            info="Clear definition of expected task outcome.",
+            display_name="预期输出",
+            info="清晰定义期望的任务结果。",
         ),
         HandleInput(
             name="tools",
-            display_name="Tools",
+            display_name="工具",
             input_types=["Tool"],
             is_list=True,
-            info="List of tools/resources limited for task execution. Uses the Agent tools by default.",
+            info="限定用于任务执行的工具/资源列表。默认使用Agent的工具。",
             required=False,
             advanced=True,
         ),
     ]
 
     outputs = [
-        Output(display_name="Task", name="task_output", method="build_task"),
+        Output(display_name="任务", name="task_output", method="build_task"),
     ]
 
     def build_task(self) -> HierarchicalTask:

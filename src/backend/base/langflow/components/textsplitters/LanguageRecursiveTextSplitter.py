@@ -7,32 +7,32 @@ from langflow.inputs import DataInput, DropdownInput, IntInput
 
 
 class LanguageRecursiveTextSplitterComponent(LCTextSplitterComponent):
-    display_name: str = "Language Recursive Text Splitter"
-    description: str = "Split text into chunks of a specified length based on language."
+    display_name: str = "语言递归文本拆分器"
+    description: str = "根据语言将文本拆分为指定长度的块。"
     documentation: str = "https://docs.langflow.org/components/text-splitters#languagerecursivetextsplitter"
     name = "LanguageRecursiveTextSplitter"
 
     inputs = [
         IntInput(
             name="chunk_size",
-            display_name="Chunk Size",
-            info="The maximum length of each chunk.",
+            display_name="块大小",
+            info="每个块的最大长度。",
             value=1000,
         ),
         IntInput(
             name="chunk_overlap",
-            display_name="Chunk Overlap",
-            info="The amount of overlap between chunks.",
+            display_name="块重叠",
+            info="块之间的重叠量。",
             value=200,
         ),
         DataInput(
             name="data_input",
-            display_name="Input",
-            info="The texts to split.",
-            input_types=["Document", "Data"],
+            display_name="输入",
+            info="要拆分的文本。",
+            input_types=["Document", "Data数据"],
         ),
         DropdownInput(
-            name="code_language", display_name="Code Language", options=[x.value for x in Language], value="python"
+            name="code_language", display_name="代码语言", options=[x.value for x in Language], value="python"
         ),
     ]
 

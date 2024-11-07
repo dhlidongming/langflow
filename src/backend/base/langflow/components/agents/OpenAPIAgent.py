@@ -13,14 +13,14 @@ from langflow.inputs import BoolInput, FileInput, HandleInput
 
 class OpenAPIAgentComponent(LCAgentComponent):
     display_name = "OpenAPI Agent"
-    description = "Agent to interact with OpenAPI API."
+    description = "与 OpenAPI API 交互的 Agent。"
     name = "OpenAPIAgent"
 
     inputs = [
         *LCAgentComponent._base_inputs,
-        HandleInput(name="llm", display_name="Language Model", input_types=["LanguageModel"], required=True),
-        FileInput(name="path", display_name="File Path", file_types=["json", "yaml", "yml"], required=True),
-        BoolInput(name="allow_dangerous_requests", display_name="Allow Dangerous Requests", value=False, required=True),
+        HandleInput(name="llm", display_name="语言模型", input_types=["LanguageModel"], required=True),
+        FileInput(name="path", display_name="文件路径", file_types=["json", "yaml", "yml"], required=True),
+        BoolInput(name="allow_dangerous_requests", display_name="允许危险请求", value=False, required=True),
     ]
 
     def build_agent(self) -> AgentExecutor:

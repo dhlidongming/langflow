@@ -45,7 +45,7 @@ class DirectoryReader:
         self.compress_code_field = compress_code_field
 
         self.exclude_files = {
-            'agents': ['ToolCallingAgent.py'],
+            'agents': [],
             'assemblyai': ['*'],
             'data': ['Directory.py', 'File.py', 'GoogleDrive.py', 'Gmail.py', 'GoogleDriveSearch.py', 'APIRequest.py'],
             'documentloaders': ['Confluence.py', 'Unstructured.py'],
@@ -53,13 +53,12 @@ class DirectoryReader:
                            'AzureOpenAIEmbeddings.py', 'CohereEmbeddings.py', 'GoogleGenerativeAIEmbeddings.py',
                            'HuggingFaceInferenceAPIEmbeddings.py', 'MistalAIEmbeddings.py', 'NVIDIAEmbeddings.py',
                            'OllamaEmbeddings.py', 'OpenAIEmbeddings.py', 'VertexAIEmbeddings.py'],
-            'helpers': ['CSVtoData.py', 'JSONtoData.py', 'Memory.py', 'ParseJSONData.py', 'CustomComponent.py',
-                        'ParseData.py', 'StoreMessage.py'],
+            'helpers': ["MergeData.py", 'StoreMessage.py'],
             'langchain_utilities': ['*'],
             'memories': ['*'],
             'models': ['*'],
             'Notion': ['*'],
-            'prompts': ['LangChainHubPrompt.py', 'Prompt.py'],
+            'prompts': ['LangChainHubPrompt.py'],
             'retrievers': ['AmazonKendra.py', 'CohereRerank.py', 'MetalRetriever.py', 'NvidiaRerank.py',
                            'VectaraSelfQueryRetriver.py', 'MultiQueryRetriever.py', 'VectorStoreRetriever.py'],
             'toolkits': ['ComposioAPI.py', 'Metaphor.py'],
@@ -69,8 +68,8 @@ class DirectoryReader:
                       'AstraDBTool.py'],
             'astra_assistants': ['*'],
             'vectorstores': ['*'],
-            'prototypes': ['CreateData.py', 'FlowTool.py', 'Listen.py', 'Notify.py', 'SQLExecutor.py',
-                           'UpdateData.py', 'RunFlow.py', 'SubFlow.py']
+            'prototypes': ['CreateData.py', 'FlowTool.py', 'Listen.py', 'Notify.py',
+                           'UpdateData.py', 'ConditionalRouter.py']
         }
         self.include_files = {
             'vectorstores': []

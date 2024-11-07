@@ -8,17 +8,17 @@ from langflow.inputs import HandleInput, MessageTextInput
 
 
 class SQLAgentComponent(LCAgentComponent):
-    display_name = "SQLAgent"
-    description = "Construct an SQL agent from an LLM and tools."
+    display_name = "SQL Agent"
+    description = "从LLM和工具构建一个SQL Agent。"
     name = "SQLAgent"
 
     inputs = [
         *LCAgentComponent._base_inputs,
-        HandleInput(name="llm", display_name="Language Model", input_types=["LanguageModel"], required=True),
-        MessageTextInput(name="database_uri", display_name="Database URI", required=True),
+        HandleInput(name="llm", display_name="语言模型", input_types=["LanguageModel"], required=True),
+        MessageTextInput(name="database_uri", display_name="数据库URI", required=True),
         HandleInput(
             name="extra_tools",
-            display_name="Extra Tools",
+            display_name="额外工具",
             input_types=["Tool", "BaseTool"],
             is_list=True,
             advanced=True,

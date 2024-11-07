@@ -13,29 +13,29 @@ from langflow.schema.message import Message
 
 
 class ParseJSONDataComponent(Component):
-    display_name = "Parse JSON"
-    description = "Convert and extract JSON fields."
+    display_name = "JSON解析"
+    description = "转换和提取JSON字段。"
     icon = "braces"
     name = "ParseJSONData"
 
     inputs = [
         HandleInput(
             name="input_value",
-            display_name="Input",
-            info="Data object to filter.",
+            display_name="输入Data/Message",
+            info="要过滤的Data或Message对象。",
             required=True,
             input_types=["Message", "Data"],
         ),
         MessageTextInput(
             name="query",
-            display_name="JQ Query",
-            info="JQ Query to filter the data. The input is always a JSON list.",
+            display_name="JQ查询",
+            info="使用JQ语言编写的查询，以过滤数据。输入始终是JSON列表。",
             required=True,
         ),
     ]
 
     outputs = [
-        Output(display_name="Filtered Data", name="filtered_data", method="filter_data"),
+        Output(display_name="过滤后Data", name="filtered_data", method="filter_data"),
     ]
 
     def _parse_data(self, input_value) -> str:

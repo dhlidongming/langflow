@@ -9,9 +9,9 @@ from langflow.schema import Data
 
 
 class JSONToDataComponent(Component):
-    display_name = "JSON to Data"
+    display_name = "JSON 转 Data数据"
     description = (
-        "Convert a JSON file, JSON from a file path, or a JSON string to a Data object or a list of Data objects"
+        "将 JSON 文件、文件路径中的 JSON，或 JSON 字符串转换为 Data数据 对象或 Data数据 对象列表"
     )
     icon = "braces"
     beta = True
@@ -20,24 +20,24 @@ class JSONToDataComponent(Component):
     inputs = [
         FileInput(
             name="json_file",
-            display_name="JSON File",
+            display_name="JSON 文件",
             file_types=["json"],
-            info="Upload a JSON file to convert to a Data object or list of Data objects",
+            info="上传一个 JSON 文件以转换为 Data数据 对象或 Data数据 对象列表",
         ),
         MessageTextInput(
             name="json_path",
-            display_name="JSON File Path",
-            info="Provide the path to the JSON file as pure text",
+            display_name="JSON 文件路径",
+            info="以纯文本形式提供 JSON 文件的路径",
         ),
         MultilineInput(
             name="json_string",
-            display_name="JSON String",
-            info="Enter a valid JSON string (object or array) to convert to a Data object or list of Data objects",
+            display_name="JSON 字符串",
+            info="输入一个有效的 JSON 字符串（对象或数组）以转换为 Data数据 对象或 Data数据 对象列表",
         ),
     ]
 
     outputs = [
-        Output(name="data", display_name="Data", method="convert_json_to_data"),
+        Output(name="data", display_name="Data数据", method="convert_json_to_data"),
     ]
 
     def convert_json_to_data(self) -> Data | list[Data]:

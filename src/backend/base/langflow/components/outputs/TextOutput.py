@@ -4,20 +4,20 @@ from langflow.schema.message import Message
 
 
 class TextOutputComponent(TextComponent):
-    display_name = "Text Output"
-    description = "Display a text output in the Playground."
+    display_name = "文本输出"
+    description = "在测试场中显示文本输出。"
     icon = "type"
     name = "TextOutput"
 
     inputs = [
         MultilineInput(
             name="input_value",
-            display_name="Text",
-            info="Text to be passed as output.",
+            display_name="文本",
+            info="要作为输出传递的文本。",
         ),
     ]
     outputs = [
-        Output(display_name="Text", name="text", method="text_response"),
+        Output(display_name="文本", name="text", method="text_response"),
     ]
 
     def text_response(self) -> Message:

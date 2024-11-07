@@ -30,8 +30,8 @@ class PythonCodeStructuredTool(LCToolComponent):
         "_classes",
         "_functions",
     ]
-    display_name = "Python Code Structured Tool"
-    description = "structuredtool dataclass code to tool"
+    display_name = "Python 代码结构化工具"
+    description = "structuredtool 数据类代码转工具"
     documentation = "https://python.langchain.com/docs/modules/tools/custom_tools/#structuredtool-dataclass"
     name = "PythonCodeStructuredTool"
     icon = "🐍"
@@ -40,29 +40,29 @@ class PythonCodeStructuredTool(LCToolComponent):
     inputs = [
         MultilineInput(
             name="tool_code",
-            display_name="Tool Code",
-            info="Enter the dataclass code.",
+            display_name="工具代码",
+            info="输入数据类代码。",
             placeholder="def my_function(args):\n    pass",
             required=True,
             real_time_refresh=True,
             refresh_button=True,
         ),
-        MessageTextInput(name="tool_name", display_name="Tool Name", info="Enter the name of the tool.", required=True),
+        MessageTextInput(name="tool_name", display_name="工具名称", info="输入工具名称。", required=True),
         MessageTextInput(
             name="tool_description",
-            display_name="Description",
-            info="Enter the description of the tool.",
+            display_name="描述",
+            info="输入工具的描述。",
             required=True,
         ),
         BoolInput(
             name="return_direct",
-            display_name="Return Directly",
-            info="Should the tool return the function output directly?",
+            display_name="直接返回",
+            info="工具是否应直接返回函数输出？",
         ),
         DropdownInput(
             name="tool_function",
-            display_name="Tool Function",
-            info="Select the function for additional expressions.",
+            display_name="工具函数",
+            info="选择用于附加表达式的函数。",
             options=[],
             required=True,
             real_time_refresh=True,
@@ -70,18 +70,18 @@ class PythonCodeStructuredTool(LCToolComponent):
         ),
         HandleInput(
             name="global_variables",
-            display_name="Global Variables",
-            info="Enter the global variables or Create Data Component.",
-            input_types=["Data"],
+            display_name="全局变量",
+            info="输入全局变量或创建数据组件。",
+            input_types=["Data数据"],
             field_type=FieldTypes.DICT,
             is_list=True,
         ),
-        MessageTextInput(name="_classes", display_name="Classes", advanced=True),
-        MessageTextInput(name="_functions", display_name="Functions", advanced=True),
+        MessageTextInput(name="_classes", display_name="类", advanced=True),
+        MessageTextInput(name="_functions", display_name="函数", advanced=True),
     ]
 
     outputs = [
-        Output(display_name="Tool", name="result_tool", method="build_tool"),
+        Output(display_name="工具", name="result_tool", method="build_tool"),
     ]
 
     @override

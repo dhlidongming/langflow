@@ -6,99 +6,99 @@ from langflow.io import BoolInput, DictInput, HandleInput, MultilineInput, Outpu
 
 
 class SequentialTaskAgentComponent(Component):
-    display_name = "Sequential Task Agent"
-    description = "Creates a CrewAI Task and its associated Agent."
+    display_name = "顺序任务Agent"
+    description = "创建一个CrewAI任务及其关联的Agent。"
     documentation = "https://docs.crewai.com/how-to/LLM-Connections/"
     icon = "CrewAI"
 
     inputs = [
         # Agent inputs
-        MultilineInput(name="role", display_name="Role", info="The role of the agent."),
-        MultilineInput(name="goal", display_name="Goal", info="The objective of the agent."),
+        MultilineInput(name="role", display_name="角色", info="Agent的角色。"),
+        MultilineInput(name="goal", display_name="目标", info="Agent的目标。"),
         MultilineInput(
             name="backstory",
-            display_name="Backstory",
-            info="The backstory of the agent.",
+            display_name="背景故事",
+            info="Agent的背景故事。",
         ),
         HandleInput(
             name="tools",
-            display_name="Tools",
+            display_name="工具",
             input_types=["Tool"],
             is_list=True,
-            info="Tools at agent's disposal",
+            info="Agent可以使用的工具",
             value=[],
         ),
         HandleInput(
             name="llm",
-            display_name="Language Model",
-            info="Language model that will run the agent.",
+            display_name="语言模型",
+            info="将运行Agent的语言模型。",
             input_types=["LanguageModel"],
         ),
         BoolInput(
             name="memory",
-            display_name="Memory",
-            info="Whether the agent should have memory or not",
+            display_name="记忆",
+            info="Agent是否应该有记忆",
             advanced=True,
             value=True,
         ),
         BoolInput(
             name="verbose",
-            display_name="Verbose",
+            display_name="详细",
             advanced=True,
             value=True,
         ),
         BoolInput(
             name="allow_delegation",
-            display_name="Allow Delegation",
-            info="Whether the agent is allowed to delegate tasks to other agents.",
+            display_name="允许委托",
+            info="Agent是否允许将任务委托给其他Agent。",
             value=False,
             advanced=True,
         ),
         BoolInput(
             name="allow_code_execution",
-            display_name="Allow Code Execution",
-            info="Whether the agent is allowed to execute code.",
+            display_name="允许代码执行",
+            info="Agent是否允许执行代码。",
             value=False,
             advanced=True,
         ),
         DictInput(
             name="agent_kwargs",
-            display_name="Agent kwargs",
-            info="Additional kwargs for the agent.",
+            display_name="Agent的附加参数",
+            info="Agent的附加参数。",
             is_list=True,
             advanced=True,
         ),
         # Task inputs
         MultilineInput(
             name="task_description",
-            display_name="Task Description",
-            info="Descriptive text detailing task's purpose and execution.",
+            display_name="任务描述",
+            info="详细描述任务目的和执行。",
         ),
         MultilineInput(
             name="expected_output",
-            display_name="Expected Task Output",
-            info="Clear definition of expected task outcome.",
+            display_name="期望的任务输出",
+            info="明确定义期望的任务结果。",
         ),
         BoolInput(
             name="async_execution",
-            display_name="Async Execution",
+            display_name="异步执行",
             value=False,
             advanced=True,
-            info="Boolean flag indicating asynchronous task execution.",
+            info="指示异步任务执行的布尔标志。",
         ),
         # Chaining input
         HandleInput(
             name="previous_task",
-            display_name="Previous Task",
+            display_name="上一个任务",
             input_types=["SequentialTask"],
-            info="The previous task in the sequence (for chaining).",
+            info="任务序列中的上一个任务（用于链式）。",
             required=False,
         ),
     ]
 
     outputs = [
         Output(
-            display_name="Sequential Task",
+            display_name="顺序任务",
             name="task_output",
             method="build_agent_and_task",
         ),

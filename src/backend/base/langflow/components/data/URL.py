@@ -10,30 +10,30 @@ from langflow.schema.message import Message
 
 
 class URLComponent(Component):
-    display_name = "URL"
-    description = "Fetch content from one or more URLs."
+    display_name = "网址"
+    description = "从一个或多个网址获取内容。"
     icon = "layout-template"
     name = "URL"
 
     inputs = [
         MessageTextInput(
             name="urls",
-            display_name="URLs",
-            info="Enter one or more URLs, by clicking the '+' button.",
+            display_name="网址",
+            info="通过点击'+'按钮输入一个或多个网址。",
             is_list=True,
         ),
         DropdownInput(
             name="format",
-            display_name="Output format",
-            info="Output format. Use 'Text' to extract the text from the HTML or 'Raw HTML' for the raw HTML content.",
+            display_name="输出格式",
+            info="输出格式。使用'文本'从HTML中提取文本或'原始HTML'用于原始HTML内容。",
             options=["Text", "Raw HTML"],
             value="Text",
         ),
     ]
 
     outputs = [
-        Output(display_name="Data", name="data", method="fetch_content"),
-        Output(display_name="Text", name="text", method="fetch_content_text"),
+        Output(display_name="Data数据", name="data", method="fetch_content"),
+        Output(display_name="文本数据", name="text", method="fetch_content_text"),
     ]
 
     def ensure_url(self, string: str) -> str:

@@ -12,35 +12,33 @@ from langflow.schema import Data
 
 
 class PythonREPLToolComponent(LCToolComponent):
-    display_name = "Python REPL Tool"
-    description = "A tool for running Python code in a REPL environment."
+    display_name = "Python REPL 工具"
+    description = "用于在 REPL 环境中运行 Python 代码的工具。"
     name = "PythonREPLTool"
 
     inputs = [
         StrInput(
             name="name",
-            display_name="Tool Name",
-            info="The name of the tool.",
+            display_name="工具名称",
+            info="工具的名称。",
             value="python_repl",
         ),
         StrInput(
             name="description",
-            display_name="Tool Description",
-            info="A description of the tool.",
-            value="A Python shell. Use this to execute python commands. "
-            "Input should be a valid python command. "
-            "If you want to see the output of a value, you should print it out with `print(...)`.",
+            display_name="工具描述",
+            info="工具的描述。",
+            value="一个 Python shell。用此工具执行 Python 命令。输入应该是有效的 Python 命令。如果你想查看某个值的输出，应该使用 `print(...)`。",
         ),
         StrInput(
             name="global_imports",
-            display_name="Global Imports",
-            info="A comma-separated list of modules to import globally, e.g. 'math,numpy'.",
+            display_name="全局导入",
+            info="以逗号分隔的全局导入模块列表，例如 'math,numpy'。",
             value="math",
         ),
         StrInput(
             name="code",
-            display_name="Python Code",
-            info="The Python code to execute.",
+            display_name="Python 代码",
+            info="要执行的 Python 代码。",
             value="print('Hello, World!')",
         ),
     ]

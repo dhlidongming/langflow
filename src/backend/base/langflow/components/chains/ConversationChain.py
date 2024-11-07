@@ -6,18 +6,18 @@ from langflow.inputs import HandleInput, MultilineInput
 
 
 class ConversationChainComponent(LCChainComponent):
-    display_name = "ConversationChain"
-    description = "Chain to have a conversation and load context from memory."
+    display_name = "对话链"
+    description = "用于进行对话并从内存加载上下文的链。"
     name = "ConversationChain"
 
     inputs = [
         MultilineInput(
-            name="input_value", display_name="Input", info="The input value to pass to the chain.", required=True
+            name="input_value", display_name="输入", info="传递给链的输入值。", required=True
         ),
-        HandleInput(name="llm", display_name="Language Model", input_types=["LanguageModel"], required=True),
+        HandleInput(name="llm", display_name="语言模型", input_types=["LanguageModel"], required=True),
         HandleInput(
             name="memory",
-            display_name="Memory",
+            display_name="内存",
             input_types=["BaseChatMemory"],
         ),
     ]

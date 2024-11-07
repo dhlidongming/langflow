@@ -12,16 +12,16 @@ from langflow.schema import Data
 
 
 class CalculatorToolComponent(LCToolComponent):
-    display_name = "Calculator"
-    description = "Perform basic arithmetic operations on a given expression."
+    display_name = "计算器"
+    description = "对给定表达式执行基本的算术运算。"
     icon = "calculator"
     name = "CalculatorTool"
 
     inputs = [
         MessageTextInput(
             name="expression",
-            display_name="Expression",
-            info="The arithmetic expression to evaluate (e.g., '4*4*(33/22)+12-20').",
+            display_name="表达式",
+            info="要评估的算术表达式 (例如，'4*4*(33/22)+12-20')。",
         ),
     ]
 

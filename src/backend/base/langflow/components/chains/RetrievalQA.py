@@ -6,32 +6,32 @@ from langflow.inputs import BoolInput, DropdownInput, HandleInput, MultilineInpu
 
 
 class RetrievalQAComponent(LCChainComponent):
-    display_name = "Retrieval QA"
-    description = "Chain for question-answering querying sources from a retriever."
+    display_name = "检索问答"
+    description = "用于通过检索器查询来源的问答链。"
     name = "RetrievalQA"
 
     inputs = [
         MultilineInput(
-            name="input_value", display_name="Input", info="The input value to pass to the chain.", required=True
+            name="input_value", display_name="输入", info="传递给链的输入值。", required=True
         ),
         DropdownInput(
             name="chain_type",
-            display_name="Chain Type",
-            info="Chain type to use.",
+            display_name="链类型",
+            info="要使用的链类型。",
             options=["Stuff", "Map Reduce", "Refine", "Map Rerank"],
             value="Stuff",
             advanced=True,
         ),
-        HandleInput(name="llm", display_name="Language Model", input_types=["LanguageModel"], required=True),
-        HandleInput(name="retriever", display_name="Retriever", input_types=["Retriever"], required=True),
+        HandleInput(name="llm", display_name="语言模型", input_types=["LanguageModel"], required=True),
+        HandleInput(name="retriever", display_name="检索器", input_types=["Retriever"], required=True),
         HandleInput(
             name="memory",
-            display_name="Memory",
+            display_name="记忆",
             input_types=["BaseChatMemory"],
         ),
         BoolInput(
             name="return_source_documents",
-            display_name="Return Source Documents",
+            display_name="返回源文档",
             value=False,
         ),
     ]

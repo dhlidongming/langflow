@@ -7,18 +7,18 @@ from langflow.template.utils import update_template_values
 
 
 class PromptComponent(Component):
-    display_name: str = "Prompt"
-    description: str = "Create a prompt template with dynamic variables."
+    display_name: str = "提示词"
+    description: str = "使用动态变量创建一个提示模板。"
     icon = "prompts"
     trace_type = "prompt"
     name = "Prompt"
 
     inputs = [
-        PromptInput(name="template", display_name="Template"),
+        PromptInput(name="template", display_name="提示词模板"),
     ]
 
     outputs = [
-        Output(display_name="Prompt Message", name="prompt", method="build_prompt"),
+        Output(display_name="提示词", name="prompt", method="build_prompt"),
     ]
 
     async def build_prompt(

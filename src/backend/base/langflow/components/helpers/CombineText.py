@@ -4,32 +4,32 @@ from langflow.schema.message import Message
 
 
 class CombineTextComponent(Component):
-    display_name = "Combine Text"
-    description = "Concatenate two text sources into a single text chunk using a specified delimiter."
+    display_name = "组合文本"
+    description = "使用指定的分隔符将两个文本源连接成一个单一的文本块。"
     icon = "merge"
     name = "CombineText"
 
     inputs = [
         MessageTextInput(
             name="text1",
-            display_name="First Text",
-            info="The first text input to concatenate.",
+            display_name="第一个文本",
+            info="要连接的第一个文本输入。",
         ),
         MessageTextInput(
             name="text2",
-            display_name="Second Text",
-            info="The second text input to concatenate.",
+            display_name="第二个文本",
+            info="要连接的第二个文本输入。",
         ),
         MessageTextInput(
             name="delimiter",
-            display_name="Delimiter",
-            info="A string used to separate the two text inputs. Defaults to a whitespace.",
+            display_name="分隔符",
+            info="用于分隔两个文本输入的字符串。默认为空格。",
             value=" ",
         ),
     ]
 
     outputs = [
-        Output(display_name="Combined Text", name="combined_text", method="combine_texts"),
+        Output(display_name="组合文本", name="combined_text", method="combine_texts"),
     ]
 
     def combine_texts(self) -> Message:

@@ -5,27 +5,27 @@ from langflow.template import Output
 
 
 class PassMessageComponent(Component):
-    display_name = "Pass"
-    description = "Forwards the input message, unchanged."
+    display_name = "传递消息"
+    description = "无修改地转发输入消息。"
     name = "Pass"
     icon = "arrow-right"
 
     inputs = [
         MessageInput(
             name="input_message",
-            display_name="Input Message",
-            info="The message to be passed forward.",
+            display_name="输入消息",
+            info="要转发的消息。",
         ),
         MessageInput(
             name="ignored_message",
-            display_name="Ignored Message",
-            info="A second message to be ignored. Used as a workaround for continuity.",
+            display_name="忽略的消息",
+            info="要忽略的第二条消息。用作确保连贯性的解决方案。",
             advanced=True,
         ),
     ]
 
     outputs = [
-        Output(display_name="Output Message", name="output_message", method="pass_message"),
+        Output(display_name="输出消息", name="output_message", method="pass_message"),
     ]
 
     def pass_message(self) -> Message:

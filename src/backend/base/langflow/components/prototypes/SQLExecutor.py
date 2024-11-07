@@ -6,31 +6,30 @@ from langflow.field_typing import Text
 
 
 class SQLExecutorComponent(CustomComponent):
-    display_name = "SQL Executor"
-    description = "Execute SQL query."
+    display_name = "SQL执行器"
+    description = "执行SQL查询。"
     name = "SQLExecutor"
     beta: bool = True
 
     def build_config(self):
         return {
             "database_url": {
-                "display_name": "Database URL",
-                "info": "The URL of the database.",
+                "display_name": "数据库URL",
+                "info": "数据库的URL。",
             },
             "include_columns": {
-                "display_name": "Include Columns",
-                "info": "Include columns in the result.",
+                "display_name": "包含列",
+                "info": "在结果中包含列。",
             },
             "passthrough": {
-                "display_name": "Passthrough",
-                "info": "If an error occurs, return the query instead of raising an exception.",
+                "display_name": "传递",
+                "info": "如果发生错误，返回查询而不是引发异常。",
             },
             "add_error": {
-                "display_name": "Add Error",
-                "info": "Add the error to the result.",
+                "display_name": "添加错误",
+                "info": "将错误添加到结果中。",
             },
         }
-
     def clean_up_uri(self, uri: str) -> str:
         if uri.startswith("postgresql://"):
             uri = uri.replace("postgresql://", "postgres://")

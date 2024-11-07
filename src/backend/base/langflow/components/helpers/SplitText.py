@@ -7,41 +7,41 @@ from langflow.utils.util import unescape_string
 
 
 class SplitTextComponent(Component):
-    display_name: str = "Split Text"
-    description: str = "Split text into chunks based on specified criteria."
+    display_name: str = "分割文本"
+    description: str = "根据指定标准将文本分割为块。"
     icon = "scissors-line-dashed"
     name = "SplitText"
 
     inputs = [
         HandleInput(
             name="data_inputs",
-            display_name="Data Inputs",
-            info="The data to split.",
-            input_types=["Data"],
+            display_name="数据输入",
+            info="要拆分的数据。",
+            input_types=["Data数据"],
             is_list=True,
         ),
         IntInput(
             name="chunk_overlap",
-            display_name="Chunk Overlap",
-            info="Number of characters to overlap between chunks.",
+            display_name="块重叠",
+            info="块之间重叠的字符数。",
             value=200,
         ),
         IntInput(
             name="chunk_size",
-            display_name="Chunk Size",
-            info="The maximum number of characters in each chunk.",
+            display_name="块大小",
+            info="每个块中的最大字符数。",
             value=1000,
         ),
         MessageTextInput(
             name="separator",
-            display_name="Separator",
-            info="The character to split on. Defaults to newline.",
+            display_name="分隔符",
+            info="要拆分的字符。默认为换行。",
             value="\n",
         ),
     ]
 
     outputs = [
-        Output(display_name="Chunks", name="chunks", method="split_text"),
+        Output(display_name="文本块", name="chunks", method="split_text"),
     ]
 
     def _docs_to_data(self, docs):

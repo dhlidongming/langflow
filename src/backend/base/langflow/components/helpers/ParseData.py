@@ -5,25 +5,24 @@ from langflow.schema.message import Message
 
 
 class ParseDataComponent(Component):
-    display_name = "Parse Data"
-    description = "Convert Data into plain text following a specified template."
+    display_name = "解析Data数据"
+    description = "根据指定模板将Data数据转换为纯文本。"
     icon = "braces"
     name = "ParseData"
 
     inputs = [
-        DataInput(name="data", display_name="Data", info="The data to convert to text."),
+        DataInput(name="data", display_name="输入Data", info="要转换为文本的数据。"),
         MultilineInput(
             name="template",
-            display_name="Template",
-            info="The template to use for formatting the data. "
-            "It can contain the keys {text}, {data} or any other key in the Data.",
+            display_name="模板",
+            info="用于格式化数据的模板。它可以包含 {text}, {data} 或数据中的任何其他键。",
             value="{text}",
         ),
-        StrInput(name="sep", display_name="Separator", advanced=True, value="\n"),
+        StrInput(name="sep", display_name="分隔符", advanced=True, value="\n"),
     ]
 
     outputs = [
-        Output(display_name="Text", name="text", method="parse_data"),
+        Output(display_name="输出文本", name="text", method="parse_data"),
     ]
 
     def parse_data(self) -> Message:

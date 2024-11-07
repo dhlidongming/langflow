@@ -11,68 +11,67 @@ from langflow.schema.data import Data
 
 
 class StructuredOutputComponent(Component):
-    display_name = "Structured Output"
+    display_name = "结构化输出"
     description = (
-        "Transforms LLM responses into **structured data formats**. Ideal for extracting specific information "
-        "or creating consistent outputs."
+        "将LLM响应转换为**结构化数据格式**。最适合提取特定信息或创建一致的输出。"
     )
     inputs = [
         HandleInput(
             name="llm",
-            display_name="Language Model",
-            info="The language model to use to generate the structured output.",
+            display_name="语言模型",
+            info="用于生成结构化输出的语言模型。",
             input_types=["LanguageModel"],
         ),
-        MessageTextInput(name="input_value", display_name="Input message"),
+        MessageTextInput(name="input_value", display_name="输入消息"),
         StrInput(
             name="schema_name",
-            display_name="Schema Name",
-            info="Provide a name for the output data schema.",
+            display_name="模式名称",
+            info="提供输出数据模式的名称。",
         ),
         TableInput(
             name="output_schema",
-            display_name="Output Schema",
-            info="Define the structure and data types for the model's output.",
+            display_name="输出模式",
+            info="定义模型输出的结构和数据类型。",
             table_schema=[
                 {
                     "name": "name",
-                    "display_name": "Name",
+                    "display_name": "名称",
                     "type": "str",
-                    "description": "Specify the name of the output field.",
+                    "description": "指定输出字段的名称。",
                 },
                 {
                     "name": "description",
-                    "display_name": "Description",
+                    "display_name": "描述",
                     "type": "str",
-                    "description": "Describe the purpose of the output field.",
+                    "description": "描述输出字段的用途。",
                 },
                 {
                     "name": "type",
-                    "display_name": "Type",
+                    "display_name": "类型",
                     "type": "str",
                     "description": (
-                        "Indicate the data type of the output field " "(e.g., str, int, float, bool, list, dict)."
+                        "指示输出字段的数据类型 " "(例如，str, int, float, bool, list, dict)。"
                     ),
                     "default": "text",
                 },
                 {
                     "name": "multiple",
-                    "display_name": "Multiple",
+                    "display_name": "多项",
                     "type": "boolean",
-                    "description": "Set to True if this output field should be a list of the specified type.",
+                    "description": "如果此输出字段应为指定类型的列表，请设置为True。",
                     "default": "False",
                 },
             ],
         ),
         BoolInput(
             name="multiple",
-            display_name="Generate Multiple",
-            info="Set to True if the model should generate a list of outputs instead of a single output.",
+            display_name="生成多项",
+            info="如果模型应生成输出列表而不是单个输出，请设置为True。",
         ),
     ]
 
     outputs = [
-        Output(name="structured_output", display_name="Structured Output", method="build_structured_output"),
+        Output(name="structured_output", display_name="结构化输出", method="build_structured_output"),
     ]
 
     def build_structured_output(self) -> Data:

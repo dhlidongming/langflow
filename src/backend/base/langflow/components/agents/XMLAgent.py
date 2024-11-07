@@ -9,18 +9,18 @@ from langflow.schema import Data
 
 class XMLAgentComponent(LCToolsAgentComponent):
     display_name: str = "XML Agent"
-    description: str = "Agent that uses tools formatting instructions as xml to the Language Model."
+    description: str = "Agent使用工具格式化指令为XML格式与语言模型通讯。"
     icon = "LangChain"
     beta = True
     name = "XMLAgent"
     inputs = [
         *LCToolsAgentComponent._base_inputs,
-        HandleInput(name="llm", display_name="Language Model", input_types=["LanguageModel"], required=True),
-        DataInput(name="chat_history", display_name="Chat History", is_list=True, advanced=True),
+        HandleInput(name="llm", display_name="语言模型", input_types=["LanguageModel"], required=True),
+        DataInput(name="chat_history", display_name="聊天记录", is_list=True, advanced=True),
         MultilineInput(
             name="system_prompt",
-            display_name="System Prompt",
-            info="System prompt for the agent.",
+            display_name="系统提示",
+            info="Agent的系统提示。",
             value="""You are a helpful assistant. Help the user answer any questions.
 
 You have access to the following tools:
@@ -47,7 +47,7 @@ Question: {input}
             """,  # noqa: E501
         ),
         MultilineInput(
-            name="user_prompt", display_name="Prompt", info="This prompt must contain 'input' key.", value="{input}"
+            name="user_prompt", display_name="提示", info="此提示必须包含'input'键。", value="{input}"
         ),
     ]
 

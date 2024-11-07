@@ -6,28 +6,28 @@ from langflow.schema import Data
 
 
 class EmbeddingSimilarityComponent(Component):
-    display_name: str = "Embedding Similarity"
-    description: str = "Compute selected form of similarity between two embedding vectors."
+    display_name: str = "嵌入相似度"
+    description: str = "计算两个嵌入向量之间相似程度。"
     icon = "equal"
 
     inputs = [
         DataInput(
             name="embedding_vectors",
-            display_name="Embedding Vectors",
-            info="A list containing exactly two data objects with embedding vectors to compare.",
+            display_name="嵌入向量",
+            info="包含恰好两个数据对象的列表，其中包含要比较的嵌入向量。",
             is_list=True,
         ),
         DropdownInput(
             name="similarity_metric",
-            display_name="Similarity Metric",
-            info="Select the similarity metric to use.",
+            display_name="相似度度量",
+            info="选择要使用的相似度度量。",
             options=["Cosine Similarity", "Euclidean Distance", "Manhattan Distance"],
             value="Cosine Similarity",
         ),
     ]
 
     outputs = [
-        Output(display_name="Similarity Data", name="similarity_data", method="compute_similarity"),
+        Output(display_name="相似性数据", name="similarity_data", method="compute_similarity"),
     ]
 
     def compute_similarity(self) -> Data:

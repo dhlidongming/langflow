@@ -7,15 +7,15 @@ from langflow.schema.message import Message
 
 
 class OutputParserComponent(Component):
-    display_name = "Output Parser"
-    description = "Transforms the output of an LLM into a specified format."
+    display_name = "输出解析器"
+    description = "将LLM的输出转换为指定格式。"
     icon = "type"
     name = "OutputParser"
 
     inputs = [
         DropdownInput(
             name="parser_type",
-            display_name="Parser",
+            display_name="解析器",
             options=["CSV"],
             value="CSV",
         ),
@@ -23,12 +23,12 @@ class OutputParserComponent(Component):
 
     outputs = [
         Output(
-            display_name="Format Instructions",
+            display_name="格式说明",
             name="format_instructions",
-            info="Pass to a prompt template to include formatting instructions for LLM responses.",
+            info="传递给提示模板以包含LLM响应的格式说明。",
             method="format_instructions",
         ),
-        Output(display_name="Output Parser", name="output_parser", method="build_parser"),
+        Output(display_name="输出解析器", name="output_parser", method="build_parser"),
     ]
 
     def build_parser(self) -> OutputParser:

@@ -6,14 +6,14 @@ from langflow.inputs import HandleInput
 
 
 class VectorStoreAgentComponent(LCAgentComponent):
-    display_name = "VectorStoreAgent"
-    description = "Construct an agent from a Vector Store."
+    display_name = "向量存储Agent"
+    description = "从向量存储构建一个Agent。"
     name = "VectorStoreAgent"
 
     inputs = [
         *LCAgentComponent._base_inputs,
-        HandleInput(name="llm", display_name="Language Model", input_types=["LanguageModel"], required=True),
-        HandleInput(name="vectorstore", display_name="Vector Store", input_types=["VectorStoreInfo"], required=True),
+        HandleInput(name="llm", display_name="语言模型", input_types=["LanguageModel"], required=True),
+        HandleInput(name="vectorstore", display_name="向量存储", input_types=["VectorStoreInfo"], required=True),
     ]
 
     def build_agent(self) -> AgentExecutor:

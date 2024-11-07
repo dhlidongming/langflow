@@ -12,8 +12,8 @@ if TYPE_CHECKING:
 
 
 class RunFlowComponent(Component):
-    display_name = "Run Flow"
-    description = "A component to run a flow."
+    display_name = "运行flow"
+    description = "运行选择的flow。"
     name = "RunFlow"
     beta: bool = True
 
@@ -31,25 +31,25 @@ class RunFlowComponent(Component):
     inputs = [
         MessageTextInput(
             name="input_value",
-            display_name="Input Value",
-            info="The input value to be processed by the flow.",
+            display_name="输入值",
+            info="要由flow处理的输入值。",
         ),
         DropdownInput(
             name="flow_name",
-            display_name="Flow Name",
-            info="The name of the flow to run.",
+            display_name="Flow名称",
+            info="要运行的Flow的名称。",
             options=[],
             refresh_button=True,
         ),
         NestedDictInput(
             name="tweaks",
-            display_name="Tweaks",
-            info="Tweaks to apply to the flow.",
+            display_name="tweaks",
+            info="应用于flow的参数。",
         ),
     ]
 
     outputs = [
-        Output(display_name="Run Outputs", name="run_outputs", method="generate_results"),
+        Output(display_name="运行输出", name="run_outputs", method="generate_results"),
     ]
 
     async def generate_results(self) -> list[Data]:

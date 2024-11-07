@@ -5,18 +5,18 @@ from langflow.schema import Data
 
 
 class CustomComponent(Component):
-    display_name = "Custom Component"
-    description = "Use as a template to create your own component."
+    display_name = "自定义组件"
+    description = "基于此组件，创建您自己的组件，可以任意修改代码。"
     documentation: str = "http://docs.langflow.org/components/custom"
     icon = "custom_components"
     name = "CustomComponent"
 
     inputs = [
-        MessageTextInput(name="input_value", display_name="Input Value", value="Hello, World!"),
+        MessageTextInput(name="input_value", display_name="输入值", value="Hello, World!"),
     ]
 
     outputs = [
-        Output(display_name="Output", name="output", method="build_output"),
+        Output(display_name="输出", name="output", method="build_output"),
     ]
 
     def build_output(self) -> Data:

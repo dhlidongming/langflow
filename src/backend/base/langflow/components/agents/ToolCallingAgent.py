@@ -8,25 +8,25 @@ from langflow.schema import Data
 
 
 class ToolCallingAgentComponent(LCToolsAgentComponent):
-    display_name: str = "Tool Calling Agent"
-    description: str = "Agent that uses tools"
+    display_name: str = "Agent(工具调用)"
+    description: str = "使用工具的Agent"
     icon = "LangChain"
     beta = True
     name = "ToolCallingAgent"
 
     inputs = [
         *LCToolsAgentComponent._base_inputs,
-        HandleInput(name="llm", display_name="Language Model", input_types=["LanguageModel"], required=True),
+        HandleInput(name="llm", display_name="大语言模型", input_types=["LanguageModel"], required=True),
         MultilineInput(
             name="system_prompt",
-            display_name="System Prompt",
-            info="System prompt for the agent.",
+            display_name="系统提示",
+            info="Agent的系统提示。",
             value="You are a helpful assistant",
         ),
         MultilineInput(
-            name="user_prompt", display_name="Prompt", info="This prompt must contain 'input' key.", value="{input}"
+            name="user_prompt", display_name="提示", info="此提示必须包含 'input' 键。", value="{input}"
         ),
-        DataInput(name="chat_history", display_name="Chat History", is_list=True, advanced=True),
+        DataInput(name="chat_history", display_name="聊天记录", is_list=True, advanced=True),
     ]
 
     def get_chat_history_data(self) -> list[Data] | None:

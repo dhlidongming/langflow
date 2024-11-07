@@ -6,14 +6,14 @@ from langflow.schema.message import Message
 
 
 class SequentialCrewComponent(BaseCrewComponent):
-    display_name: str = "Sequential Crew"
-    description: str = "Represents a group of agents with tasks that are executed sequentially."
+    display_name: str = "顺序CrewAI Agent"
+    description: str = "表示一组顺序执行任务的Agent。"
     documentation: str = "https://docs.crewai.com/how-to/Sequential/"
     icon = "CrewAI"
 
     inputs = [
         *BaseCrewComponent._base_inputs,
-        HandleInput(name="tasks", display_name="Tasks", input_types=["SequentialTask"], is_list=True),
+        HandleInput(name="tasks", display_name="任务", input_types=["SequentialTask"], is_list=True),
     ]
 
     def get_tasks_and_agents(self) -> tuple[list[Task], list[Agent]]:

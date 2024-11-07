@@ -7,57 +7,57 @@ from langflow.utils.constants import MESSAGE_SENDER_AI, MESSAGE_SENDER_NAME_USER
 
 
 class ChatInput(ChatComponent):
-    display_name = "Chat Input"
-    description = "Get chat inputs from the Playground."
+    display_name = "聊天输入"
+    description = "从测试场获取聊天输入。"
     icon = "ChatInput"
     name = "ChatInput"
 
     inputs = [
         MultilineInput(
             name="input_value",
-            display_name="Text",
+            display_name="文本",
             value="",
-            info="Message to be passed as input.",
+            info="要作为输入传递的消息。",
         ),
         BoolInput(
             name="should_store_message",
-            display_name="Store Messages",
-            info="Store the message in the history.",
+            display_name="存储消息",
+            info="将消息存储在历史记录中。",
             value=True,
             advanced=True,
         ),
         DropdownInput(
             name="sender",
-            display_name="Sender Type",
+            display_name="发送者类型",
             options=[MESSAGE_SENDER_AI, MESSAGE_SENDER_USER],
             value=MESSAGE_SENDER_USER,
-            info="Type of sender.",
+            info="发送者的类型。",
             advanced=True,
         ),
         MessageTextInput(
             name="sender_name",
-            display_name="Sender Name",
-            info="Name of the sender.",
+            display_name="发送者姓名",
+            info="发送者的姓名。",
             value=MESSAGE_SENDER_NAME_USER,
             advanced=True,
         ),
         MessageTextInput(
             name="session_id",
-            display_name="Session ID",
-            info="The session ID of the chat. If empty, the current session ID parameter will be used.",
+            display_name="会话ID",
+            info="聊天的会话ID。如果为空，将使用当前会话ID参数。",
             advanced=True,
         ),
         FileInput(
             name="files",
-            display_name="Files",
+            display_name="文件",
             file_types=TEXT_FILE_TYPES + IMG_FILE_TYPES,
-            info="Files to be sent with the message.",
+            info="随消息发送的文件。",
             advanced=True,
             is_list=True,
         ),
     ]
     outputs = [
-        Output(display_name="Message", name="message", method="message_response"),
+        Output(display_name="消息", name="message", method="message_response"),
     ]
 
     def message_response(self) -> Message:

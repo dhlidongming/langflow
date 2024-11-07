@@ -9,8 +9,8 @@ from langflow.template.field.base import Output
 
 
 class CSVAgentComponent(LCAgentComponent):
-    display_name = "CSVAgent"
-    description = "Construct a CSV agent from a CSV and tools."
+    display_name = "CSV Agent"
+    description = "从CSV和工具构建一个CSV Agent。"
     documentation = "https://python.langchain.com/docs/modules/agents/toolkits/csv"
     name = "CSVAgent"
 
@@ -18,35 +18,35 @@ class CSVAgentComponent(LCAgentComponent):
         *LCAgentComponent._base_inputs,
         HandleInput(
             name="llm",
-            display_name="Language Model",
+            display_name="语言模型",
             input_types=["LanguageModel"],
             required=True,
-            info="An LLM Model Object (It can be found in any LLM Component).",
+            info="一个LLM模型对象（可以在任何LLM组件中找到）。",
         ),
         FileInput(
             name="path",
-            display_name="File Path",
+            display_name="文件路径",
             file_types=["csv"],
             input_types=["str", "Message"],
             required=True,
-            info="A CSV File or File Path.",
+            info="一个CSV文件或文件路径。",
         ),
         DropdownInput(
             name="agent_type",
-            display_name="Agent Type",
+            display_name="Agent类型",
             advanced=True,
             options=["zero-shot-react-description", "openai-functions", "openai-tools"],
             value="openai-tools",
         ),
         MessageTextInput(
             name="input_value",
-            display_name="Text",
-            info="Text to be passed as input and extract info from the CSV File.",
+            display_name="文本",
+            info="要传递为输入并从CSV文件中提取信息的文本。",
         ),
     ]
 
     outputs = [
-        Output(display_name="Response", name="response", method="build_agent_response"),
+        Output(display_name="响应", name="response", method="build_agent_response"),
         Output(display_name="Agent", name="agent", method="build_agent"),
     ]
 

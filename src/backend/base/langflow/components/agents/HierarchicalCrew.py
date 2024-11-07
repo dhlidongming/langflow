@@ -5,19 +5,19 @@ from langflow.io import HandleInput
 
 
 class HierarchicalCrewComponent(BaseCrewComponent):
-    display_name: str = "Hierarchical Crew"
+    display_name: str = "分层CrewAI Agent"
     description: str = (
-        "Represents a group of agents, defining how they should collaborate and the tasks they should perform."
+        "表示一组Agent，定义它们应如何协作以及它们应执行的任务。"
     )
     documentation: str = "https://docs.crewai.com/how-to/Hierarchical/"
     icon = "CrewAI"
 
     inputs = [
         *BaseCrewComponent._base_inputs,
-        HandleInput(name="agents", display_name="Agents", input_types=["Agent"], is_list=True),
-        HandleInput(name="tasks", display_name="Tasks", input_types=["HierarchicalTask"], is_list=True),
-        HandleInput(name="manager_llm", display_name="Manager LLM", input_types=["LanguageModel"], required=False),
-        HandleInput(name="manager_agent", display_name="Manager Agent", input_types=["Agent"], required=False),
+        HandleInput(name="agents", display_name="Agent 列表", input_types=["Agent"], is_list=True),
+        HandleInput(name="tasks", display_name="任务", input_types=["HierarchicalTask"], is_list=True),
+        HandleInput(name="manager_llm", display_name="管理 LLM", input_types=["LanguageModel"], required=False),
+        HandleInput(name="manager_agent", display_name="管理 Agent", input_types=["Agent"], required=False),
     ]
 
     def build_crew(self) -> Crew:

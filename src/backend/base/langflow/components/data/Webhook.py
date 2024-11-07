@@ -6,19 +6,19 @@ from langflow.schema import Data
 
 
 class WebhookComponent(Component):
-    display_name = "Webhook Input"
-    description = "Defines a webhook input for the flow."
+    display_name = "Webhook 输入"
+    description = "为工作流定义一个 webhook 输入。"
     name = "Webhook"
 
     inputs = [
         MultilineInput(
             name="data",
-            display_name="Data",
-            info="Use this field to quickly test the webhook component by providing a JSON payload.",
+            display_name="Data数据",
+            info="使用此字段通过提供 JSON 负载快速测试 Webhook 组件。",
         )
     ]
     outputs = [
-        Output(display_name="Data", name="output_data", method="build_data"),
+        Output(display_name="Data数据", name="output_data", method="build_data"),
     ]
 
     def build_data(self) -> Data:

@@ -10,8 +10,8 @@ from langflow.schema.message import Message
 
 
 class PythonFunctionComponent(Component):
-    display_name = "Python Function"
-    description = "Define and execute a Python function that returns a Data object or a Message."
+    display_name = "Python 函数"
+    description = "定义并执行返回Data数据对象或Message的Python函数。"
     icon = "Python"
     name = "PythonFunction"
     beta = True
@@ -19,25 +19,25 @@ class PythonFunctionComponent(Component):
     inputs = [
         CodeInput(
             name="function_code",
-            display_name="Function Code",
-            info="The code for the function.",
+            display_name="函数代码",
+            info="函数的代码。",
         ),
     ]
 
     outputs = [
         Output(
             name="function_output",
-            display_name="Function Callable",
+            display_name="函数可调用对象",
             method="get_function_callable",
         ),
         Output(
             name="function_output_data",
-            display_name="Function Output (Data)",
+            display_name="函数输出 (Data数据)",
             method="execute_function_data",
         ),
         Output(
             name="function_output_str",
-            display_name="Function Output (Message)",
+            display_name="函数输出 (Message)",
             method="execute_function_message",
         ),
     ]

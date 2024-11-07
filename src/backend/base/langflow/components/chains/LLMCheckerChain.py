@@ -6,16 +6,16 @@ from langflow.inputs import HandleInput, MultilineInput
 
 
 class LLMCheckerChainComponent(LCChainComponent):
-    display_name = "LLMCheckerChain"
-    description = "Chain for question-answering with self-verification."
+    display_name = "LLM检查链"
+    description = "具有自我验证功能的问答链。"
     documentation = "https://python.langchain.com/docs/modules/chains/additional/llm_checker"
     name = "LLMCheckerChain"
 
     inputs = [
         MultilineInput(
-            name="input_value", display_name="Input", info="The input value to pass to the chain.", required=True
+            name="input_value", display_name="输入", info="传递给链的输入值。", required=True
         ),
-        HandleInput(name="llm", display_name="Language Model", input_types=["LanguageModel"], required=True),
+        HandleInput(name="llm", display_name="语言模型", input_types=["LanguageModel"], required=True),
     ]
 
     def invoke_chain(self) -> Message:

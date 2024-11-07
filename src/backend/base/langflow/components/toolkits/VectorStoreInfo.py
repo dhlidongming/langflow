@@ -6,33 +6,33 @@ from langflow.template import Output
 
 
 class VectorStoreInfoComponent(Component):
-    display_name = "VectorStoreInfo"
-    description = "Information about a VectorStore"
+    display_name = "向量存储信息"
+    description = "关于向量存储的信息"
     name = "VectorStoreInfo"
 
     inputs = [
         MessageTextInput(
             name="vectorstore_name",
-            display_name="Name",
-            info="Name of the VectorStore",
+            display_name="名称",
+            info="向量存储的名称",
             required=True,
         ),
         MultilineInput(
             name="vectorstore_description",
-            display_name="Description",
-            info="Description of the VectorStore",
+            display_name="描述",
+            info="向量存储的描述",
             required=True,
         ),
         HandleInput(
             name="input_vectorstore",
-            display_name="Vector Store",
+            display_name="向量存储",
             input_types=["VectorStore"],
             required=True,
         ),
     ]
 
     outputs = [
-        Output(display_name="Vector Store Info", name="info", method="build_info"),
+        Output(display_name="向量存储信息", name="info", method="build_info"),
     ]
 
     def build_info(self) -> VectorStoreInfo:

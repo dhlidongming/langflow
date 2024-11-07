@@ -10,16 +10,16 @@ from langflow.schema.message import Message
 
 
 class IDGeneratorComponent(Component):
-    display_name = "ID Generator"
-    description = "Generates a unique ID."
+    display_name = "ID 生成器"
+    description = "生成唯一 ID。"
     icon = "fingerprint"
     name = "IDGenerator"
 
     inputs = [
         MessageTextInput(
             name="unique_id",
-            display_name="Value",
-            info="The generated unique ID.",
+            display_name="值",
+            info="生成的唯一 ID。",
             refresh_button=True,
         ),
     ]

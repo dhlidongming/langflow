@@ -12,67 +12,66 @@ from langflow.utils.constants import MESSAGE_SENDER_AI, MESSAGE_SENDER_USER
 
 
 class MemoryComponent(Component):
-    display_name = "Chat Memory"
-    description = "Retrieves stored chat messages from Langflow tables or an external memory."
+    display_name = "聊天记忆"
+    description = "从平台数据库或外部存储中检索存储的聊天消息。"
     icon = "message-square-more"
     name = "Memory"
 
     inputs = [
         HandleInput(
             name="memory",
-            display_name="External Memory",
+            display_name="外部记忆",
             input_types=["BaseChatMessageHistory"],
-            info="Retrieve messages from an external memory. If empty, it will use the Langflow tables.",
+            info="从外部内存中检索消息。如果为空，它将使用平台数据库。",
         ),
         DropdownInput(
             name="sender",
-            display_name="Sender Type",
+            display_name="发送者类型",
             options=[MESSAGE_SENDER_AI, MESSAGE_SENDER_USER, "Machine and User"],
             value="Machine and User",
-            info="Filter by sender type.",
+            info="按发送者类型过滤。",
             advanced=True,
         ),
         MessageTextInput(
             name="sender_name",
-            display_name="Sender Name",
-            info="Filter by sender name.",
+            display_name="发送者名称",
+            info="按发送者名称过滤。",
             advanced=True,
         ),
         IntInput(
             name="n_messages",
-            display_name="Number of Messages",
+            display_name="消息数量",
             value=100,
-            info="Number of messages to retrieve.",
+            info="要检索的消息数量。",
             advanced=True,
         ),
         MessageTextInput(
             name="session_id",
-            display_name="Session ID",
-            info="The session ID of the chat. If empty, the current session ID parameter will be used.",
+            display_name="会话ID",
+            info="聊天的会话ID。如果为空，将使用当前会话ID参数。",
             advanced=True,
         ),
         DropdownInput(
             name="order",
-            display_name="Order",
+            display_name="顺序",
             options=["Ascending", "Descending"],
             value="Ascending",
-            info="Order of the messages.",
+            info="消息的顺序。",
             advanced=True,
         ),
         MultilineInput(
             name="template",
-            display_name="Template",
-            info="The template to use for formatting the data. "
-            "It can contain the keys {text}, {sender} or any other key in the message data.",
+            display_name="模板",
+            info="用于格式化数据的模板。可以包含键 {text}, {sender} 或消息数据中的其他键。",
             value="{sender_name}: {text}",
             advanced=True,
         ),
     ]
 
     outputs = [
-        Output(display_name="Messages (Data)", name="messages", method="retrieve_messages"),
-        Output(display_name="Messages (Text)", name="messages_text", method="retrieve_messages_as_text"),
-        Output(display_name="Memory", name="lc_memory", method="build_lc_memory"),
+        Output(display_name="消息（数据）", name="messages", method="retrieve_messages"),
+        Output(display_name="消息（文本）", name="messages_text", method="retrieve_messages_as_text"),
+        Output(display_name="记忆", name="lc_memory", method="build_lc_memory"),
     ]
 
     def retrieve_messages(self) -> Data:

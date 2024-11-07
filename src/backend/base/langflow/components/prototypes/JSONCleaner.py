@@ -9,39 +9,39 @@ from langflow.template import Output
 
 
 class JSONCleaner(Component):
-    display_name = "JSON Cleaner"
+    display_name = "JSON清理器"
     description = (
-        "Cleans the messy and sometimes incorrect JSON strings produced by LLMs "
-        "so that they are fully compliant with the JSON spec."
+        "清理由LLM生成的杂乱且有时不正确的JSON字符串，"
+        "以使其完全符合JSON规范。"
     )
     icon = "custom_components"
 
     inputs = [
         MessageTextInput(
-            name="json_str", display_name="JSON String", info="The JSON string to be cleaned.", required=True
+            name="json_str", display_name="JSON字符串", info="要清理的JSON字符串。", required=True
         ),
         BoolInput(
             name="remove_control_chars",
-            display_name="Remove Control Characters",
-            info="Remove control characters from the JSON string.",
+            display_name="移除控制字符",
+            info="从JSON字符串中移除控制字符。",
             required=False,
         ),
         BoolInput(
             name="normalize_unicode",
-            display_name="Normalize Unicode",
-            info="Normalize Unicode characters in the JSON string.",
+            display_name="规范化Unicode",
+            info="在JSON字符串中规范化Unicode字符。",
             required=False,
         ),
         BoolInput(
             name="validate_json",
-            display_name="Validate JSON",
-            info="Validate the JSON string to ensure it is well-formed.",
+            display_name="验证JSON",
+            info="验证JSON字符串以确保其格式良好。",
             required=False,
         ),
     ]
 
     outputs = [
-        Output(display_name="Cleaned JSON String", name="output", method="clean_json"),
+        Output(display_name="清理后的JSON字符串", name="output", method="clean_json"),
     ]
 
     def clean_json(self) -> Message:

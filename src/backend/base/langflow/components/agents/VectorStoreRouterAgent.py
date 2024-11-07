@@ -6,16 +6,16 @@ from langflow.inputs import HandleInput
 
 
 class VectorStoreRouterAgentComponent(LCAgentComponent):
-    display_name = "VectorStoreRouterAgent"
-    description = "Construct an agent from a Vector Store Router."
+    display_name = "向量存储路由器Agent"
+    description = "从向量存储路由器构建Agent。"
     name = "VectorStoreRouterAgent"
 
     inputs = [
         *LCAgentComponent._base_inputs,
-        HandleInput(name="llm", display_name="Language Model", input_types=["LanguageModel"], required=True),
+        HandleInput(name="llm", display_name="语言模型", input_types=["LanguageModel"], required=True),
         HandleInput(
             name="vectorstores",
-            display_name="Vector Stores",
+            display_name="向量存储",
             input_types=["VectorStoreInfo"],
             is_list=True,
             required=True,

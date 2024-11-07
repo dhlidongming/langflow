@@ -8,34 +8,34 @@ from langflow.utils.util import unescape_string
 
 
 class CharacterTextSplitterComponent(LCTextSplitterComponent):
-    display_name = "CharacterTextSplitter"
-    description = "Split text by number of characters."
+    display_name = "字符文本分割器"
+    description = "按字符数分割文本。"
     documentation = "https://docs.langflow.org/components/text-splitters#charactertextsplitter"
     name = "CharacterTextSplitter"
 
     inputs = [
         IntInput(
             name="chunk_size",
-            display_name="Chunk Size",
-            info="The maximum length of each chunk.",
+            display_name="块大小",
+            info="每个块的最大长度。",
             value=1000,
         ),
         IntInput(
             name="chunk_overlap",
-            display_name="Chunk Overlap",
-            info="The amount of overlap between chunks.",
+            display_name="块重叠",
+            info="块之间的重叠量。",
             value=200,
         ),
         DataInput(
             name="data_input",
-            display_name="Input",
-            info="The texts to split.",
-            input_types=["Document", "Data"],
+            display_name="输入",
+            info="要分割的文本。",
+            input_types=["Document", "Data数据"],
         ),
         MessageTextInput(
             name="separator",
-            display_name="Separator",
-            info='The characters to split on.\nIf left empty defaults to "\\n\\n".',
+            display_name="分隔符",
+            info='分割所用的字符。\n如果留空，默认为"\\n\\n"。',
         ),
     ]
 

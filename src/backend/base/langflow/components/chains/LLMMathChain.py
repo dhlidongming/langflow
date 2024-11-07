@@ -7,19 +7,19 @@ from langflow.template import Output
 
 
 class LLMMathChainComponent(LCChainComponent):
-    display_name = "LLMMathChain"
-    description = "Chain that interprets a prompt and executes python code to do math."
+    display_name = "LLM数学链"
+    description = "解释提示并执行Python代码以进行数学运算的链。"
     documentation = "https://python.langchain.com/docs/modules/chains/additional/llm_math"
     name = "LLMMathChain"
 
     inputs = [
         MultilineInput(
-            name="input_value", display_name="Input", info="The input value to pass to the chain.", required=True
+            name="input_value", display_name="输入", info="传递给链的输入值。", required=True
         ),
-        HandleInput(name="llm", display_name="Language Model", input_types=["LanguageModel"], required=True),
+        HandleInput(name="llm", display_name="语言模型", input_types=["LanguageModel"], required=True),
     ]
 
-    outputs = [Output(display_name="Text", name="text", method="invoke_chain")]
+    outputs = [Output(display_name="文本", name="text", method="invoke_chain")]
 
     def invoke_chain(self) -> Message:
         chain = LLMMathChain.from_llm(llm=self.llm)

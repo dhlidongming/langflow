@@ -10,20 +10,20 @@ from langflow.schema import Data
 
 
 class WikipediaAPIComponent(LCToolComponent):
-    display_name = "Wikipedia API"
-    description = "Call Wikipedia API."
+    display_name = "维基百科 API"
+    description = "调用维基百科 API。"
     name = "WikipediaAPI"
 
     inputs = [
         MultilineInput(
             name="input_value",
-            display_name="Input",
+            display_name="输入",
         ),
-        MessageTextInput(name="lang", display_name="Language", value="en"),
-        IntInput(name="k", display_name="Number of results", value=4, required=True),
-        BoolInput(name="load_all_available_meta", display_name="Load all available meta", value=False, advanced=True),
+        MessageTextInput(name="lang", display_name="语言", value="en"),
+        IntInput(name="k", display_name="结果数量", value=4, required=True),
+        BoolInput(name="load_all_available_meta", display_name="加载所有可用元数据", value=False, advanced=True),
         IntInput(
-            name="doc_content_chars_max", display_name="Document content characters max", value=4000, advanced=True
+            name="doc_content_chars_max", display_name="文档内容字符最大值", value=4000, advanced=True
         ),
     ]
 
