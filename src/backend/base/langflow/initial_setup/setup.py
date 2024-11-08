@@ -140,7 +140,8 @@ def update_projects_components_with_latest_component_versions(project_data, all_
                             )
                             node_data["template"][field_name][attr] = field_dict[attr]
             # Remove fields that are not in the latest template
-            if node_data.get("display_name") != "提示词":
+            # 动态生成输入/输出的组件，都不应该修改template
+            if node_data.get("display_name") != "提示词" and node_data.get("display_name") != "创建Data":
                 for field_name in list(node_data["template"].keys()):
                     if field_name not in latest_template:
                         node_data["template"].pop(field_name)
