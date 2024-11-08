@@ -8,7 +8,6 @@ if [ "$DEPLOY_ENV_CODE" = "qa" ]; then
     export SENTRY_ENVIRONMENT="$DEPLOY_ENV_CODE"
     export LANGFLOW_DATABASE_URL="postgresql://dh_aiagent:dh_aiagent@172.22.100.175:5432/dh_aiagent"
     export LANGFLOW_SECRET_KEY="KMXD(2vw\3(wIn9EE6)u"
-    export LANGFLOW_CACHE_TYPE="redis"
 #    export LANGFLOW_CACHE_TYPE="redis"
 #    export LANGFLOW_REDIS_HOST="172.22.40.226"
 #    export LANGFLOW_REDIS_PORT="6106"
