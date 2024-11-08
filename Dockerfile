@@ -2,7 +2,7 @@ FROM node:lts-bookworm-slim as builder-base-frontend
 COPY src/frontend /frontend
 
 RUN cd /frontend && rm -rf build && rm -rf node_modules && rm package-lock.json
-RUN cd /frontend && npm install
+RUN cd /frontend && npm install --registry=https://registry.npmmirror.com
 
 #ENV NODE_OPTIONS="--max-old-space-size=4096"
 
@@ -17,7 +17,8 @@ WORKDIR /app
 # Enable bytecode compilation
 ENV UV_COMPILE_BYTECODE=1
 
-RUN apt-get update \
+RUN sed -i 's|http://archive.ubuntu.com/ubuntu/|http://mirrors.aliyun.com/ubuntu/|g' /etc/apt/sources.list \
+    && apt-get update \
     && apt-get install --no-install-recommends -y \
     # deps for building python deps
     build-essential \
@@ -25,6 +26,9 @@ RUN apt-get update \
     gcc \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
+
+RUN mkdir -p /root/.pip && \
+    echo "[global]\nindex-url = https://pypi.tuna.tsinghua.edu.cn/simple" > /root/.pip/pip.conf
 
 COPY pyproject.toml README.md /app/
 RUN mkdir ./src
