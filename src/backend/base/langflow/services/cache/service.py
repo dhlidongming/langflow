@@ -308,8 +308,7 @@ class AsyncInMemoryCache(AsyncBaseCacheService, Generic[AsyncLockType]):
             async with self.lock:
                 return await self._get(key)
         else:
-            async with lock:
-                return await self._get(key)
+            return await self._get(key)
 
     async def _get(self, key):
         item = self.cache.get(key, None)
@@ -329,11 +328,10 @@ class AsyncInMemoryCache(AsyncBaseCacheService, Generic[AsyncLockType]):
                     value,
                 )
         else:
-            async with lock:
-                await self._set(
-                    key,
-                    value,
-                )
+            await self._set(
+                key,
+                value,
+            )
 
     async def _set(self, key, value):
         if self.max_size and len(self.cache) >= self.max_size:
@@ -346,8 +344,7 @@ class AsyncInMemoryCache(AsyncBaseCacheService, Generic[AsyncLockType]):
             async with self.lock:
                 await self._delete(key)
         else:
-            async with lock:
-                await self._delete(key)
+            await self._delete(key)
 
     async def _delete(self, key):
         if key in self.cache:
@@ -358,21 +355,24 @@ class AsyncInMemoryCache(AsyncBaseCacheService, Generic[AsyncLockType]):
             async with self.lock:
                 await self._clear()
         else:
-            async with lock:
-                await self._clear()
+            await self._clear()
 
     async def _clear(self):
         self.cache.clear()
 
     async def upsert(self, key, value, lock: asyncio.Lock | None = None):
-        await self._upsert(key, value, lock)
+        if not lock:
+            async with self.lock:
+                await self._upsert(key, value)
+        else:
+            await self._upsert(key, value)
 
-    async def _upsert(self, key, value, lock: asyncio.Lock | None = None):
-        existing_value = await self.get(key, lock)
+    async def _upsert(self, key, value):
+        existing_value = await self.get(key)
         if existing_value is not None and isinstance(existing_value, dict) and isinstance(value, dict):
             existing_value.update(value)
             value = existing_value
-        await self.set(key, value, lock)
+        await self.set(key, value)
 
     def __contains__(self, key):
         return key in self.cache
