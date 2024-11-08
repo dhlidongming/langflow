@@ -25,7 +25,7 @@ export function AppInitPage() {
   useGetConfig({ enabled: isFetched });
   useGetGlobalVariables({ enabled: isFetched });
   useGetBasicExamplesQuery({ enabled: isFetched });
-  useGetTagsQuery({ enabled: isFetched });
+  // useGetTagsQuery({ enabled: isFetched });
 
   const { refetch: refetchFolders } = useGetFoldersQuery();
   useEffect(() => {

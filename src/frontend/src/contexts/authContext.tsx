@@ -64,8 +64,8 @@ export function AuthProvider({ children }): React.ReactElement {
           setUserData(user);
           const isSuperUser = user!.is_superuser;
           useAuthStore.getState().setIsAdmin(isSuperUser);
-          checkHasStore();
-          fetchApiData();
+          // checkHasStore();
+          // fetchApiData();
         },
         onError: () => {
           setUserData(null);
