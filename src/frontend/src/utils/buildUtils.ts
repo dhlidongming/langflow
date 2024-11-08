@@ -264,7 +264,7 @@ export async function buildFlowVertices({
                 return [outputs.message.errorMessage];
               },
             );
-            onBuildError!("Error Building Component", errorMessages, [
+            onBuildError!("组件构建错误", errorMessages, [
               { id: buildData.id },
             ]);
             onBuildUpdate(buildData, BuildStatus.ERROR, "");
@@ -324,17 +324,17 @@ export async function buildFlowVertices({
     },
     onError: (statusCode) => {
       if (statusCode === 404) {
-        throw new Error("Endpoint not available");
+        throw new Error("端点不可用");
       }
-      throw new Error("Error Building Component");
+      throw new Error("组件构建错误");
     },
     onNetworkError: (error: Error) => {
       if (error.name === "AbortError") {
         onBuildStopped && onBuildStopped();
         return;
       }
-      onBuildError!("Error Building Component", [
-        "Network error. Please check the connection to the server.",
+      onBuildError!("组件构建错误", [
+        "网络错误。请检查与服务器的连接。",
       ]);
     },
   });
@@ -520,7 +520,7 @@ async function buildVertex({
           return [outputs.message.errorMessage];
         });
         onBuildError!(
-          "Error Building Component",
+          "组件构建错误",
           errorMessages,
           verticesIds.map((id) => ({ id })),
         );
@@ -542,7 +542,7 @@ async function buildVertex({
       errorMessage = [errorMessage];
     }
     onBuildError!(
-      "Error Building Component",
+      "组件构建错误",
       errorMessage,
       verticesIds.map((id) => ({ id })),
     );
