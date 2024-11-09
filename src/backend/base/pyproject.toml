@@ -79,7 +79,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "langflow-base"
-version = "0.0.97"
+version = "0.0.99"
 description = "A Python package with a built-in web application"
 requires-python = ">=3.10,<3.13"
 license = "MIT"
@@ -109,7 +109,7 @@ dependencies = [
     "sqlmodel==0.0.18",
     "loguru>=0.7.1",
     "rich>=13.7.0",
-    "langchain-experimental>=0.0.61",
+    "langchain-experimental==0.0.61",
     "pydantic>=2.7.0",
     "pydantic-settings>=2.2.0",
     "typer>=0.12.0",

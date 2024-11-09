@@ -612,6 +612,7 @@ export default function NodeToolbarComponent({
                 override: true,
               });
               setSuccessData({ title: "新的组件已成功保存！" });
+              setShowOverrideModal(false);
             }}
           >
             <ConfirmationModal.Content>
