@@ -68,7 +68,7 @@ async def get_messages(
         if sender_name:
             stmt = stmt.where(MessageTable.sender_name == sender_name)
         if order_by:
-            col = getattr(MessageTable, order_by).asc()
+            col = getattr(MessageTable, order_by).desc()
             stmt = stmt.order_by(col)
         if limit:
             stmt = stmt.limit(limit)

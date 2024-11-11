@@ -10,7 +10,7 @@ def get_transactions_by_flow_id(db: Session, flow_id: UUID, limit: int | None = 
     stmt = (
         select(TransactionTable)
         .where(TransactionTable.flow_id == flow_id)
-        .order_by(col(TransactionTable.timestamp))
+        .order_by(col(TransactionTable.timestamp).desc())
         .limit(limit)
     )
 
