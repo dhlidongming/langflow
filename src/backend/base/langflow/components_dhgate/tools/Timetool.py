@@ -5,7 +5,7 @@ import requests
 from langchain_core.tools import Tool
 
 from langflow.base.langchain_utilities.model import LCToolComponent
-from langflow.inputs import SecretStrInput, MultilineInput, IntInput, StrInput, BoolInput
+from langflow.inputs import SecretStrInput, MessageTextInput, IntInput, StrInput, BoolInput
 from langflow.io import Output
 from langflow.schema import Data
 from pydantic import BaseModel, Field
@@ -18,7 +18,7 @@ class UTCTimeConverterComponent(LCToolComponent):
     name = "UTCTimeConverter"
 
     inputs = [
-        StrInput(
+        MessageTextInput(
             name="time",
             display_name="Time",
         ),
@@ -47,8 +47,11 @@ class UTCTimeConverterComponent(LCToolComponent):
                 dt = datetime.strptime(_time, "%Y-%m-%d %H:%M:%S")
                 return int(dt.timestamp())
             else:
-                dt = datetime.fromtimestamp(int(_time))
-                return str(dt)
+                timestamp = int(_time)
+                if timestamp > 1e10:  # Basic check to determine if milliseconds
+                    timestamp = timestamp / 1000
+                dt = datetime.fromtimestamp(timestamp)
+                return dt.strftime("%Y-%m-%d %H:%M:%S")
         except ValueError:
             if self.str2utc:
                 raise ValueError("Invalid time format. Please use 'YYYY-MM-DD HH:MM:SS'.")
