@@ -15,6 +15,8 @@ class StructuredOutputComponent(Component):
     description = (
         "将LLM响应转换为**结构化数据格式**。最适合提取特定信息或创建一致的输出。"
     )
+    icon = "braces"
+
     inputs = [
         HandleInput(
             name="llm",

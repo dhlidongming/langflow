@@ -1,0 +1,87 @@
+from langchain_experimental.agents.agent_toolkits.csv.base import create_csv_agent
+
+from langflow.base.agents.agent import LCAgentComponent
+from langflow.field_typing import AgentExecutor
+from langflow.inputs import DropdownInput, FileInput, HandleInput
+from langflow.inputs.inputs import MessageTextInput
+from langflow.schema.message import Message
+from langflow.template.field.base import Output
+
+
+class CSVAgentComponent(LCAgentComponent):
+    display_name = "CSV Agent"
+    description = "从CSV和工具构建一个CSV Agent。"
+    documentation = "https://python.langchain.com/docs/modules/agents/toolkits/csv"
+    name = "CSVAgent"
+    icon = "LangChain"
+
+    inputs = [
+        *LCAgentComponent._base_inputs,
+        HandleInput(
+            name="llm",
+            display_name="语言模型",
+            input_types=["LanguageModel"],
+            required=True,
+            info="一个LLM模型对象（可以在任何LLM组件中找到）。",
+        ),
+        FileInput(
+            name="path",
+            display_name="文件路径",
+            file_types=["csv"],
+            input_types=["str", "Message"],
+            required=True,
+            info="一个CSV文件或文件路径。",
+        ),
+        DropdownInput(
+            name="agent_type",
+            display_name="Agent类型",
+            advanced=True,
+            options=["zero-shot-react-description", "openai-functions", "openai-tools"],
+            value="openai-tools",
+        ),
+        MessageTextInput(
+            name="input_value",
+            display_name="文本",
+            info="要传递为输入并从CSV文件中提取信息的文本。",
+        ),
+    ]
+
+    outputs = [
+        Output(display_name="响应", name="response", method="build_agent_response"),
+        Output(display_name="Agent", name="agent", method="build_agent"),
+    ]
+
+    def build_agent_response(self) -> Message:
+        agent_kwargs = {
+            "verbose": self.verbose,
+            "allow_dangerous_code": True,
+        }
+
+        agent_csv = create_csv_agent(
+            llm=self.llm,
+            path=self.path,
+            agent_type=self.agent_type,
+            handle_parsing_errors=self.handle_parsing_errors,
+            **agent_kwargs,
+        )
+
+        result = agent_csv.invoke({"input": self.input_value})
+        return Message(text=str(result["output"]))
+
+    def build_agent(self) -> AgentExecutor:
+        agent_kwargs = {
+            "verbose": self.verbose,
+            "allow_dangerous_code": True,
+        }
+
+        agent_csv = create_csv_agent(
+            llm=self.llm,
+            path=self.path,
+            agent_type=self.agent_type,
+            handle_parsing_errors=self.handle_parsing_errors,
+            **agent_kwargs,
+        )
+
+        self.status = Message(text=str(agent_csv))
+
+        return agent_csv

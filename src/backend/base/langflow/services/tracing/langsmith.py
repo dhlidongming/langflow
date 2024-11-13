@@ -7,7 +7,6 @@ from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Any
 
 from loguru import logger
-from typing_extensions import override
 
 from langflow.schema.data import Data
 from langflow.services.tracing.base import BaseTracer
@@ -50,7 +49,7 @@ class LangSmithTracer(BaseTracer):
     def ready(self):
         return self._ready
 
-    def setup_langsmith(self):
+    def setup_langsmith(self) -> bool:
         if os.getenv("LANGCHAIN_API_KEY") is None:
             return False
         try:
@@ -63,17 +62,16 @@ class LangSmithTracer(BaseTracer):
         os.environ["LANGCHAIN_TRACING_V2"] = "true"
         return True
 
-    @override
     def add_trace(
         self,
-        trace_id: str,
+        trace_id: str,  # noqa: ARG002
         trace_name: str,
         trace_type: str,
         inputs: dict[str, Any],
         metadata: dict[str, Any] | None = None,
-        vertex: Vertex | None = None,
-    ):
-        if not self._ready:
+        vertex: Vertex | None = None,  # noqa: ARG002
+    ) -> None:
+        if not self._ready or not self._run_tree:
             return
         processed_inputs = {}
         if inputs:
@@ -117,16 +115,15 @@ class LangSmithTracer(BaseTracer):
             value = str(value)
         return value
 
-    @override
     def end_trace(
         self,
-        trace_id: str,
+        trace_id: str,  # noqa: ARG002
         trace_name: str,
         outputs: dict[str, Any] | None = None,
         error: Exception | None = None,
         logs: Sequence[Log | dict] = (),
     ):
-        if not self._ready:
+        if not self._ready or trace_name not in self._children:
             return
         child = self._children[trace_name]
         raw_outputs = {}
@@ -158,8 +155,8 @@ class LangSmithTracer(BaseTracer):
         outputs: dict[str, Any],
         error: Exception | None = None,
         metadata: dict[str, Any] | None = None,
-    ):
-        if not self._ready:
+    ) -> None:
+        if not self._ready or not self._run_tree:
             return
         self._run_tree.add_metadata({"inputs": inputs})
         if metadata:

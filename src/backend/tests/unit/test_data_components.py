@@ -1,12 +1,11 @@
 import tempfile
 from pathlib import Path
-from unittest.mock import Mock, patch, ANY
+from unittest.mock import ANY, Mock, patch
 
 import httpx
 import pytest
 import respx
 from httpx import Response
-
 from langflow.components import data
 
 
@@ -16,7 +15,6 @@ def api_request():
     return data.APIRequestComponent()
 
 
-@pytest.mark.asyncio
 @respx.mock
 async def test_successful_get_request(api_request):
     # Mocking a successful GET request
@@ -54,7 +52,6 @@ def test_parse_curl(api_request):
     assert new_build_config["body"]["value"] == {"key": "value"}
 
 
-@pytest.mark.asyncio
 @respx.mock
 async def test_failed_request(api_request):
     # Mocking a failed GET request
@@ -69,7 +66,6 @@ async def test_failed_request(api_request):
     assert result.data["status_code"] == 404
 
 
-@pytest.mark.asyncio
 @respx.mock
 async def test_timeout(api_request):
     # Mocking a timeout
@@ -85,7 +81,6 @@ async def test_timeout(api_request):
     assert result.data["error"] == "Request timed out"
 
 
-@pytest.mark.asyncio
 @respx.mock
 async def test_build_with_multiple_urls(api_request):
     # This test depends on having a working internet connection and accessible URLs
@@ -114,8 +109,8 @@ async def test_build_with_multiple_urls(api_request):
     assert len(results) == len(urls)
 
 
-@patch("langflow.components.data.Directory.parallel_load_data")
-@patch("langflow.components.data.Directory.retrieve_file_paths")
+@patch("langflow.components.data.directory.parallel_load_data")
+@patch("langflow.components.data.directory.retrieve_file_paths")
 @patch("langflow.components.data.DirectoryComponent.resolve_path")
 def test_directory_component_build_with_multithreading(
     mock_resolve_path, mock_retrieve_file_paths, mock_parallel_load_data
@@ -163,16 +158,16 @@ def test_directory_without_mocks():
     directory_component = data.DirectoryComponent()
 
     with tempfile.TemporaryDirectory() as temp_dir:
-        (Path(temp_dir) / "test.txt").write_text("test")
+        (Path(temp_dir) / "test.txt").write_text("test", encoding="utf-8")
         # also add a json file
-        (Path(temp_dir) / "test.json").write_text('{"test": "test"}')
+        (Path(temp_dir) / "test.json").write_text('{"test": "test"}', encoding="utf-8")
 
         directory_component.set_attributes({"path": str(temp_dir), "use_multithreading": False})
         results = directory_component.load_directory()
         assert len(results) == 2
         values = ["test", '{"test":"test"}']
         assert all(result.text in values for result in results), [
-            (len(result.text), len(val)) for result, val in zip(results, values)
+            (len(result.text), len(val)) for result, val in zip(results, values, strict=True)
         ]
 
     # in ../docs/docs/components there are many mdx files

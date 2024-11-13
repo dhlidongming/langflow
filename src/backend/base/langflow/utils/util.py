@@ -415,7 +415,7 @@ def update_settings(
     health_check_max_retries: int = 5,
     max_file_size_upload: int = 100,
     db_limit: int = 1000,
-):
+) -> None:
     """Update the settings from a config file."""
     from langflow.services.utils import initialize_settings_service
 

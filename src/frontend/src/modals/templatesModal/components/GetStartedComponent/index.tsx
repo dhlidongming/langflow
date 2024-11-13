@@ -1,12 +1,13 @@
 import BaseModal from "@/modals/baseModal";
 import useFlowsManagerStore from "@/stores/flowsManagerStore";
 import { CardData } from "@/types/templates/types";
-import memoryChatbotSpiral from "../../../../assets/artwork-spiral-1-def.svg";
-import vectorRagSpiral from "../../../../assets/artwork-spiral-2-def.svg";
-import multiAgentSpiral from "../../../../assets/artwork-spiral-3-def.svg";
-import memoryChatbotBg from "../../../../assets/memory-chatbot-bg.png";
-import multiAgentBg from "../../../../assets/multi-agent-bg.png";
-import vectorRagBg from "../../../../assets/vector-rag-bg.png";
+import memoryChatbot from "../../../../assets/temp-pat-1.png";
+import vectorRag from "../../../../assets/temp-pat-2.png";
+import multiAgent from "../../../../assets/temp-pat-3.png";
+import memoryChatbotHorizontal from "../../../../assets/temp-pat-m-1.png";
+import vectorRagHorizontal from "../../../../assets/temp-pat-m-2.png";
+import multiAgentHorizontal from "../../../../assets/temp-pat-m-3.png";
+
 import TemplateGetStartedCardComponent from "../TemplateGetStartedCardComponent";
 
 export default function GetStartedComponent() {
@@ -15,43 +16,34 @@ export default function GetStartedComponent() {
   // Define the card data
   const cardData: CardData[] = [
     {
-      bgImage: memoryChatbotBg,
-      spiralImage: memoryChatbotSpiral,
+      bgImage: memoryChatbot,
+      bgHorizontalImage: memoryChatbotHorizontal,
       icon: "MessagesSquare",
       category: "聊天机器人",
-      title: "记忆聊天机器人",
-      description:
-        "构建一个使用记忆的简单聊天机器人。",
       flow: examples.find((example) => example.name === "多轮聊天机器人"),
     },
     {
-      bgImage: vectorRagBg,
-      spiralImage: vectorRagSpiral,
-      icon: "MessagesSquare",
+      bgImage: vectorRag,
+      bgHorizontalImage: vectorRagHorizontal,
+      icon: "Database",
       category: "RAG",
-      title: "向量 RAG",
-      description:
-        "将数据摄取到本地向量存储中，并高效地检索它。",
       flow: examples.find((example) => example.name === "RAG示例"),
     },
     {
-      bgImage: multiAgentBg,
-      spiralImage: multiAgentSpiral,
-      icon: "MessagesSquare",
+      bgImage: multiAgent,
+      bgHorizontalImage: multiAgentHorizontal,
+      icon: "Bot",
       category: "Agent",
-      title: "智能体",
       flow: examples.find((example) => example.name === "Agent示例"),
-      description:
-        "部署一个智能体（Agent），以解决复杂任务。",
     },
   ];
 
   return (
-    <div className="flex flex-1 flex-col gap-8">
+    <div className="flex flex-1 flex-col gap-4 md:gap-8">
       <BaseModal.Header description="开始构建展示在聊天机器人、RAG和Agent用例中功能的模板。">
         开始使用
       </BaseModal.Header>
-      <div className="grid flex-1 grid-cols-3 gap-4">
+      <div className="grid flex-1 grid-cols-1 gap-4 lg:grid-cols-3">
         {cardData.map((card, index) => (
           <TemplateGetStartedCardComponent key={index} {...card} />
         ))}
