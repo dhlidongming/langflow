@@ -99,11 +99,11 @@ async def read_folders(
             )
         ).all()
         if current_user.is_superuser:
-            public_user_id = session.exec(select(User).where(User.username == 'public')).first()
-            public_user_id = public_user_id.id if public_user_id else None
-            folders = session.exec(
-                select(Folder).where(
-                    or_(Folder.user_id == current_user.id, Folder.user_id == public_user_id)  # noqa: E711
+            folders = (
+                await session.exec(
+                    select(Folder).where(
+                        or_(Folder.user_id == current_user.id, Folder.is_public)  # noqa: E711
+                    )
                 )
             ).all()
         folders = [folder for folder in folders if folder.name != STARTER_FOLDER_NAME]
@@ -132,13 +132,11 @@ async def read_folder(
             )
         ).first()
         if current_user.is_superuser:
-            public_user_id = session.exec(select(User).where(User.username == 'public')).first()
-            public_user_id = public_user_id.id if public_user_id else None
             folder = (
                 await session.exec(
                     select(Folder)
                     .options(selectinload(Folder.flows))
-                    .where(Folder.id == folder_id, (Folder.user_id == current_user.id) | (Folder.user_id == public_user_id))
+                    .where(Folder.id == folder_id, (Folder.user_id == current_user.id) | (Folder.is_public))
                 )
             ).first()
     except Exception as e:

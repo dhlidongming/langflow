@@ -26,12 +26,14 @@ from langflow.api.utils import (
 )
 from langflow.api.v1.schemas import FlowListCreate
 from langflow.initial_setup.setup import STARTER_FOLDER_NAME
+from langflow.services.auth.utils import get_current_active_user
 from langflow.services.database.models.flow import Flow, FlowCreate, FlowRead, FlowUpdate
 from langflow.services.database.models.flow.model import FlowHeader
 from langflow.services.database.models.flow.utils import get_webhook_component_in_flow
 from langflow.services.database.models.folder.constants import DEFAULT_FOLDER_NAME
 from langflow.services.database.models.folder.model import Folder
 from langflow.services.database.models.transactions.crud import get_transactions_by_flow_id
+from langflow.services.database.models.user.model import User
 from langflow.services.database.models.vertex_builds.crud import get_vertex_builds_by_flow_id
 from langflow.services.deps import get_settings_service
 from langflow.services.settings.service import SettingsService
@@ -45,6 +47,7 @@ async def _new_flow(
     session: AsyncSession,
     flow: FlowCreate,
     user_id: UUID,
+    current_user: User = Depends(get_current_active_user),
 ):
     try:
         """Create a new flow."""
@@ -52,11 +55,11 @@ async def _new_flow(
             flow.user_id = user_id
 
         if current_user.is_superuser:
-            public_user_id = session.exec(select(User).where(User.username == 'public')).first()
+            public_user_id = (await session.exec(select(User).where(User.username == 'public'))).first()
             public_user_id = public_user_id.id if public_user_id else None
 
-            if session.exec(select(Flow).where(Flow.name == flow.name).where(
-                    (Flow.user_id == current_user.id) | (Flow.user_id == public_user_id))).first():
+            if (await session.exec(select(Flow).where(Flow.name == flow.name).where(
+                    (Flow.user_id == current_user.id) | (Flow.user_id == public_user_id)))).first():
                 flows = session.exec(
                     select(Flow).where(Flow.name.like(f"{flow.name} (%")).where(
                         (Flow.user_id == current_user.id) | (Flow.user_id == public_user_id))  # type: ignore[attr-defined]
@@ -72,8 +75,8 @@ async def _new_flow(
                         flow.name = f"{flow.name} ({max(numbers) + 1})"
                 else:
                     flow.name = f"{flow.name} (1)"
-            if (flow.endpoint_name and session.exec(select(Flow).where(Flow.endpoint_name == flow.endpoint_name).where(
-                    (Flow.user_id == current_user.id) | (Flow.user_id == public_user_id))).first()):
+            if (flow.endpoint_name and (await session.exec(select(Flow).where(Flow.endpoint_name == flow.endpoint_name).where(
+                    (Flow.user_id == current_user.id) | (Flow.user_id == public_user_id)))).first()):
                 flows = session.exec(
                     select(Flow)
                     .where(Flow.endpoint_name.like(f"{flow.endpoint_name}-%"))  # type: ignore[union-attr]
@@ -90,15 +93,15 @@ async def _new_flow(
 
             if db_flow.folder_id is None:
                 # Make sure flows always have a folder
-                default_folder = session.exec(
+                default_folder = (await session.exec(
                     select(Folder).where(Folder.name == DEFAULT_FOLDER_NAME, Folder.user_id == current_user.id)
-                ).first()
+                )).first()
                 if default_folder:
                     db_flow.folder_id = default_folder.id
 
             if db_flow.folder_id is not None:
-                public_folder = session.exec(
-                    select(Folder).where(Folder.is_public == True, Folder.id == db_flow.folder_id)).first()
+                public_folder = (await session.exec(
+                    select(Folder).where(Folder.is_public == True, Folder.id == db_flow.folder_id))).first()
                 if public_folder:
                     db_flow.user_id = public_user_id
 
@@ -265,7 +268,7 @@ async def read_flows(
             stmt = select(Flow).where(Flow.user_id == current_user.id)
 
         if current_user.is_superuser:
-            public_user_id = session.exec(select(User).where(User.username == 'public')).first()
+            public_user_id = (await session.exec(select(User).where(User.username == 'public'))).first()
             public_user_id = public_user_id.id if public_user_id else None
             stmt = select(Flow).where((Flow.user_id == current_user.id) | (Flow.user_id == public_user_id))
 
@@ -368,9 +371,9 @@ async def update_flow(
         if current_user.is_superuser:
             if db_flow.folder_id is not None:
                 # TODO flow表有约束：user_id和endpoint_name是unique，public目录没有user_id，endpoint重复设置时无法拒绝并报错.
-                public_folder = session.exec(select(Folder).where(Folder.is_public == True, Folder.id == db_flow.folder_id)).first()
+                public_folder = (await session.exec(select(Folder).where(Folder.is_public == True, Folder.id == db_flow.folder_id))).first()
                 if public_folder:
-                    public_user_id = session.exec(select(User).where(User.username == 'public')).first()
+                    public_user_id = (await session.exec(select(User).where(User.username == 'public'))).first()
                     public_user_id = public_user_id.id if public_user_id else None
                     db_flow.user_id = public_user_id
                 else:

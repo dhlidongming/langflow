@@ -4,7 +4,7 @@ from functools import reduce
 from langchain_openai import ChatOpenAI
 from pydantic.v1 import SecretStr
 
-from langflow.components.models.OpenAIModel import OpenAIModelComponent
+from langflow.components.models.openai import OpenAIModelComponent
 from langflow.inputs import (
     BoolInput,
     DictInput,

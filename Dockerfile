@@ -29,12 +29,16 @@ RUN apt-get update \
 RUN mkdir -p /root/.pip && \
     echo "[global]\nindex-url = https://pypi.tuna.tsinghua.edu.cn/simple" > /root/.pip/pip.conf
 
-COPY pyproject.toml README.md /app/
+COPY pyproject.toml uv.lock README.md /app/
 RUN mkdir ./src
 COPY src/backend ./src/backend
 
-RUN uv lock
+RUN #uv lock
 RUN uv sync --frozen --no-editable
+RUN uv pip install "PyJWT==2.8.0"
+RUN uv pip install "casdoor>=1.2.0"
+RUN uv pip install "itsdangerous>=2.0.0"
+RUN uv pip install "python-cas>=1.5.0"
 
 RUN mv ./src/backend/base/langflow ./
 RUN mv ./src/backend/langflow/version ./langflow/

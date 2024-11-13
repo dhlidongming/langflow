@@ -165,7 +165,8 @@
               "files"
             ],
             "frozen": false,
-            "icon": "ChatInput",
+            "icon": "MessagesSquare",
+            "legacy": false,
             "lf_version": "1.0.19",
             "metadata": {},
             "output_types": [],
@@ -185,6 +186,50 @@
             "pinned": false,
             "template": {
               "_type": "Component",
+              "background_color": {
+                "_input_type": "MessageTextInput",
+                "advanced": true,
+                "display_name": "Background Color",
+                "dynamic": false,
+                "info": "The background color of the icon.",
+                "input_types": [
+                  "Message"
+                ],
+                "list": false,
+                "load_from_db": false,
+                "name": "background_color",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "tool_mode": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true,
+                "type": "str",
+                "value": ""
+              },
+              "chat_icon": {
+                "_input_type": "MessageTextInput",
+                "advanced": true,
+                "display_name": "Icon",
+                "dynamic": false,
+                "info": "The icon of the message.",
+                "input_types": [
+                  "Message"
+                ],
+                "list": false,
+                "load_from_db": false,
+                "name": "chat_icon",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "tool_mode": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true,
+                "type": "str",
+                "value": ""
+              },
               "code": {
                 "advanced": true,
                 "dynamic": true,
@@ -201,7 +246,7 @@
                 "show": true,
                 "title_case": false,
                 "type": "code",
-                "value": "from langflow.base.data.utils import IMG_FILE_TYPES, TEXT_FILE_TYPES\nfrom langflow.base.io.chat import ChatComponent\nfrom langflow.inputs import BoolInput\nfrom langflow.io import DropdownInput, FileInput, MessageTextInput, MultilineInput, Output\nfrom langflow.schema.message import Message\nfrom langflow.utils.constants import MESSAGE_SENDER_AI, MESSAGE_SENDER_NAME_USER, MESSAGE_SENDER_USER\n\n\nclass ChatInput(ChatComponent):\n    display_name = \"聊天输入\"\n    description = \"从测试场获取聊天输入。\"\n    icon = \"ChatInput\"\n    name = \"ChatInput\"\n\n    inputs = [\n        MultilineInput(\n            name=\"input_value\",\n            display_name=\"文本\",\n            value=\"\",\n            info=\"要作为输入传递的消息。\",\n        ),\n        BoolInput(\n            name=\"should_store_message\",\n            display_name=\"存储消息\",\n            info=\"将消息存储在历史记录中。\",\n            value=True,\n            advanced=True,\n        ),\n        DropdownInput(\n            name=\"sender\",\n            display_name=\"发送者类型\",\n            options=[MESSAGE_SENDER_AI, MESSAGE_SENDER_USER],\n            value=MESSAGE_SENDER_USER,\n            info=\"发送者的类型。\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"sender_name\",\n            display_name=\"发送者姓名\",\n            info=\"发送者的姓名。\",\n            value=MESSAGE_SENDER_NAME_USER,\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"session_id\",\n            display_name=\"会话ID\",\n            info=\"聊天的会话ID。如果为空，将使用当前会话ID参数。\",\n            advanced=True,\n        ),\n        FileInput(\n            name=\"files\",\n            display_name=\"文件\",\n            file_types=TEXT_FILE_TYPES + IMG_FILE_TYPES,\n            info=\"随消息发送的文件。\",\n            advanced=True,\n            is_list=True,\n        ),\n    ]\n    outputs = [\n        Output(display_name=\"消息\", name=\"message\", method=\"message_response\"),\n    ]\n\n    def message_response(self) -> Message:\n        message = Message(\n            text=self.input_value,\n            sender=self.sender,\n            sender_name=self.sender_name,\n            session_id=self.session_id,\n            files=self.files,\n        )\n        if self.session_id and isinstance(message, Message) and self.should_store_message:\n            stored_message = self.store_message(\n                message,\n            )\n            self.message.value = stored_message\n            message = stored_message\n\n        self.status = message\n        return message\n"
+                "value": "from langflow.base.data.utils import IMG_FILE_TYPES, TEXT_FILE_TYPES\nfrom langflow.base.io.chat import ChatComponent\nfrom langflow.inputs import BoolInput\nfrom langflow.io import DropdownInput, FileInput, MessageTextInput, MultilineInput, Output\nfrom langflow.schema.message import Message\nfrom langflow.utils.constants import MESSAGE_SENDER_AI, MESSAGE_SENDER_NAME_USER, MESSAGE_SENDER_USER\n\n\nclass ChatInput(ChatComponent):\n    display_name = \"聊天输入\"\n    description = \"从测试场获取聊天输入。\"\n    icon = \"MessagesSquare\"\n    name = \"ChatInput\"\n\n    inputs = [\n        MultilineInput(\n            name=\"input_value\",\n            display_name=\"文本\",\n            value=\"\",\n            info=\"要作为输入传递的消息。\",\n        ),\n        BoolInput(\n            name=\"should_store_message\",\n            display_name=\"存储消息\",\n            info=\"将消息存储在历史记录中。\",\n            value=True,\n            advanced=True,\n        ),\n        DropdownInput(\n            name=\"sender\",\n            display_name=\"发送者类型\",\n            options=[MESSAGE_SENDER_AI, MESSAGE_SENDER_USER],\n            value=MESSAGE_SENDER_USER,\n            info=\"发送者的类型。\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"sender_name\",\n            display_name=\"发送者姓名\",\n            info=\"发送者的姓名。\",\n            value=MESSAGE_SENDER_NAME_USER,\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"session_id\",\n            display_name=\"会话ID\",\n            info=\"聊天的会话ID。如果为空，将使用当前会话ID参数。\",\n            advanced=True,\n        ),\n        FileInput(\n            name=\"files\",\n            display_name=\"文件\",\n            file_types=TEXT_FILE_TYPES + IMG_FILE_TYPES,\n            info=\"随消息发送的文件。\",\n            advanced=True,\n            is_list=True,\n        ),\n        MessageTextInput(\n            name=\"background_color\",\n            display_name=\"Background Color\",\n            info=\"The background color of the icon.\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"chat_icon\",\n            display_name=\"Icon\",\n            info=\"The icon of the message.\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"text_color\",\n            display_name=\"Text Color\",\n            info=\"The text color of the name\",\n            advanced=True,\n        ),\n    ]\n    outputs = [\n        Output(display_name=\"消息\", name=\"message\", method=\"message_response\"),\n    ]\n\n    def message_response(self) -> Message:\n        _background_color = self.background_color\n        _text_color = self.text_color\n        _icon = self.chat_icon\n        message = Message(\n            text=self.input_value,\n            sender=self.sender,\n            sender_name=self.sender_name,\n            session_id=self.session_id,\n            files=self.files,\n            properties={\"background_color\": _background_color, \"text_color\": _text_color, \"icon\": _icon},\n        )\n        if self.session_id and isinstance(message, Message) and self.should_store_message:\n            stored_message = self.send_message(\n                message,\n            )\n            self.message.value = stored_message\n            message = stored_message\n\n        self.status = message\n        return message\n"
               },
               "files": {
                 "_input_type": "FileInput",
@@ -344,6 +389,28 @@
                 "trace_as_metadata": true,
                 "type": "bool",
                 "value": true
+              },
+              "text_color": {
+                "_input_type": "MessageTextInput",
+                "advanced": true,
+                "display_name": "Text Color",
+                "dynamic": false,
+                "info": "The text color of the name",
+                "input_types": [
+                  "Message"
+                ],
+                "list": false,
+                "load_from_db": false,
+                "name": "text_color",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "tool_mode": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true,
+                "type": "str",
+                "value": ""
               }
             }
           },
@@ -391,6 +458,7 @@
             ],
             "frozen": false,
             "icon": "OpenAI",
+            "legacy": false,
             "lf_version": "1.0.19",
             "metadata": {},
             "output_types": [],
@@ -400,11 +468,7 @@
                 "display_name": "Text",
                 "method": "text_response",
                 "name": "text_output",
-                "required_inputs": [
-                  "input_value",
-                  "stream",
-                  "system_message"
-                ],
+                "required_inputs": [],
                 "selected": "Message",
                 "types": [
                   "Message"
@@ -416,16 +480,7 @@
                 "display_name": "Language Model",
                 "method": "build_model",
                 "name": "model_output",
-                "required_inputs": [
-                  "api_base",
-                  "json_mode",
-                  "max_tokens",
-                  "model_kwargs",
-                  "model_name",
-                  "output_schema",
-                  "seed",
-                  "temperature"
-                ],
+                "required_inputs": [],
                 "selected": "LanguageModel",
                 "types": [
                   "LanguageModel"
@@ -469,7 +524,7 @@
                 "show": true,
                 "title_case": false,
                 "type": "code",
-                "value": "import operator\nfrom functools import reduce\n\nfrom langchain_openai import ChatOpenAI\nfrom pydantic.v1 import SecretStr\n\nfrom langflow.components.models.OpenAIModel import OpenAIModelComponent\nfrom langflow.inputs import (\n    BoolInput,\n    DictInput,\n    DropdownInput,\n    FloatInput,\n    IntInput,\n    SecretStrInput,\n    StrInput,\n)\n\n\nclass DHGateLLMModelComponent(OpenAIModelComponent):\n    display_name = \"大模型\"\n    description = \"基于大模型网关的大模型，生成文本\"\n    name = \"DHGateLLMModel\"\n\n    name_display_info = {\n        'input_value': {'display': '输入文本'},\n        'system_message': {'display': 'system提示词', 'info': '系统提示词，用于设置角色、背景等信息'},\n        'stream': {'display': '流式输出',\n                   'info': '将响应从模型中进行流式传输。流式传输仅在聊天中有效。'},\n        'text_output': {'display': '文本'},\n        'model_output': {'display': '语言模型'},\n        'model_kwargs': {'display_name': \"额外的模型参数\"},\n        'max_tokens': {'display': '最大生成长度',\n                       'info': '生成的最大 token 数量。设置为 0 表示不限制 token。'},\n        'json_mode': {'display': 'JSON 模式', 'info': '如果为True，则无论是否传递schema，它都将输出JSON。'},\n        'output_schema': {'display': 'Schema',\n                          'info': '模型输出的 Schema。在提示中传递关键词 JSON。如果留空，JSON 模式将被禁用。'},\n        'temperature': {'display': '温度', 'info': '控制生成文本的随机性。值越高，生成的文本越随机。'},\n        'seed': {'display': '种子', 'info': '种子控制着作业的可重复性。'}\n    }\n\n    inputs = []\n    for _input in OpenAIModelComponent.inputs:\n        if _input.name in ['openai_api_base', 'api_key']:\n            continue\n        if _input.name in name_display_info:\n            display_info = name_display_info[_input.name]\n            if 'display' in display_info:\n                _input.display_name = display_info['display']\n            if 'info' in display_info:\n                _input.info = display_info['info']\n        inputs.append(_input)\n\n    SUPPORT_MODEL_NAMES = [\n        \"dhgate-aiagent-model\"\n    ]\n\n    inputs += [DropdownInput(\n            name=\"model_name\",\n            display_name=\"模型名称\",\n            options=SUPPORT_MODEL_NAMES,\n            value=SUPPORT_MODEL_NAMES[0],\n        ), StrInput(\n            name=\"api_base\",\n            display_name=\"大模型网关Base URL\",\n            advanced=True,\n            value=\"https://llm.dhgateinternal.com\"\n        ),]\n\n    def build_model(self) -> LanguageModel:  # type: ignore[type-var]\n        # self.output_schema is a list of dictionaries\n        # let's convert it to a dictionary\n        output_schema_dict: dict[str, str] = reduce(operator.ior, self.output_schema or {}, {})\n        api_key = self.variables('dhgate-llm-api-key', '')\n        temperature = self.temperature\n        model_name: str = self.model_name\n        max_tokens = self.max_tokens\n        model_kwargs = self.model_kwargs or {}\n        api_base = self.api_base\n        json_mode = bool(output_schema_dict) or self.json_mode\n        seed = self.seed\n\n        if api_key:\n            api_key = SecretStr(api_key)\n        else:\n            api_key = None\n        output = ChatOpenAI(\n            max_tokens=max_tokens or None,\n            model_kwargs=model_kwargs,\n            model=model_name,\n            base_url=api_base,\n            api_key=api_key,\n            temperature=temperature if temperature is not None else 0.1,\n            seed=seed,\n        )\n        if json_mode:\n            if output_schema_dict:\n                output = output.with_structured_output(schema=output_schema_dict, method=\"json_mode\")  # type: ignore\n            else:\n                output = output.bind(response_format={\"type\": \"json_object\"})  # type: ignore\n\n        return output  # type: ignore\n"
+                "value": "import operator\nfrom functools import reduce\n\nfrom langchain_openai import ChatOpenAI\nfrom pydantic.v1 import SecretStr\n\nfrom langflow.components.models.openai import OpenAIModelComponent\nfrom langflow.inputs import (\n    BoolInput,\n    DictInput,\n    DropdownInput,\n    FloatInput,\n    IntInput,\n    SecretStrInput,\n    StrInput,\n)\n\n\nclass DHGateLLMModelComponent(OpenAIModelComponent):\n    display_name = \"大模型\"\n    description = \"基于大模型网关的大模型，生成文本\"\n    name = \"DHGateLLMModel\"\n\n    name_display_info = {\n        'input_value': {'display': '输入文本'},\n        'system_message': {'display': 'system提示词', 'info': '系统提示词，用于设置角色、背景等信息'},\n        'stream': {'display': '流式输出',\n                   'info': '将响应从模型中进行流式传输。流式传输仅在聊天中有效。'},\n        'text_output': {'display': '文本'},\n        'model_output': {'display': '语言模型'},\n        'model_kwargs': {'display_name': \"额外的模型参数\"},\n        'max_tokens': {'display': '最大生成长度',\n                       'info': '生成的最大 token 数量。设置为 0 表示不限制 token。'},\n        'json_mode': {'display': 'JSON 模式', 'info': '如果为True，则无论是否传递schema，它都将输出JSON。'},\n        'output_schema': {'display': 'Schema',\n                          'info': '模型输出的 Schema。在提示中传递关键词 JSON。如果留空，JSON 模式将被禁用。'},\n        'temperature': {'display': '温度', 'info': '控制生成文本的随机性。值越高，生成的文本越随机。'},\n        'seed': {'display': '种子', 'info': '种子控制着作业的可重复性。'}\n    }\n\n    inputs = []\n    for _input in OpenAIModelComponent.inputs:\n        if _input.name in ['openai_api_base', 'api_key']:\n            continue\n        if _input.name in name_display_info:\n            display_info = name_display_info[_input.name]\n            if 'display' in display_info:\n                _input.display_name = display_info['display']\n            if 'info' in display_info:\n                _input.info = display_info['info']\n        inputs.append(_input)\n\n    SUPPORT_MODEL_NAMES = [\n        \"dhgate-aiagent-model\"\n    ]\n\n    inputs += [DropdownInput(\n            name=\"model_name\",\n            display_name=\"模型名称\",\n            options=SUPPORT_MODEL_NAMES,\n            value=SUPPORT_MODEL_NAMES[0],\n        ), StrInput(\n            name=\"api_base\",\n            display_name=\"大模型网关Base URL\",\n            advanced=True,\n            value=\"https://llm.dhgateinternal.com\"\n        ),]\n\n    def build_model(self) -> LanguageModel:  # type: ignore[type-var]\n        # self.output_schema is a list of dictionaries\n        # let's convert it to a dictionary\n        output_schema_dict: dict[str, str] = reduce(operator.ior, self.output_schema or {}, {})\n        api_key = self.variables('dhgate-llm-api-key', '')\n        temperature = self.temperature\n        model_name: str = self.model_name\n        max_tokens = self.max_tokens\n        model_kwargs = self.model_kwargs or {}\n        api_base = self.api_base\n        json_mode = bool(output_schema_dict) or self.json_mode\n        seed = self.seed\n\n        if api_key:\n            api_key = SecretStr(api_key)\n        else:\n            api_key = None\n        output = ChatOpenAI(\n            max_tokens=max_tokens or None,\n            model_kwargs=model_kwargs,\n            model=model_name,\n            base_url=api_base,\n            api_key=api_key,\n            temperature=temperature if temperature is not None else 0.1,\n            seed=seed,\n        )\n        if json_mode:\n            if output_schema_dict:\n                output = output.with_structured_output(schema=output_schema_dict, method=\"json_mode\")  # type: ignore\n            else:\n                output = output.bind(response_format={\"type\": \"json_object\"})  # type: ignore\n\n        return output  # type: ignore\n"
               },
               "input_value": {
                 "_input_type": "MessageInput",
@@ -535,7 +590,7 @@
                 "advanced": true,
                 "display_name": "Model Kwargs",
                 "dynamic": false,
-                "info": "",
+                "info": "Additional keyword arguments to pass to the model.",
                 "list": false,
                 "name": "model_kwargs",
                 "placeholder": "",
@@ -618,7 +673,7 @@
               },
               "stream": {
                 "_input_type": "BoolInput",
-                "advanced": true,
+                "advanced": false,
                 "display_name": "流式输出",
                 "dynamic": false,
                 "info": "将响应从模型中进行流式传输。流式传输仅在聊天中有效。",
@@ -634,7 +689,7 @@
               },
               "system_message": {
                 "_input_type": "MessageTextInput",
-                "advanced": true,
+                "advanced": false,
                 "display_name": "system提示词",
                 "dynamic": false,
                 "info": "系统提示词，用于设置角色、背景等信息",
@@ -711,6 +766,7 @@
             ],
             "frozen": false,
             "icon": "LangChain",
+            "legacy": false,
             "lf_version": "1.0.19",
             "metadata": {},
             "output_types": [],
@@ -720,9 +776,7 @@
                 "display_name": "Agent",
                 "method": "build_agent",
                 "name": "agent",
-                "required_inputs": [
-                  "tools"
-                ],
+                "required_inputs": [],
                 "selected": "AgentExecutor",
                 "types": [
                   "AgentExecutor"
@@ -745,6 +799,29 @@
             "pinned": false,
             "template": {
               "_type": "Component",
+              "agent_description": {
+                "_input_type": "MultilineInput",
+                "advanced": true,
+                "display_name": "Agent Description",
+                "dynamic": false,
+                "info": "The description of the agent. This is only used when in Tool Mode. Defaults to 'A helpful assistant with access to the following tools:' and tools are added dynamically.",
+                "input_types": [
+                  "Message"
+                ],
+                "list": false,
+                "load_from_db": false,
+                "multiline": true,
+                "name": "agent_description",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "tool_mode": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true,
+                "type": "str",
+                "value": "A helpful assistant with access to the following tools:"
+              },
               "chat_history": {
                 "_input_type": "DataInput",
                 "advanced": true,
@@ -788,7 +865,7 @@
                 "advanced": true,
                 "display_name": "Handle Parse Errors",
                 "dynamic": false,
-                "info": "",
+                "info": "Should the Agent fix errors when reading user input for better processing?",
                 "list": false,
                 "name": "handle_parsing_errors",
                 "placeholder": "",
@@ -804,7 +881,7 @@
                 "advanced": false,
                 "display_name": "Input",
                 "dynamic": false,
-                "info": "",
+                "info": "The input provided by the user for the agent to process.",
                 "input_types": [
                   "Message"
                 ],
@@ -844,7 +921,7 @@
                 "advanced": true,
                 "display_name": "Max Iterations",
                 "dynamic": false,
-                "info": "",
+                "info": "The maximum number of attempts the agent can make to complete its task before it stops.",
                 "list": false,
                 "name": "max_iterations",
                 "placeholder": "",
@@ -882,7 +959,7 @@
                 "advanced": false,
                 "display_name": "Tools",
                 "dynamic": false,
-                "info": "",
+                "info": "These are the tools that the agent can use to help with tasks.",
                 "input_types": [
                   "Tool",
                   "BaseTool",
@@ -975,6 +1052,7 @@
               "str2utc"
             ],
             "frozen": false,
+            "legacy": false,
             "lf_version": "1.0.19",
             "metadata": {},
             "output_types": [],
@@ -1021,7 +1099,7 @@
                 "show": true,
                 "title_case": false,
                 "type": "code",
-                "value": "import json\nfrom typing import Union\n\nimport requests\nfrom langchain_core.tools import Tool\n\nfrom langflow.base.langchain_utilities.model import LCToolComponent\nfrom langflow.inputs import SecretStrInput, MultilineInput, IntInput, StrInput, BoolInput\nfrom langflow.io import Output\nfrom langflow.schema import Data\nfrom pydantic import BaseModel, Field\nfrom datetime import datetime\n\n\nclass UTCTimeConverterComponent(LCToolComponent):\n    display_name = \"时间工具\"\n    description = f\"时间转换工具，完成字符串格式时间和UTC时间戳的相互转换。当前时间为{datetime.now()}\"\n    name = \"UTCTimeConverter\"\n\n    inputs = [\n        StrInput(\n            name=\"time\",\n            display_name=\"Time\",\n        ),\n        BoolInput(\n            name=\"str2utc\",\n            display_name=\"是否由字符串转换为UTC时间戳\",\n            value=True,\n        ),\n    ]\n\n    outputs = [\n        Output(name=\"run_model\", display_name=\"Data（调试）\", method=\"run_model\"),\n        Output(name=\"build_tool\", display_name=\"Tool（Agent）\", method=\"build_tool\"),\n    ]\n\n    class Str2UTCSchema(BaseModel):\n        query: str = Field(..., description=f\"字符串格式的时间，格式为YYYY-MM-DD HH:MM:SS\")\n\n    class UTCToStrSchema(BaseModel):\n        query: str = Field(..., description=f\"UTC时间戳，单位为秒，如1693526400\")\n\n    def _convert_time(self, _time: str|int) -> int|str:\n        \"\"\"Convert time to UTC timestamp.\"\"\"\n        try:\n            if self.str2utc:\n                dt = datetime.strptime(_time, \"%Y-%m-%d %H:%M:%S\")\n                return int(dt.timestamp())\n            else:\n                dt = datetime.fromtimestamp(int(_time))\n                return str(dt)\n        except ValueError:\n            if self.str2utc:\n                raise ValueError(\"Invalid time format. Please use 'YYYY-MM-DD HH:MM:SS'.\")\n            else:\n                raise ValueError(\"Invalid UTC timestamp. Plese use a valid integer.\")\n\n    def run_model(self) -> Data:\n        results = self._convert_time(_time=self.time)\n        # print(f\"results: {results}\")\n        data = Data(text=str(results))\n        self.status = data\n        return data\n\n    def _run_tool(self, query: str) -> str:\n        \"\"\"Run the tool.\"\"\"\n        results = self._convert_time(_time=query)\n        return str(results)\n\n    def build_tool(self) -> Tool:\n        if self.str2utc:\n            description = f\"时间转换工具，传入字符串格式的时间，获取UTC时间戳。当前时间为{datetime.now()}\"\n            schema = self.Str2UTCSchema\n        else:\n            description = f\"时间转换工具，传入UTC时间戳，获取字符串格式的时间。当前时间为{datetime.now()}\"\n            schema = self.UTCToStrSchema\n        tool = Tool(\n            name=\"time_converter\",\n            description=description,\n            func=self._run_tool,\n            verbose=True,\n            args_schema=schema,\n        )\n        description_repr = repr(tool.description).strip(\"'\")\n        args_str = \"\\n\".join([f\"- {arg_name}: {arg_data['description']}\" for arg_name, arg_data in tool.args.items()])\n        self.status = f\"{description_repr}\\nArguments:\\n{args_str}\"\n        return tool\n"
+                "value": "import json\nfrom typing import Union\n\nimport requests\nfrom langchain_core.tools import Tool\n\nfrom langflow.base.langchain_utilities.model import LCToolComponent\nfrom langflow.inputs import SecretStrInput, MessageTextInput, IntInput, StrInput, BoolInput\nfrom langflow.io import Output\nfrom langflow.schema import Data\nfrom pydantic import BaseModel, Field\nfrom datetime import datetime\n\n\nclass UTCTimeConverterComponent(LCToolComponent):\n    display_name = \"时间工具\"\n    description = f\"时间转换工具，完成字符串格式时间和UTC时间戳的相互转换。当前时间为{datetime.now()}\"\n    name = \"UTCTimeConverter\"\n\n    inputs = [\n        MessageTextInput(\n            name=\"time\",\n            display_name=\"Time\",\n        ),\n        BoolInput(\n            name=\"str2utc\",\n            display_name=\"是否由字符串转换为UTC时间戳\",\n            value=True,\n        ),\n    ]\n\n    outputs = [\n        Output(name=\"run_model\", display_name=\"Data（调试）\", method=\"run_model\"),\n        Output(name=\"build_tool\", display_name=\"Tool（Agent）\", method=\"build_tool\"),\n    ]\n\n    class Str2UTCSchema(BaseModel):\n        query: str = Field(..., description=f\"字符串格式的时间，格式为YYYY-MM-DD HH:MM:SS\")\n\n    class UTCToStrSchema(BaseModel):\n        query: str = Field(..., description=f\"UTC时间戳，单位为秒，如1693526400\")\n\n    def _convert_time(self, _time: str|int) -> int|str:\n        \"\"\"Convert time to UTC timestamp.\"\"\"\n        try:\n            if self.str2utc:\n                dt = datetime.strptime(_time, \"%Y-%m-%d %H:%M:%S\")\n                return int(dt.timestamp())\n            else:\n                timestamp = int(_time)\n                if timestamp > 1e10:  # Basic check to determine if milliseconds\n                    timestamp = timestamp / 1000\n                dt = datetime.fromtimestamp(timestamp)\n                return dt.strftime(\"%Y-%m-%d %H:%M:%S\")\n        except ValueError:\n            if self.str2utc:\n                raise ValueError(\"Invalid time format. Please use 'YYYY-MM-DD HH:MM:SS'.\")\n            else:\n                raise ValueError(\"Invalid UTC timestamp. Plese use a valid integer.\")\n\n    def run_model(self) -> Data:\n        results = self._convert_time(_time=self.time)\n        # print(f\"results: {results}\")\n        data = Data(text=str(results))\n        self.status = data\n        return data\n\n    def _run_tool(self, query: str) -> str:\n        \"\"\"Run the tool.\"\"\"\n        results = self._convert_time(_time=query)\n        return str(results)\n\n    def build_tool(self) -> Tool:\n        if self.str2utc:\n            description = f\"时间转换工具，传入字符串格式的时间，获取UTC时间戳。当前时间为{datetime.now()}\"\n            schema = self.Str2UTCSchema\n        else:\n            description = f\"时间转换工具，传入UTC时间戳，获取字符串格式的时间。当前时间为{datetime.now()}\"\n            schema = self.UTCToStrSchema\n        tool = Tool(\n            name=\"time_converter\",\n            description=description,\n            func=self._run_tool,\n            verbose=True,\n            args_schema=schema,\n        )\n        description_repr = repr(tool.description).strip(\"'\")\n        args_str = \"\\n\".join([f\"- {arg_name}: {arg_data['description']}\" for arg_name, arg_data in tool.args.items()])\n        self.status = f\"{description_repr}\\nArguments:\\n{args_str}\"\n        return tool\n"
               },
               "str2utc": {
                 "_input_type": "BoolInput",
@@ -1096,13 +1174,15 @@
               "return_direct"
             ],
             "frozen": false,
+            "icon": "hammer",
+            "legacy": false,
             "lf_version": "1.0.19",
             "metadata": {},
             "output_types": [],
             "outputs": [
               {
                 "cache": true,
-                "display_name": "Tool（Agent）",
+                "display_name": "Tool",
                 "method": "build_tool",
                 "name": "api_build_tool",
                 "selected": "Tool",
@@ -1131,15 +1211,15 @@
                 "show": true,
                 "title_case": false,
                 "type": "code",
-                "value": "from typing import Any\n\nfrom loguru import logger\nfrom typing_extensions import override\n\nfrom langflow.base.langchain_utilities.model import LCToolComponent\nfrom langflow.base.tools.flow_tool import FlowTool\nfrom langflow.field_typing import Tool\nfrom langflow.graph.graph.base import Graph\nfrom langflow.helpers.flow import get_flow_inputs\nfrom langflow.io import BoolInput, DropdownInput, Output, StrInput\nfrom langflow.schema import Data\nfrom langflow.schema.dotdict import dotdict\n\n\nclass FlowToolComponent(LCToolComponent):\n    display_name = \"将flow作为工具\"\n    description = \"将配置好的flow作为一个工具，可以在agent中调用。\"\n    field_order = [\"flow_name\", \"name\", \"description\", \"return_direct\"]\n    trace_type = \"tool\"\n    name = \"FlowTool\"\n    beta = True\n\n    def get_flow_names(self) -> list[str]:\n        flow_datas = self.list_flows()\n        return [flow_data.data[\"name\"] for flow_data in flow_datas]\n\n    def get_flow(self, flow_name: str) -> Data | None:\n        \"\"\"Retrieves a flow by its name.\n\n        Args:\n            flow_name (str): The name of the flow to retrieve.\n\n        Returns:\n            Optional[Text]: The flow record if found, None otherwise.\n        \"\"\"\n        flow_datas = self.list_flows()\n        for flow_data in flow_datas:\n            if flow_data.data[\"name\"] == flow_name:\n                return flow_data\n        return None\n\n    @override\n    def update_build_config(self, build_config: dotdict, field_value: Any, field_name: str | None = None):\n        if field_name == \"flow_name\":\n            build_config[\"flow_name\"][\"options\"] = self.get_flow_names()\n\n        return build_config\n\n    inputs = [\n        DropdownInput(\n            name=\"flow_name\", display_name=\"flow名称\", info=\"要运行的flow的名称。\", refresh_button=True\n        ),\n        StrInput(\n            name=\"tool_name\",\n            display_name=\"名称\",\n            info=\"工具的名称。\",\n        ),\n        StrInput(\n            name=\"tool_description\",\n            display_name=\"描述\",\n            info=\"工具的描述。\",\n        ),\n        BoolInput(\n            name=\"return_direct\",\n            display_name=\"直接返回\",\n            info=\"直接从工具返回结果。\",\n            advanced=True,\n        ),\n    ]\n\n    outputs = [\n        Output(name=\"api_build_tool\", display_name=\"Tool（Agent）\", method=\"build_tool\"),\n    ]\n\n    def build_tool(self) -> Tool:\n        FlowTool.update_forward_refs()\n        if \"flow_name\" not in self._attributes or not self._attributes[\"flow_name\"]:\n            msg = \"Flow name is required\"\n            raise ValueError(msg)\n        flow_name = self._attributes[\"flow_name\"]\n        flow_data = self.get_flow(flow_name)\n        if not flow_data:\n            msg = \"Flow not found.\"\n            raise ValueError(msg)\n        graph = Graph.from_payload(flow_data.data[\"data\"])\n        try:\n            graph.set_run_id(self.graph.run_id)\n        except Exception:  # noqa: BLE001\n            logger.opt(exception=True).warning(\"Failed to set run_id\")\n        inputs = get_flow_inputs(graph)\n        tool = FlowTool(\n            name=self.tool_name,\n            description=self.tool_description,\n            graph=graph,\n            return_direct=self.return_direct,\n            inputs=inputs,\n            flow_id=str(flow_data.id),\n            user_id=str(self.user_id),\n        )\n        description_repr = repr(tool.description).strip(\"'\")\n        args_str = \"\\n\".join([f\"- {arg_name}: {arg_data['description']}\" for arg_name, arg_data in tool.args.items()])\n        self.status = f\"{description_repr}\\nArguments:\\n{args_str}\"\n        return tool\n"
+                "value": "from typing import Any\n\nfrom loguru import logger\nfrom typing_extensions import override\n\nfrom langflow.base.langchain_utilities.model import LCToolComponent\nfrom langflow.base.tools.flow_tool import FlowTool\nfrom langflow.field_typing import Tool\nfrom langflow.graph.graph.base import Graph\nfrom langflow.helpers.flow import get_flow_inputs\nfrom langflow.io import BoolInput, DropdownInput, Output, StrInput\nfrom langflow.schema import Data\nfrom langflow.schema.dotdict import dotdict\n\n\nclass FlowToolComponent(LCToolComponent):\n    display_name = \"Flow as Tool\"\n    description = \"Construct a Tool from a function that runs the loaded Flow.\"\n    field_order = [\"flow_name\", \"name\", \"description\", \"return_direct\"]\n    trace_type = \"tool\"\n    name = \"FlowTool\"\n    beta = True\n    icon = \"hammer\"\n\n    def get_flow_names(self) -> list[str]:\n        flow_datas = self.list_flows()\n        return [flow_data.data[\"name\"] for flow_data in flow_datas]\n\n    def get_flow(self, flow_name: str) -> Data | None:\n        \"\"\"Retrieves a flow by its name.\n\n        Args:\n            flow_name (str): The name of the flow to retrieve.\n\n        Returns:\n            Optional[Text]: The flow record if found, None otherwise.\n        \"\"\"\n        flow_datas = self.list_flows()\n        for flow_data in flow_datas:\n            if flow_data.data[\"name\"] == flow_name:\n                return flow_data\n        return None\n\n    @override\n    def update_build_config(self, build_config: dotdict, field_value: Any, field_name: str | None = None):\n        if field_name == \"flow_name\":\n            build_config[\"flow_name\"][\"options\"] = self.get_flow_names()\n\n        return build_config\n\n    inputs = [\n        DropdownInput(\n            name=\"flow_name\", display_name=\"Flow Name\", info=\"The name of the flow to run.\", refresh_button=True\n        ),\n        StrInput(\n            name=\"tool_name\",\n            display_name=\"Name\",\n            info=\"The name of the tool.\",\n        ),\n        StrInput(\n            name=\"tool_description\",\n            display_name=\"Description\",\n            info=\"The description of the tool.\",\n        ),\n        BoolInput(\n            name=\"return_direct\",\n            display_name=\"Return Direct\",\n            info=\"Return the result directly from the Tool.\",\n            advanced=True,\n        ),\n    ]\n\n    outputs = [\n        Output(name=\"api_build_tool\", display_name=\"Tool\", method=\"build_tool\"),\n    ]\n\n    def build_tool(self) -> Tool:\n        FlowTool.model_rebuild()\n        if \"flow_name\" not in self._attributes or not self._attributes[\"flow_name\"]:\n            msg = \"Flow name is required\"\n            raise ValueError(msg)\n        flow_name = self._attributes[\"flow_name\"]\n        flow_data = self.get_flow(flow_name)\n        if not flow_data:\n            msg = \"Flow not found.\"\n            raise ValueError(msg)\n        graph = Graph.from_payload(\n            flow_data.data[\"data\"],\n            user_id=str(self.user_id),\n        )\n        try:\n            graph.set_run_id(self.graph.run_id)\n        except Exception:  # noqa: BLE001\n            logger.opt(exception=True).warning(\"Failed to set run_id\")\n        inputs = get_flow_inputs(graph)\n        tool = FlowTool(\n            name=self.tool_name,\n            description=self.tool_description,\n            graph=graph,\n            return_direct=self.return_direct,\n            inputs=inputs,\n            flow_id=str(flow_data.id),\n            user_id=str(self.user_id),\n            session_id=self.graph.session_id if hasattr(self, \"graph\") else None,\n        )\n        description_repr = repr(tool.description).strip(\"'\")\n        args_str = \"\\n\".join([f\"- {arg_name}: {arg_data['description']}\" for arg_name, arg_data in tool.args.items()])\n        self.status = f\"{description_repr}\\nArguments:\\n{args_str}\"\n        return tool\n"
               },
               "flow_name": {
                 "_input_type": "DropdownInput",
                 "advanced": false,
                 "combobox": false,
-                "display_name": "flow名称",
+                "display_name": "Flow Name",
                 "dynamic": false,
-                "info": "要运行的flow的名称。",
+                "info": "The name of the flow to run.",
                 "name": "flow_name",
                 "options": [],
                 "placeholder": "",
@@ -1154,9 +1234,9 @@
               "return_direct": {
                 "_input_type": "BoolInput",
                 "advanced": true,
-                "display_name": "直接返回",
+                "display_name": "Return Direct",
                 "dynamic": false,
-                "info": "直接从工具返回结果。",
+                "info": "Return the result directly from the Tool.",
                 "list": false,
                 "name": "return_direct",
                 "placeholder": "",
@@ -1170,9 +1250,9 @@
               "tool_description": {
                 "_input_type": "StrInput",
                 "advanced": false,
-                "display_name": "描述",
+                "display_name": "Description",
                 "dynamic": false,
-                "info": "工具的描述。",
+                "info": "The description of the tool.",
                 "list": false,
                 "load_from_db": false,
                 "name": "tool_description",
@@ -1187,9 +1267,9 @@
               "tool_name": {
                 "_input_type": "StrInput",
                 "advanced": false,
-                "display_name": "名称",
+                "display_name": "Name",
                 "dynamic": false,
-                "info": "工具的名称。",
+                "info": "The name of the tool.",
                 "list": false,
                 "load_from_db": false,
                 "name": "tool_name",
@@ -1243,7 +1323,8 @@
               "data_template"
             ],
             "frozen": false,
-            "icon": "ChatOutput",
+            "icon": "MessagesSquare",
+            "legacy": false,
             "lf_version": "1.0.19",
             "metadata": {},
             "output_types": [],
@@ -1263,6 +1344,50 @@
             "pinned": false,
             "template": {
               "_type": "Component",
+              "background_color": {
+                "_input_type": "MessageTextInput",
+                "advanced": true,
+                "display_name": "Background Color",
+                "dynamic": false,
+                "info": "The background color of the icon.",
+                "input_types": [
+                  "Message"
+                ],
+                "list": false,
+                "load_from_db": false,
+                "name": "background_color",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "tool_mode": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true,
+                "type": "str",
+                "value": ""
+              },
+              "chat_icon": {
+                "_input_type": "MessageTextInput",
+                "advanced": true,
+                "display_name": "Icon",
+                "dynamic": false,
+                "info": "The icon of the message.",
+                "input_types": [
+                  "Message"
+                ],
+                "list": false,
+                "load_from_db": false,
+                "name": "chat_icon",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "tool_mode": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true,
+                "type": "str",
+                "value": ""
+              },
               "code": {
                 "advanced": true,
                 "dynamic": true,
@@ -1279,7 +1404,7 @@
                 "show": true,
                 "title_case": false,
                 "type": "code",
-                "value": "from langflow.base.io.chat import ChatComponent\nfrom langflow.inputs import BoolInput\nfrom langflow.io import DropdownInput, MessageTextInput, Output\nfrom langflow.schema.message import Message\nfrom langflow.utils.constants import MESSAGE_SENDER_AI, MESSAGE_SENDER_NAME_AI, MESSAGE_SENDER_USER\n\n\nclass ChatOutput(ChatComponent):\n    display_name = \"聊天输出\"\n    description = \"在测试场中显示聊天消息。\"\n    icon = \"ChatOutput\"\n    name = \"ChatOutput\"\n\n    inputs = [\n        MessageTextInput(\n            name=\"input_value\",\n            display_name=\"文本\",\n            info=\"要作为输出传递的消息。\",\n        ),\n        BoolInput(\n            name=\"should_store_message\",\n            display_name=\"存储消息\",\n            info=\"在历史记录中存储消息。\",\n            value=True,\n            advanced=True,\n        ),\n        DropdownInput(\n            name=\"sender\",\n            display_name=\"发送者类型\",\n            options=[MESSAGE_SENDER_AI, MESSAGE_SENDER_USER],\n            value=MESSAGE_SENDER_AI,\n            advanced=True,\n            info=\"发送者的类型。\",\n        ),\n        MessageTextInput(\n            name=\"sender_name\",\n            display_name=\"发送者姓名\",\n            info=\"发送者的姓名。\",\n            value=MESSAGE_SENDER_NAME_AI,\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"session_id\",\n            display_name=\"会话ID\",\n            info=\"聊天的会话ID。如果为空，将使用当前会话ID参数。\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"data_template\",\n            display_name=\"数据模板\",\n            value=\"{text}\",\n            advanced=True,\n            info=\"用于将Data数据转换为文本的模板。如果留空，将动态设置为Data数据的text键。\",\n        ),\n    ]\n    outputs = [\n        Output(display_name=\"消息\", name=\"message\", method=\"message_response\"),\n    ]\n\n    def message_response(self) -> Message:\n        message = Message(\n            text=self.input_value,\n            sender=self.sender,\n            sender_name=self.sender_name,\n            session_id=self.session_id,\n        )\n        if self.session_id and isinstance(message, Message) and self.should_store_message:\n            stored_message = self.store_message(\n                message,\n            )\n            self.message.value = stored_message\n            message = stored_message\n\n        self.status = message\n        return message\n"
+                "value": "from langflow.base.io.chat import ChatComponent\nfrom langflow.inputs import BoolInput\nfrom langflow.io import DropdownInput, MessageInput, MessageTextInput, Output\nfrom langflow.schema.message import Message\nfrom langflow.schema.properties import Source\nfrom langflow.utils.constants import MESSAGE_SENDER_AI, MESSAGE_SENDER_NAME_AI, MESSAGE_SENDER_USER\n\n\nclass ChatOutput(ChatComponent):\n    display_name = \"聊天输出\"\n    description = \"在测试场中显示聊天消息。\"\n    icon = \"MessagesSquare\"\n    name = \"ChatOutput\"\n\n    inputs = [\n        MessageInput(\n            name=\"input_value\",\n            display_name=\"文本\",\n            info=\"要作为输出传递的消息。\",\n        ),\n        BoolInput(\n            name=\"should_store_message\",\n            display_name=\"存储消息\",\n            info=\"在历史记录中存储消息。\",\n            value=True,\n            advanced=True,\n        ),\n        DropdownInput(\n            name=\"sender\",\n            display_name=\"发送者类型\",\n            options=[MESSAGE_SENDER_AI, MESSAGE_SENDER_USER],\n            value=MESSAGE_SENDER_AI,\n            advanced=True,\n            info=\"发送者的类型。\",\n        ),\n        MessageTextInput(\n            name=\"sender_name\",\n            display_name=\"发送者姓名\",\n            info=\"发送者的姓名。\",\n            value=MESSAGE_SENDER_NAME_AI,\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"session_id\",\n            display_name=\"会话ID\",\n            info=\"聊天的会话ID。如果为空，将使用当前会话ID参数。\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"data_template\",\n            display_name=\"数据模板\",\n            value=\"{text}\",\n            advanced=True,\n            info=\"用于将Data数据转换为文本的模板。如果留空，将动态设置为Data数据的text键。\",\n        ),\n        MessageTextInput(\n            name=\"background_color\",\n            display_name=\"Background Color\",\n            info=\"The background color of the icon.\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"chat_icon\",\n            display_name=\"Icon\",\n            info=\"The icon of the message.\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"text_color\",\n            display_name=\"Text Color\",\n            info=\"The text color of the name\",\n            advanced=True,\n        ),\n    ]\n    outputs = [\n        Output(display_name=\"消息\", name=\"message\", method=\"message_response\"),\n    ]\n\n    def _build_source(self, _id: str | None, display_name: str | None, source: str | None) -> Source:\n        source_dict = {}\n        if _id:\n            source_dict[\"id\"] = _id\n        if display_name:\n            source_dict[\"display_name\"] = display_name\n        if source:\n            source_dict[\"source\"] = source\n        return Source(**source_dict)\n\n    def message_response(self) -> Message:\n        _source, _icon, _display_name, _source_id = self.get_properties_from_source_component()\n        _background_color = self.background_color\n        _text_color = self.text_color\n        if self.chat_icon:\n            _icon = self.chat_icon\n        message = self.input_value if isinstance(self.input_value, Message) else Message(text=self.input_value)\n        message.sender = self.sender\n        message.sender_name = self.sender_name\n        message.session_id = self.session_id\n        message.flow_id = self.graph.flow_id if hasattr(self, \"graph\") else None\n        message.properties.source = self._build_source(_source_id, _display_name, _source)\n        message.properties.icon = _icon\n        message.properties.background_color = _background_color\n        message.properties.text_color = _text_color\n        if self.session_id and isinstance(message, Message) and self.should_store_message:\n            stored_message = self.send_message(\n                message,\n            )\n            self.message.value = stored_message\n            message = stored_message\n\n        self.status = message\n        return message\n"
               },
               "data_template": {
                 "_input_type": "MessageTextInput",
@@ -1400,6 +1525,28 @@
                 "trace_as_metadata": true,
                 "type": "bool",
                 "value": true
+              },
+              "text_color": {
+                "_input_type": "MessageTextInput",
+                "advanced": true,
+                "display_name": "Text Color",
+                "dynamic": false,
+                "info": "The text color of the name",
+                "input_types": [
+                  "Message"
+                ],
+                "list": false,
+                "load_from_db": false,
+                "name": "text_color",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "tool_mode": false,
+                "trace_as_input": true,
+                "trace_as_metadata": true,
+                "type": "str",
+                "value": ""
               }
             }
           },
