@@ -140,6 +140,7 @@ async def read_folder(
                     .options(selectinload(Folder.flows))
                     .where(Folder.id == folder_id, (Folder.user_id == current_user.id) | (Folder.user_id == public_user_id))
                 )
+            ).first()
     except Exception as e:
         if "No result found" in str(e):
             raise HTTPException(status_code=404, detail="Folder not found") from e
