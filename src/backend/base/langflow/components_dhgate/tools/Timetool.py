@@ -14,7 +14,7 @@ from datetime import datetime
 
 class UTCTimeConverterComponent(LCToolComponent):
     display_name = "时间工具"
-    description = f"时间转换工具，完成字符串格式时间和UTC时间戳的相互转换。当前时间为{datetime.now()}"
+    description = f"时间转换工具，完成字符串格式时间和UTC时间戳的相互转换。"
     name = "UTCTimeConverter"
 
     inputs = [
@@ -72,10 +72,10 @@ class UTCTimeConverterComponent(LCToolComponent):
 
     def build_tool(self) -> Tool:
         if self.str2utc:
-            description = f"时间转换工具，传入字符串格式的时间，获取UTC时间戳。当前时间为{datetime.now()}"
+            description = f"时间转换工具，传入字符串格式的时间，获取UTC时间戳。"
             schema = self.Str2UTCSchema
         else:
-            description = f"时间转换工具，传入UTC时间戳，获取字符串格式的时间。当前时间为{datetime.now()}"
+            description = f"时间转换工具，传入UTC时间戳，获取字符串格式的时间。"
             schema = self.UTCToStrSchema
         tool = Tool(
             name="time_converter",

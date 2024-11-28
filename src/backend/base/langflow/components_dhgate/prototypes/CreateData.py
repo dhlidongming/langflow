@@ -96,8 +96,15 @@ class CreateDataComponent(Component):
                 _value_dict[_key] = getattr(value, value.text_key)
             elif isinstance(value, Data):
                 _value_dict[_key] = value.get_text()
+            elif isinstance(value, list) and len(value) > 0 and isinstance(value[0], Data):
+                _value_dict[_key] = [d.data for d in value]
             elif isinstance(value, Document):
-                _value_dict[_key] = value.page_content
+                if len(value.page_content) > 0:
+                    _value_dict[_key] = value.page_content
+                else:
+                    _value_dict[_key] = value.metadata
+            elif isinstance(value, list) and len(value) > 0 and isinstance(value[0], Document):
+                _value_dict[_key] = [v.page_content if len(v.page_content) > 0 else v.metadata for v in value]
             elif isinstance(value, list) and len(value) > 0 and isinstance(value[0], dict) and 'role' in value[0] and 'content' in value[0]:
                 _value_dict[_key] = value[0]['content']
             elif isinstance(value, dict) and len(value) == 1:
