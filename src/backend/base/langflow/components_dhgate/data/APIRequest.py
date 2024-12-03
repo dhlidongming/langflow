@@ -257,6 +257,7 @@ class APIRequestComponent(Component):
 
         results = []
         is_end = False
+        base_url = '/'.join(url.split('/')[:3])
         while not is_end:
             try:
                 response = await client.request(method, url, headers=headers, json=data, timeout=timeout)
@@ -277,7 +278,7 @@ class APIRequestComponent(Component):
                                 l.split(';')[-1].split('=')[-1] == '"next"']
                     if len(next_url) == 0:
                         break
-                    url = next_url[0]
+                    url = f'{base_url}/{"/".join(next_url[0].split("/")[3:])}'
                 except Exception:  # noqa: BLE001
                     is_end = True
                     logger.opt(exception=True).debug("Error decoding headers")
