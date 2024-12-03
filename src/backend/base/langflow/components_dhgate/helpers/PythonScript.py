@@ -17,7 +17,7 @@ class PythonScriptComponent(Component):
     display_name = "Python"
     description = "执行Python代码"
     icon = "Python"
-    name = "CustomComponent"
+    name = "PythonScriptComponent"
     sample_code = """def main(arg1:str='{"key1":123}', arg2=0):
     return {**json.loads(arg1), 'arg3':arg2, "time": datetime.now()}"""
 
