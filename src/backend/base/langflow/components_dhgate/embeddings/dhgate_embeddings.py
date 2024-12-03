@@ -11,7 +11,7 @@ class DHGateEmbeddingsComponent(LCModelComponent):
     name = "DHGateEmbeddings"
 
     SUPPORT_MODEL_NAMES = [
-        "nomic-embed-text"
+        "nomic-embed-text-v1.5"
     ]
 
     inputs = [
