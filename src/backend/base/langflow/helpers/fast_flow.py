@@ -43,9 +43,9 @@ async def load_flow_fast(
     cache_key = f"{flow_id_str}_tool_fast"
     cache_service = get_cache_service()
     graph_cache = cache_service.get(cache_key)
-    if graph_cache == CACHE_MISS or ('time' in graph_cache and graph_cache['time'] != flow_update_time):
+    if True or graph_cache == CACHE_MISS or ('time' in graph_cache and graph_cache['time'] != flow_update_time):
         graph = FastGraph.from_payload(graph_data, flow_id=flow_id, user_id=user_id)
-        cache_service.set(cache_key, {'graph': graph, 'time': flow_update_time})
+        # cache_service.set(cache_key, {'graph': graph, 'time': flow_update_time})
     else:
         graph = graph_cache['graph']
         for _, vertex in graph.vertex_map.items():
