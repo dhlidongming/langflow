@@ -90,7 +90,7 @@ class IterationFlowComponent(Component):
                     tweaks[node] = {}
                 tweaks[node][name] = data[display_key]
 
-            run_outputs = await self.run_flow(
+            run_outputs = await self.fast_run_flow(
                 tweaks=tweaks,
                 flow_name=flow_name,
                 output_type="all",

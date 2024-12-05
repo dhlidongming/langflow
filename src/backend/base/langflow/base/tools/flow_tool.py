@@ -9,6 +9,7 @@ from typing_extensions import override
 from langflow.base.flow_processing.utils import build_data_from_result_data, format_flow_output_data
 from langflow.graph.graph.base import Graph  # cannot be a part of TYPE_CHECKING   # noqa: TCH001
 from langflow.graph.vertex.base import Vertex  # cannot be a part of TYPE_CHECKING  # noqa: TCH001
+from langflow.helpers.fast_flow import fast_run_flow
 from langflow.helpers.flow import build_schema_from_inputs, get_arg_names, get_flow_inputs, run_flow
 from langflow.utils.async_helpers import run_until_complete
 
@@ -58,7 +59,7 @@ class FlowTool(BaseTool):
         tweaks = {arg["component_name"]: kwargs[arg["arg_name"]] for arg in args_names}
 
         run_outputs = run_until_complete(
-            run_flow(
+            fast_run_flow(
                 tweaks={key: {"input_value": value} for key, value in tweaks.items()},
                 flow_id=self.flow_id,
                 user_id=self.user_id,

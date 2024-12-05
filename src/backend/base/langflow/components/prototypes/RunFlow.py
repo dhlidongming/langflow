@@ -58,7 +58,7 @@ class RunFlowComponent(Component):
             raise ValueError(msg)
         flow_name = self._attributes["flow_name"]
 
-        results: list[RunOutputs | None] = await self.run_flow(
+        results: list[RunOutputs | None] = await self.fast_run_flow(
             inputs={"input_value": self.input_value}, flow_name=flow_name, tweaks=self.tweaks
         )
         if isinstance(results, list):

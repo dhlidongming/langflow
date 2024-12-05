@@ -96,7 +96,7 @@ class SubFlowComponent(Component):
                     tweaks[node] = {}
                 tweaks[node][name] = self._attributes[field]
         flow_name = self._attributes.get("flow_name")
-        run_outputs = await self.run_flow(
+        run_outputs = await self.fast_run_flow(
             tweaks=tweaks,
             flow_name=flow_name,
             output_type="all",
