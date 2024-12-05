@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 async def load_flow_fast(
     user_id: str, flow_id: str | None = None, flow_name: str | None = None, tweaks: dict | None = None
 ) -> FastGraph:
-    from langflow.graph.graph.base import Graph
+    from langflow.graph.graph.fast_graph import FastGraph
     from langflow.processing.process import process_tweaks
 
     if not flow_id and not flow_name:
@@ -31,6 +31,8 @@ async def load_flow_fast(
 
     with session_scope() as session:
         graph_data = flow.data if (flow := session.get(Flow, flow_id)) else None
+        flow_id_str = str(flow.id)
+        flow_update_time = str(flow.updated_at)
     if not graph_data:
         msg = f"Flow {flow_id} not found"
         raise ValueError(msg)
@@ -38,15 +40,10 @@ async def load_flow_fast(
         graph_data = process_tweaks(graph_data=graph_data, tweaks=tweaks)
 
     # dhgate fix: graph缓存到cache_service
-    flow_id_str = str(flow.id)
-    flow_update_time = str(flow.updated_at)
     cache_key = f"{flow_id_str}_tool_fast"
     cache_service = get_cache_service()
     graph_cache = cache_service.get(cache_key)
     if graph_cache == CACHE_MISS or ('time' in graph_cache and graph_cache['time'] != flow_update_time):
-        if flow.data is None:
-            msg = f"Flow {flow_id_str} has no data"
-            raise ValueError(msg)
         graph = FastGraph.from_payload(graph_data, flow_id=flow_id, user_id=user_id)
         cache_service.set(cache_key, {'graph': graph, 'time': flow_update_time})
     else:
