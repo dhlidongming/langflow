@@ -46,7 +46,6 @@ async def simple_run_flow(
         user_id = api_key_user.id if api_key_user else None
         flow_id_str = str(flow.id)
 
-        # dhgate fix: graph缓存到cache_service
         flow_update_time = str(flow.updated_at)
         graph_data = flow.data.copy()
         graph_data = process_tweaks(graph_data, input_request.tweaks or {}, stream=stream)

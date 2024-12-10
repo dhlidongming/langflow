@@ -31,7 +31,6 @@ async def load_flow_fast(
 
     with session_scope() as session:
         graph_data = flow.data if (flow := session.get(Flow, flow_id)) else None
-        flow_id_str = str(flow.id)
         flow_update_time = str(flow.updated_at)
     if not graph_data:
         msg = f"Flow {flow_id} not found"
