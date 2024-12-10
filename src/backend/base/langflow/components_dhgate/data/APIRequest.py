@@ -264,6 +264,9 @@ class APIRequestComponent(Component):
                 try:
                     result = response.json()
                     if isinstance(result, list):
+                        if len(result) == 0:
+                            # 翻页结束
+                            break
                         results += result
                     else:
                         results.append(result)
@@ -274,11 +277,22 @@ class APIRequestComponent(Component):
                 try:
                     links = response.headers['link']
                     links = links.split(',')
-                    next_url = [l.split(';')[0].strip(' <>') for l in links if
-                                l.split(';')[-1].split('=')[-1] == '"next"']
-                    if len(next_url) == 0:
+                    next_url = None
+                    for link in links:
+                        ele = [l.strip(' <>') for l in link.split(';')]
+                        rel = [l.split('=')[1].strip('"') for l in ele if len(l.split('=')) > 1 and l.split('=')[0] == 'rel']
+                        if len(rel) == 0:
+                            continue
+                        real_link = [l for l in ele if l.startswith('http')]
+                        if len(real_link) == 0:
+                            continue
+                        rel, real_link = rel[0], real_link[0]
+                        if rel == 'next':
+                            next_url = f'{base_url}/{"/".join(real_link.split("/")[3:])}'
+                            break
+                    if next_url is None:
                         break
-                    url = f'{base_url}/{"/".join(next_url[0].split("/")[3:])}'
+                    url = f'{base_url}/{"/".join(next_url.split("/")[3:])}'
                 except Exception:  # noqa: BLE001
                     is_end = True
                     logger.opt(exception=True).debug("Error decoding headers")
@@ -343,14 +357,15 @@ class APIRequestComponent(Component):
             else:
                 result = await self._make_request(client, method, url, headers, body, timeout)
 
-        # filter output
-        output_filter = self.output_filter or {}
-        output_filter = {k: v for k, v in output_filter.items() if k != '' and v != ''}
-        if len(output_filter) > 0:
-            result_dict = {}
-            for filed, field_alias in output_filter.items():
-                result_dict[field_alias] = self.response_filter(result['result'], filed)
-            result['result'] = result_dict
+        if 'result' in result:
+            # filter output
+            output_filter = self.output_filter or {}
+            output_filter = {k: v for k, v in output_filter.items() if k != '' and v != ''}
+            if len(output_filter) > 0:
+                result_dict = {}
+                for filed, field_alias in output_filter.items():
+                    result_dict[field_alias] = self.response_filter(result['result'], filed)
+                result['result'] = result_dict
 
         result = Data(data=result)
         self.status = result
