@@ -7,7 +7,7 @@ from loguru import logger
 from typing_extensions import override
 
 from langflow.base.flow_processing.utils import build_data_from_result_data, format_flow_output_data
-from langflow.graph.graph.base import Graph  # cannot be a part of TYPE_CHECKING   # noqa: TCH001
+from langflow.graph.graph.fast_graph import FastGraph  # cannot be a part of TYPE_CHECKING   # noqa: TCH001
 from langflow.graph.vertex.base import Vertex  # cannot be a part of TYPE_CHECKING  # noqa: TCH001
 from langflow.helpers.fast_flow import fast_run_flow
 from langflow.helpers.flow import build_schema_from_inputs, get_arg_names, get_flow_inputs, run_flow
@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 class FlowTool(BaseTool):
     name: str
     description: str
-    graph: Graph | None = None
+    graph: FastGraph | None = None
     flow_id: str | None = None
     user_id: str | None = None
     inputs: list[Vertex] = []
@@ -109,7 +109,7 @@ class FlowTool(BaseTool):
         except Exception:  # noqa: BLE001
             logger.opt(exception=True).warning("Failed to set run_id")
             run_id = None
-        run_outputs = await run_flow(
+        run_outputs = await fast_run_flow(
             tweaks={key: {"input_value": value} for key, value in tweaks.items()},
             flow_id=self.flow_id,
             user_id=self.user_id,
