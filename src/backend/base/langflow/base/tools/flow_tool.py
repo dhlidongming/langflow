@@ -56,7 +56,9 @@ class FlowTool(BaseTool):
         elif len(args_names) != len(args) and len(args) != 0:
             msg = "Number of arguments does not match the number of inputs. Pass keyword arguments instead."
             raise ToolException(msg)
-        tweaks = {arg["component_name"]: kwargs[arg["arg_name"]] for arg in args_names}
+
+        # dhgate fix: 支持function calling的参数为非必需
+        tweaks = {arg["component_name"]: kwargs[arg["arg_name"]] for arg in args_names if arg["arg_name"] in kwargs}
 
         run_outputs = run_until_complete(
             fast_run_flow(
