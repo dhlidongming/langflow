@@ -5,6 +5,7 @@ from loguru import logger
 from langflow.base.flow_processing.utils import build_data_from_result_data
 from langflow.custom import Component
 from langflow.graph.graph.base import Graph
+from langflow.graph.graph.fast_graph import FastGraph
 from langflow.graph.vertex.base import Vertex
 from langflow.helpers.flow import get_flow_inputs
 from langflow.io import DropdownInput, Output
@@ -46,7 +47,7 @@ class SubFlowComponent(Component):
                     logger.error(msg)
                 else:
                     try:
-                        graph = Graph.from_payload(flow_data.data["data"])
+                        graph = FastGraph.from_payload(flow_data.data["data"])
                         # Get all inputs from the graph
                         inputs = get_flow_inputs(graph)
                         # Add inputs to the build config

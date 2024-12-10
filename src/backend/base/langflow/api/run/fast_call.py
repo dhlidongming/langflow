@@ -48,23 +48,9 @@ async def simple_run_flow(
 
         # dhgate fix: graph缓存到cache_service
         flow_update_time = str(flow.updated_at)
-        cache_key = f"{flow_id_str}_fast"
-        cache_service = get_cache_service()
-        graph_cache = cache_service.get(cache_key)
-        if True or graph_cache == CACHE_MISS or ('time' in graph_cache and graph_cache['time'] != flow_update_time):
-            if flow.data is None:
-                msg = f"Flow {flow_id_str} has no data"
-                raise ValueError(msg)
-            graph_data = flow.data.copy()
-            graph_data = process_tweaks(graph_data, input_request.tweaks or {}, stream=stream)
-            graph = FastGraph.from_payload(graph_data, flow_id=flow_id_str, user_id=str(user_id), flow_name=flow.name)
-            # cache_service.set(cache_key, {'graph': graph, 'time': flow_update_time})
-        else:
-            graph = graph_cache['graph']
-            for _, vertex in graph.vertex_map.items():
-                vertex._custom_component._reset_all_output_values()
-            graph_data = process_tweaks({'nodes': graph._vertices}, input_request.tweaks or {}, stream=stream)
-            graph._vertices = graph_data['nodes']
+        graph_data = flow.data.copy()
+        graph_data = process_tweaks(graph_data, input_request.tweaks or {}, stream=stream)
+        graph = FastGraph.from_payload(graph_data, flow_id=flow_id_str, user_id=str(user_id), flow_name=flow.name, flow_update_time=flow_update_time)
         inputs = [
             InputValueRequest(components=[], input_value=input_request.input_value, type=input_request.input_type)
         ]

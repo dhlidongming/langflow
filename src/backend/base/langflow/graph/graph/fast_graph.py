@@ -9,13 +9,59 @@ from langflow.graph.graph.schema import VertexBuildResult
 from langflow.graph.vertex.schema import NodeData
 from loguru import logger
 
-from langflow.services.cache.utils import CacheMiss
+from langflow.services.cache.utils import CacheMiss, CACHE_MISS
 from langflow.services.chat.schema import GetCache, SetCache
-from langflow.services.deps import get_chat_service
+from langflow.services.deps import get_chat_service, get_cache_service
 from langflow.graph.vertex.fast_vertex import *
 
 
 class FastGraph(Graph):
+    async def _instantiate_components_in_vertices(self) -> None:
+        """Instantiates the components in the vertices."""
+        # dhgate fix: graph缓存到cache_service
+        cache_key = f"{self.flow_id}_fast"
+        cache_service = get_cache_service()
+        graph_cache = cache_service.get(cache_key)
+        if graph_cache == CACHE_MISS or ('time' in graph_cache and graph_cache['time'] != self.flow_update_time):
+            for vertex in self.vertices:
+                await vertex.instantiate_component(self.user_id)
+            vertex_components = {i.id: i._custom_component for i in self.vertices}
+            cache_service.set(cache_key, {'vertex_components': vertex_components, 'time': self.flow_update_time})
+        else:
+            vertex_components = graph_cache['vertex_components']
+            for vertex in self.vertices:
+                vertex_components[vertex.id]._reset_all_output_values()
+                vertex._custom_component = vertex_components[vertex.id]
+
+    @classmethod
+    def from_payload(
+        cls,
+        payload: dict,
+        flow_id: str | None = None,
+        flow_name: str | None = None,
+        user_id: str | None = None,
+        flow_update_time: str | None = None,
+    ) -> Graph:
+        # dhgate fix: graph缓存到cache_service
+        if "data" in payload:
+            payload = payload["data"]
+        try:
+            vertices = payload["nodes"]
+            edges = payload["edges"]
+            graph = cls(flow_id=flow_id, flow_name=flow_name, user_id=user_id)
+            graph.flow_update_time = flow_update_time
+            graph.add_nodes_and_edges(vertices, edges)
+        except KeyError as exc:
+            logger.exception(exc)
+            if "nodes" not in payload and "edges" not in payload:
+                msg = f"Invalid payload. Expected keys 'nodes' and 'edges'. Found {list(payload.keys())}"
+                raise ValueError(msg) from exc
+
+            msg = f"Error while creating graph from payload: {exc}"
+            raise ValueError(msg) from exc
+        else:
+            return graph
+
     def _create_vertex(self, frontend_data: NodeData):
         vertex_data = frontend_data["data"]
         vertex_type: str = vertex_data["type"]

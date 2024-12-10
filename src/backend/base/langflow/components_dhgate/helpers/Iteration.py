@@ -5,6 +5,7 @@ from loguru import logger
 from langflow.base.flow_processing.utils import build_data_from_result_data
 from langflow.custom import Component
 from langflow.graph.graph.base import Graph
+from langflow.graph.graph.fast_graph import FastGraph
 from langflow.graph.vertex.base import Vertex
 from langflow.helpers.flow import get_flow_inputs
 from langflow.io import DropdownInput, Output, DataInput, StrInput
@@ -44,7 +45,7 @@ class IterationFlowComponent(Component):
             flow_data = self.get_flow(flow_name)
             if not flow_data:
                 raise ValueError(f"Flow {flow_name} not found.")
-            graph = Graph.from_payload(flow_data.data["data"])
+            graph = FastGraph.from_payload(flow_data.data["data"])
             # Get all inputs from the graph
             inputs_vertex = get_flow_inputs(graph)
 
