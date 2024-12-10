@@ -30,8 +30,11 @@ class FastGraph(Graph):
         else:
             vertex_components = graph_cache['vertex_components']
             for vertex in self.vertices:
-                vertex_components[vertex.id]._reset_all_output_values()
-                vertex._custom_component = vertex_components[vertex.id]
+                if vertex.id in vertex_components:
+                    vertex._custom_component = vertex_components[vertex.id]
+                    vertex._custom_component._reset_all_output_values()
+                else:
+                    await vertex.instantiate_component(self.user_id)
 
     @classmethod
     def from_payload(
