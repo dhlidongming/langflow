@@ -42,6 +42,7 @@ async def load_flow_fast(
 
 
 async def fast_run_flow(
+    graph: FastGraph | None = None,
     inputs: dict | list[dict] | None = None,
     tweaks: dict | None = None,
     flow_id: str | None = None,
@@ -53,7 +54,19 @@ async def fast_run_flow(
     if user_id is None:
         msg = "Session is invalid"
         raise ValueError(msg)
-    graph = await load_flow_fast(user_id, flow_id, flow_name, tweaks)
+    if graph is None:
+        graph = await load_flow_fast(user_id, flow_id, flow_name, tweaks)
+    else:
+        # Fixme 如果使用同一个graph，一定要确保不会并行调用此方法，否则结果会错误
+        from langflow.processing.process import process_tweaks_on_graph, process_tweaks
+
+        for vertex in graph.vertices:
+            vertex._custom_component._reset_all_output_values()
+            vertex._reset()
+
+        process_tweaks({'nodes': [{'id': vertex.id, 'data': vertex.data} for vertex in graph.vertices]}, tweaks)
+        # graph = process_tweaks_on_graph(graph, tweaks)
+
     if run_id:
         graph.set_run_id(UUID(run_id))
 

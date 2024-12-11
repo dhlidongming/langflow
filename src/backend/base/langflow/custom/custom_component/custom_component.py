@@ -493,6 +493,7 @@ class CustomComponent(BaseComponent):
 
     async def fast_run_flow(
         self,
+        graph: Graph | None = None,
         inputs: dict | list[dict] | None = None,
         flow_id: str | None = None,
         flow_name: str | None = None,
@@ -500,6 +501,7 @@ class CustomComponent(BaseComponent):
         tweaks: dict | None = None,
     ) -> Any:
         return await fast_run_flow(
+            graph=graph,
             inputs=inputs,
             output_type=output_type,
             flow_id=flow_id,
