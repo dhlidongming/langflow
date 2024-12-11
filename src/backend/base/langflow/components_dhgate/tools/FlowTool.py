@@ -15,7 +15,6 @@ from langflow.graph import Vertex
 from pydantic.v1 import BaseModel, Field, create_model
 from langchain_core.tools import BaseTool, ToolException
 from langchain_core.runnables import RunnableConfig
-from langchain_core.tools.base import get_all_basemodel_annotations, _is_injected_arg_type, _create_subset_model
 
 
 class FlowToolComponent(LCToolComponent):
@@ -138,13 +137,7 @@ class FlowToolComponent(LCToolComponent):
             @property
             def tool_call_schema(self) -> type[BaseModel]:
                 full_schema = self.get_input_schema()
-                fields = []
-                for name, type_ in get_all_basemodel_annotations(full_schema).items():
-                    if not _is_injected_arg_type(type_):
-                        fields.append(name)
-                new_model = _create_subset_model(
-                    self.name, full_schema, fields, fn_description=self.description
-                )
+                new_model = super().tool_call_schema
                 return self.create_required_model(new_model, full_schema.schema().get('required', []))
 
         tool = FlowToolNew(
