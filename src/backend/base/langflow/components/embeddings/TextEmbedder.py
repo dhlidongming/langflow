@@ -32,7 +32,7 @@ class TextEmbedderComponent(Component):
         Output(display_name="嵌入数据", name="embeddings", method="generate_embeddings"),
     ]
 
-    def generate_embeddings(self) -> Data:
+    async def generate_embeddings(self) -> Data:
         embedding_model: Embeddings = self.embedding_model
         message: Message = self.message
 
@@ -40,7 +40,7 @@ class TextEmbedderComponent(Component):
         text_content = message.text
 
         # Generate embeddings using the provided embedding model
-        embeddings = embedding_model.embed_documents([text_content])
+        embeddings = await embedding_model.aembed_documents([text_content])
 
         # Assuming the embedding model returns a list of embeddings, we take the first one
         embedding_vector = embeddings[0] if embeddings else []
