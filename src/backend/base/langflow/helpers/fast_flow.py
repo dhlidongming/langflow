@@ -31,14 +31,13 @@ async def load_flow_fast(
 
     with session_scope() as session:
         graph_data = flow.data if (flow := session.get(Flow, flow_id)) else None
-        flow_update_time = str(flow.updated_at)
     if not graph_data:
         msg = f"Flow {flow_id} not found"
         raise ValueError(msg)
     if tweaks:
         graph_data = process_tweaks(graph_data=graph_data, tweaks=tweaks)
 
-    graph = FastGraph.from_payload(graph_data, flow_id=flow_id, user_id=user_id, flow_update_time=flow_update_time)
+    graph = FastGraph.from_payload(graph_data, flow_id=flow_id, user_id=user_id)
     return graph
 
 

@@ -46,10 +46,9 @@ async def simple_run_flow(
         user_id = api_key_user.id if api_key_user else None
         flow_id_str = str(flow.id)
 
-        flow_update_time = str(flow.updated_at)
         graph_data = flow.data.copy()
         graph_data = process_tweaks(graph_data, input_request.tweaks or {}, stream=stream)
-        graph = FastGraph.from_payload(graph_data, flow_id=flow_id_str, user_id=str(user_id), flow_name=flow.name, flow_update_time=flow_update_time)
+        graph = FastGraph.from_payload(graph_data, flow_id=flow_id_str, user_id=str(user_id), flow_name=flow.name)
         inputs = [
             InputValueRequest(components=[], input_value=input_request.input_value, type=input_request.input_type)
         ]
