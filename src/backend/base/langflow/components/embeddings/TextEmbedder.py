@@ -31,25 +31,13 @@ class TextEmbedderComponent(Component):
         MessageInput(
             name="batch_message",
             display_name="批量数据",
-            info='要批量嵌入的数据，格式为base64字符串。',
+            info='要批量嵌入的数据，格式为["abc", "edf", ...]的json字符串。',
         ),
     ]
 
     outputs = [
         Output(display_name="嵌入数据", name="embeddings", method="generate_embeddings"),
     ]
-
-    def base64_to_array(self, base64_str):
-        # 使用 Base64 解码字符串得到字节数据
-        byte_data = base64.b64decode(base64_str)
-
-        # 将字节数据解码为字符串
-        combined_string = byte_data.decode('utf-8')
-
-        # 使用之前用来合并字符串的分隔符拆分字符串
-        array = combined_string.split(',')
-
-        return array
 
     async def generate_embeddings(self) -> Data:
         embedding_model: Embeddings = self.embedding_model
@@ -76,7 +64,7 @@ class TextEmbedderComponent(Component):
 
             self.status = {"text": text_content, "embeddings": embedding_vector}
         elif text_content_batch:
-            text_content_batch = self.base64_to_array(text_content_batch)
+            text_content_batch = json.loads(text_content_batch)
 
             # Generate embeddings using the provided embedding model
             embeddings = await embedding_model.aembed_documents(text_content_batch)
