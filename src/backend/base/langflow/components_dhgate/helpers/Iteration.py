@@ -9,7 +9,7 @@ from langflow.graph.graph.base import Graph
 from langflow.graph.graph.fast_graph import FastGraph
 from langflow.graph.vertex.base import Vertex
 from langflow.helpers.flow import get_flow_inputs
-from langflow.io import DropdownInput, Output, DataInput, StrInput, BoolInput
+from langflow.io import DropdownInput, Output, DataInput, StrInput, BoolInput, IntInput
 from langflow.schema import Data, dotdict
 
 
@@ -87,6 +87,11 @@ class IterationFlowComponent(Component):
             display_name="是否异步循环",
             value=True,
         ),
+        IntInput(
+            name="batch_size",
+            display_name="执行任务的批次",
+            value=5,
+        ),
     ]
 
     outputs = [Output(name="outputs", display_name="Outputs", method="generate_results")]
@@ -98,38 +103,39 @@ class IterationFlowComponent(Component):
         flow_inputs = self.get_inputs(graph)
         result_data = []
 
-        # 收集所有的任务
-        tasks = []
-        for d in self.input_data:
-            data = d.data
-            tweaks: dict = {}
-            for display_key, flow_field_real in flow_inputs.items():
-                [node, name] = flow_field_real.split("|")
-                if node not in tweaks.keys():
-                    tweaks[node] = {}
-                tweaks[node][name] = data[display_key]
+        for i in range(0, len(self.input_data), self.batch_size):
+            task_data = self.input_data[i: i + self.batch_size]
+            tasks = []
+            for d in task_data:
+                data = d.data
+                tweaks: dict = {}
+                for display_key, flow_field_real in flow_inputs.items():
+                    [node, name] = flow_field_real.split("|")
+                    if node not in tweaks.keys():
+                        tweaks[node] = {}
+                    tweaks[node][name] = data[display_key]
 
-            tasks.append(self.fast_run_flow(
-                tweaks=tweaks,
-                flow_name=flow_name,
-                output_type="all",
-            ))
+                tasks.append(self.fast_run_flow(
+                    tweaks=tweaks,
+                    flow_name=flow_name,
+                    output_type="all",
+                ))
 
-        # 批量执行任务
-        all_run_outputs = await asyncio.gather(*tasks)
+            # 批量执行任务
+            all_run_outputs = await asyncio.gather(*tasks)
 
-        # 处理每个任务的输出
-        for idx, run_outputs in enumerate(all_run_outputs):
-            if not run_outputs:
-                continue
-            run_output = run_outputs[0]
+            # 处理每个任务的输出
+            for idx, run_outputs in enumerate(all_run_outputs):
+                if not run_outputs:
+                    continue
+                run_output = run_outputs[0]
 
-            if run_output is not None:
-                data = self.input_data[idx].data
-                for output in run_output.outputs:
-                    if output:
-                        data['result'] = output.results['message'].data[output.results['message'].text_key]
-                        result_data.append(Data(data=data))
+                if run_output is not None:
+                    data = self.input_data[idx].data
+                    for output in run_output.outputs:
+                        if output:
+                            data['result'] = output.results['message'].data[output.results['message'].text_key]
+                            result_data.append(Data(data=data))
 
         return result_data
 
@@ -139,8 +145,8 @@ class IterationFlowComponent(Component):
         graph = self.get_graph(flow_name)
         flow_inputs = self.get_inputs(graph)
         result_data = []
-        for d in self.input_data:
-            data = d.data
+        for i in range(len(self.input_data)):
+            data = self.input_data[i].data
             tweaks: dict = {}
             for display_key, flow_field_real in flow_inputs.items():
                 [node, name] = flow_field_real.split("|")
@@ -148,12 +154,15 @@ class IterationFlowComponent(Component):
                     tweaks[node] = {}
                 tweaks[node][name] = data[display_key]
 
-            run_outputs = await self.fast_run_flow(
-                graph=graph,
-                tweaks=tweaks,
-                flow_name=flow_name,
-                output_type="all",
-            )
+            try:
+                run_outputs = await self.fast_run_flow(
+                    graph=graph,
+                    tweaks=tweaks,
+                    flow_name=flow_name,
+                    output_type="all",
+                )
+            except Exception as e:
+                raise ValueError(f"idx {i}, tweaks {tweaks}, error {str(e)},")
             if not run_outputs:
                 continue
             run_output = run_outputs[0]
