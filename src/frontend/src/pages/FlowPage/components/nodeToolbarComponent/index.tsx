@@ -11,12 +11,12 @@ import CodeAreaModal from "@/modals/codeAreaModal";
 import { APIClassType } from "@/types/api";
 import _, { cloneDeep } from "lodash";
 import { useEffect, useRef, useState } from "react";
-import { useStore, useUpdateNodeInternals } from "reactflow";
+import { useUpdateNodeInternals } from "reactflow";
 import IconComponent from "../../../../components/genericIconComponent";
 import ShadTooltip from "../../../../components/shadTooltipComponent";
 import {
   Select,
-  SelectContent,
+  SelectContentWithoutPortal,
   SelectItem,
   SelectTrigger,
 } from "../../../../components/ui/select-custom";
@@ -52,6 +52,7 @@ export default function NodeToolbarComponent({
   onCloseAdvancedModal,
   updateNode,
   isOutdated,
+  setOpenShowMoreOptions,
 }: nodeToolbarPropsType): JSX.Element {
   const version = useDarkStore((state) => state.version);
   const [showModalAdvanced, setShowModalAdvanced] = useState(false);
@@ -90,7 +91,7 @@ export default function NodeToolbarComponent({
     updateNodeInternals(data.id);
   }
   function minimize() {
-    if (isMinimal) {
+    if (isMinimal || !showNode) {
       setShowNode((data.showNode ?? true) ? false : true);
       updateNodeInternals(data.id);
       return;
@@ -344,6 +345,10 @@ export default function NodeToolbarComponent({
     (selectTriggerRef.current! as HTMLElement)?.click();
   };
 
+  const handleOpenChange = (open: boolean) => {
+    setOpenShowMoreOptions && setOpenShowMoreOptions(open);
+  };
+
   const [toolMode, setToolMode] = useState(() => {
     // Check if tool mode is explicitly set on the node
     const hasToolModeProperty = data.node?.tool_mode;
@@ -365,30 +370,9 @@ export default function NodeToolbarComponent({
     parameterId: "tool_mode",
   });
 
-  // Use ReactFlow's store selector to get zoom updates
-  const zoom = useStore((state) => state.transform[2]);
-  const [scale, setScale] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (!zoom) return;
-    if (zoom < 0.65) {
-      const newScale = Math.max(zoom * 1.2, 0.4);
-      setScale(newScale);
-    } else {
-      setScale(1);
-    }
-  }, [zoom]);
-
-  if (scale === null) return <></>;
   return (
     <>
-      <div
-        className="noflow nowheel nopan nodelete nodrag"
-        style={{
-          transform: `scale(${scale})`,
-          transformOrigin: "bottom",
-        }}
-      >
+      <div className="noflow nopan nodelete nodrag">
         <div className="toolbar-wrapper">
           {hasCode && (
             <ShadTooltip
@@ -400,7 +384,6 @@ export default function NodeToolbarComponent({
                 />
               }
               side="top"
-              styleClasses="relative bottom-2"
             >
               <Button
                 className="node-toolbar-buttons"
@@ -429,7 +412,6 @@ export default function NodeToolbarComponent({
                 />
               }
               side="top"
-              styleClasses="relative bottom-2"
             >
               <Button
                 className="node-toolbar-buttons"
@@ -527,217 +509,223 @@ export default function NodeToolbarComponent({
               </Button>
             </ShadTooltip>
           )}
-          <ShadTooltip
-            content="Show More"
-            side="top"
-            styleClasses="relative bottom-2"
-          >
-            <Button
-              className="node-toolbar-buttons h-[2rem] w-[2rem]"
-              variant="ghost"
-              onClick={handleButtonClick}
-              size="node-toolbar"
-              data-testid="more-options-modal"
-            >
-              <IconComponent name="MoreHorizontal" className="h-4 w-4" />
-            </Button>
-          </ShadTooltip>
-        </div>
 
-        <Select onValueChange={handleSelectChange} value={selectedValue!}>
-          <SelectTrigger ref={selectTriggerRef}>
-            <></>
-          </SelectTrigger>
-          <SelectContent
-            className="relative min-w-[14rem] bg-background"
-            style={{ transform: `scale(${scale})`, transformOrigin: "top" }}
+          <Select
+            onValueChange={handleSelectChange}
+            value={selectedValue!}
+            onOpenChange={handleOpenChange}
           >
-            {hasCode && (
-              <SelectItem value={"code"}>
+            <SelectTrigger className="w-62">
+              <ShadTooltip content="Show More" side="top">
+                <div>
+                  <Button
+                    className="node-toolbar-buttons h-[2rem] w-[2rem]"
+                    variant="ghost"
+                    onClick={handleButtonClick}
+                    size="node-toolbar"
+                    data-testid="more-options-modal"
+                  >
+                    <IconComponent name="MoreHorizontal" className="h-4 w-4" />
+                  </Button>
+                </div>
+              </ShadTooltip>
+            </SelectTrigger>
+            <SelectContentWithoutPortal
+              className={"relative top-1 w-56 bg-background"}
+            >
+              {hasCode && (
+                <SelectItem value={"code"}>
+                  <ToolbarSelectItem
+                    shortcut={
+                      shortcuts.find((obj) => obj.name === "代码")?.shortcut!
+                    }
+                    value={"代码"}
+                    icon={"Code"}
+                    dataTestId="code-button-modal"
+                  />
+                </SelectItem>
+              )}
+              {nodeLength > 0 && (
+                <SelectItem value={nodeLength === 0 ? "disabled" : "advanced"}>
+                  <ToolbarSelectItem
+                    shortcut={
+                      shortcuts.find((obj) => obj.name === "高级设置")
+                        ?.shortcut!
+                    }
+                    value={"高级设置"}
+                    icon={"SlidersHorizontal"}
+                    dataTestId="advanced-button-modal"
+                  />
+                </SelectItem>
+              )}
+              <SelectItem value={"save"}>
                 <ToolbarSelectItem
                   shortcut={
-                    shortcuts.find((obj) => obj.name === "代码")?.shortcut!
-                  }
-                  value={"代码"}
-                  icon={"Code"}
-                  dataTestId="code-button-modal"
-                />
-              </SelectItem>
-            )}
-            {nodeLength > 0 && (
-              <SelectItem value={nodeLength === 0 ? "disabled" : "advanced"}>
-                <ToolbarSelectItem
-                  shortcut={
-                    shortcuts.find((obj) => obj.name === "高级设置")
+                    shortcuts.find((obj) => obj.name === "保存组件")
                       ?.shortcut!
                   }
-                  value={"高级设置"}
-                  icon={"SlidersHorizontal"}
-                  dataTestId="advanced-button-modal"
+                  value={"保存组件"}
+                  icon={"SaveAll"}
+                  dataTestId="save-button-modal"
                 />
               </SelectItem>
-            )}
-            <SelectItem value={"save"}>
-              <ToolbarSelectItem
-                shortcut={
-                  shortcuts.find((obj) => obj.name === "保存组件")
-                    ?.shortcut!
-                }
-                value={"保存组件"}
-                icon={"SaveAll"}
-                dataTestId="save-button-modal"
-              />
-            </SelectItem>
-            <SelectItem value={"duplicate"}>
-              <ToolbarSelectItem
-                shortcut={
-                  shortcuts.find((obj) => obj.name === "复制副本")?.shortcut!
-                }
-                value={"复制副本"}
-                icon={"Copy"}
-                dataTestId="copy-button-modal"
-              />
-            </SelectItem>
-            <SelectItem value={"copy"}>
-              <ToolbarSelectItem
-                shortcut={
-                  shortcuts.find((obj) => obj.name === "复制")?.shortcut!
-                }
-                value={"复制"}
-                icon={"Clipboard"}
-                dataTestId="copy-button-modal"
-              />
-            </SelectItem>
-            {isOutdated && (
-              <SelectItem value={"update"}>
+              <SelectItem value={"duplicate"}>
                 <ToolbarSelectItem
                   shortcut={
-                    shortcuts.find((obj) => obj.name === "更新")?.shortcut!
+                    shortcuts.find((obj) => obj.name === "复制副本")?.shortcut!
                   }
-                  value={"更新"}
-                  icon={"RefreshCcwDot"}
-                  dataTestId="update-button-modal"
+                  value={"复制副本"}
+                  icon={"Copy"}
+                  dataTestId="copy-button-modal"
                 />
               </SelectItem>
-            )}
-            {hasStore && (
-              <SelectItem value={"Share"} disabled={!hasApiKey || !validApiKey}>
+              <SelectItem value={"copy"}>
                 <ToolbarSelectItem
                   shortcut={
-                    shortcuts.find((obj) => obj.name === "共享组件")
-                      ?.shortcut!
+                    shortcuts.find((obj) => obj.name === "复制")?.shortcut!
                   }
-                  value={"共享组件"}
-                  icon={"Share3"}
-                  dataTestId="share-button-modal"
+                  value={"复制"}
+                  icon={"Clipboard"}
+                  dataTestId="copy-button-modal"
                 />
               </SelectItem>
-            )}
+              {isOutdated && (
+                <SelectItem value={"update"}>
+                  <ToolbarSelectItem
+                    shortcut={
+                      shortcuts.find((obj) => obj.name === "更新")?.shortcut!
+                    }
+                    value={"更新"}
+                    icon={"RefreshCcwDot"}
+                    dataTestId="update-button-modal"
+                  />
+                </SelectItem>
+              )}
+              {hasStore && (
+                <SelectItem
+                  value={"Share"}
+                  disabled={!hasApiKey || !validApiKey}
+                >
+                  <ToolbarSelectItem
+                    shortcut={
+                      shortcuts.find((obj) => obj.name === "共享组件")
+                        ?.shortcut!
+                    }
+                    value={"共享组件"}
+                    icon={"Share3"}
+                    dataTestId="share-button-modal"
+                  />
+                </SelectItem>
+              )}
 
-            <SelectItem
-              value={"documentation"}
-              disabled={data.node?.documentation === ""}
-            >
-              <ToolbarSelectItem
-                shortcut={
-                  shortcuts.find((obj) => obj.name === "文档")?.shortcut!
-                }
-                value={"文档"}
-                icon={"FileText"}
-                dataTestId="docs-button-modal"
-              />
-            </SelectItem>
-            {isMinimal && (
               <SelectItem
-                value={"show"}
-                data-testid={`${showNode ? "minimize" : "expand"}-button-modal`}
+                value={"documentation"}
+                disabled={data.node?.documentation === ""}
               >
                 <ToolbarSelectItem
                   shortcut={
-                    shortcuts.find((obj) => obj.name === "最小化")?.shortcut!
+                    shortcuts.find((obj) => obj.name === "文档")?.shortcut!
                   }
-                  value={showNode ? "最小化" : "Expand"}
-                  icon={showNode ? "Minimize2" : "Maximize2"}
-                  dataTestId="minimize-button-modal"
+                  value={"文档"}
+                  icon={"FileText"}
+                  dataTestId="docs-button-modal"
                 />
               </SelectItem>
-            )}
-            {isGroup && (
-              <SelectItem value="ungroup">
-                <ToolbarSelectItem
-                  shortcut={
-                    shortcuts.find((obj) => obj.name === "组合")?.shortcut!
-                  }
-                  value={"取消组合"}
-                  icon={"Ungroup"}
-                  dataTestId="group-button-modal"
-                />
-              </SelectItem>
-            )}
-            <SelectItem value="freeze">
-              <ToolbarSelectItem
-                shortcut={
-                  shortcuts.find((obj) => obj.name === "冻结")?.shortcut!
-                }
-                value={"冻结"}
-                icon={"Snowflake"}
-                dataTestId="freeze-button"
-                style={`${frozen ? " text-ice" : ""} transition-all`}
-              />
-            </SelectItem>
-            <SelectItem value="freezeAll">
-              <ToolbarSelectItem
-                shortcut={
-                  shortcuts.find((obj) => obj.name === "冻结路径")?.shortcut!
-                }
-                value={"冻结路径"}
-                icon={"FreezeAll"}
-                dataTestId="freeze-path-button"
-                style={`${frozen ? " text-ice" : ""} transition-all`}
-              />
-            </SelectItem>
-            <SelectItem value="Download">
-              <ToolbarSelectItem
-                shortcut={
-                  shortcuts.find((obj) => obj.name === "下载")?.shortcut!
-                }
-                value={"下载"}
-                icon={"Download"}
-                dataTestId="download-button-modal"
-              />
-            </SelectItem>
-            <SelectItem value={"delete"} className="focus:bg-red-400/[.20]">
-              <div className="font-red flex text-status-red">
-                <IconComponent
-                  name="Trash2"
-                  className="relative top-0.5 mr-2 h-4 w-4"
-                />{" "}
-                <span className="">删除</span>{" "}
-                <span
-                  className={`absolute right-2 top-2 flex items-center justify-center rounded-sm px-1 py-[0.2]`}
+              {(isMinimal || !showNode) && (
+                <SelectItem
+                  value={"show"}
+                  data-testid={`${showNode ? "minimize" : "expand"}-button-modal`}
                 >
-                  <IconComponent
-                    name="Delete"
-                    className="h-4 w-4 stroke-2 text-red-400"
-                  ></IconComponent>
-                </span>
-              </div>
-            </SelectItem>
-            {hasToolMode && (
-              <SelectItem value="toolMode">
+                  <ToolbarSelectItem
+                    shortcut={
+                      shortcuts.find((obj) => obj.name === "最小化")
+                        ?.shortcut!
+                    }
+                    value={showNode ? "最小化" : "Expand"}
+                    icon={showNode ? "Minimize2" : "Maximize2"}
+                    dataTestId="minimize-button-modal"
+                  />
+                </SelectItem>
+              )}
+              {isGroup && (
+                <SelectItem value="ungroup">
+                  <ToolbarSelectItem
+                    shortcut={
+                      shortcuts.find((obj) => obj.name === "组合")?.shortcut!
+                    }
+                    value={"取消组合"}
+                    icon={"Ungroup"}
+                    dataTestId="group-button-modal"
+                  />
+                </SelectItem>
+              )}
+              <SelectItem value="freeze">
                 <ToolbarSelectItem
                   shortcut={
-                    shortcuts.find((obj) => obj.name === "Tool Mode")?.shortcut!
+                    shortcuts.find((obj) => obj.name === "冻结")?.shortcut!
                   }
-                  value={"Tool Mode"}
-                  icon={"Hammer"}
-                  dataTestId="tool-mode-button"
-                  style={`${toolMode ? "text-primary" : ""} transition-all`}
+                  value={"冻结"}
+                  icon={"Snowflake"}
+                  dataTestId="freeze-button"
+                  style={`${frozen ? " text-ice" : ""} transition-all`}
                 />
               </SelectItem>
-            )}
-          </SelectContent>
-        </Select>
+              <SelectItem value="freezeAll">
+                <ToolbarSelectItem
+                  shortcut={
+                    shortcuts.find((obj) => obj.name === "冻结路径")
+                      ?.shortcut!
+                  }
+                  value={"冻结路径"}
+                  icon={"FreezeAll"}
+                  dataTestId="freeze-path-button"
+                  style={`${frozen ? " text-ice" : ""} transition-all`}
+                />
+              </SelectItem>
+              <SelectItem value="Download">
+                <ToolbarSelectItem
+                  shortcut={
+                    shortcuts.find((obj) => obj.name === "下载")?.shortcut!
+                  }
+                  value={"下载"}
+                  icon={"Download"}
+                  dataTestId="download-button-modal"
+                />
+              </SelectItem>
+              <SelectItem value={"delete"} className="focus:bg-red-400/[.20]">
+                <div className="font-red flex text-status-red">
+                  <IconComponent
+                    name="Trash2"
+                    className="relative top-0.5 mr-2 h-4 w-4"
+                  />{" "}
+                  <span className="">删除</span>{" "}
+                  <span
+                    className={`absolute right-2 top-2 flex items-center justify-center rounded-sm px-1 py-[0.2]`}
+                  >
+                    <IconComponent
+                      name="Delete"
+                      className="h-4 w-4 stroke-2 text-red-400"
+                    ></IconComponent>
+                  </span>
+                </div>
+              </SelectItem>
+              {hasToolMode && (
+                <SelectItem value="toolMode">
+                  <ToolbarSelectItem
+                    shortcut={
+                      shortcuts.find((obj) => obj.name === "Tool Mode")
+                        ?.shortcut!
+                    }
+                    value={"Tool Mode"}
+                    icon={"Hammer"}
+                    dataTestId="tool-mode-button"
+                    style={`${toolMode ? "text-primary" : ""} transition-all`}
+                  />
+                </SelectItem>
+              )}
+            </SelectContentWithoutPortal>
+          </Select>
+        </div>
 
         <ConfirmationModal
           open={showOverrideModal}
@@ -794,9 +782,13 @@ export default function NodeToolbarComponent({
                 open={openModal}
                 setOpen={setOpenModal}
                 dynamic={true}
-                setNodeClass={handleNodeClass}
+                setNodeClass={(apiClassType, type) => {
+                  handleNodeClass(apiClassType, type);
+                  setToolMode(false);
+                }}
                 nodeClass={data.node}
                 value={data.node?.template[name].value ?? ""}
+                componentId={data.id}
               >
                 <></>
               </CodeAreaModal>

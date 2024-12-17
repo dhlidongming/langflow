@@ -23,7 +23,6 @@ class CalculatorToolComponent(LCToolComponent):
             name="expression",
             display_name="表达式",
             info="要评估的算术表达式 (例如，'4*4*(33/22)+12-20')。",
-            tool_mode=True,
         ),
     ]
 
