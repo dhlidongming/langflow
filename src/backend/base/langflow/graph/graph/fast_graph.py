@@ -3,7 +3,7 @@ import uuid
 from collections import deque
 
 from langflow.events.event_manager import EventManager
-from langflow.exceptions.component import ComponentBuildException
+from langflow.exceptions.component import ComponentBuildError
 from langflow.graph.graph.base import Graph
 from langflow.graph.graph.schema import VertexBuildResult
 from langflow.graph.vertex.schema import NodeData
@@ -106,7 +106,7 @@ class FastGraph(Graph):
                 #     await set_cache(key=vertex.id, data=vertex_dict)
 
         except Exception as exc:
-            if not isinstance(exc, ComponentBuildException):
+            if not isinstance(exc, ComponentBuildError):
                 logger.exception("Error building Component")
             raise
 

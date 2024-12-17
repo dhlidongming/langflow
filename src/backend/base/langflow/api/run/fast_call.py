@@ -12,7 +12,7 @@ from langflow.api.v1.schemas import (
     RunResponse,
     SimplifiedAPIRequest,
 )
-from langflow.exceptions.api import APIException, InvalidChatInputException
+from langflow.exceptions.api import APIException, InvalidChatInputError
 from langflow.graph.graph.fast_graph import FastGraph
 from langflow.graph.schema import RunOutputs, InterfaceComponentTypes
 from langflow.helpers.flow import get_flow_by_id_or_endpoint_name
@@ -199,7 +199,7 @@ async def simplified_run_flow(
         if "not found" in str(exc):
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
         raise APIException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, exception=exc, flow=flow) from exc
-    except InvalidChatInputException as exc:
+    except InvalidChatInputError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     except Exception as exc:
         background_tasks.add_task(

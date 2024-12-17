@@ -177,6 +177,6 @@ async def get_transactions(
             .where(TransactionTable.flow_id == flow_id)
             .order_by(col(TransactionTable.timestamp))
         )
-        return paginate(session, stmt, params=params)
+        return await paginate(session, stmt, params=params)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)) from e
