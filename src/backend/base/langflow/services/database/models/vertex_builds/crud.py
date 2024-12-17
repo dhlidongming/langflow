@@ -1,14 +1,25 @@
 from uuid import UUID
 
 from sqlalchemy.exc import IntegrityError
-from sqlmodel import Session, col, delete, select
+from sqlmodel import Session, col, delete, select, func
 
 from langflow.services.database.models.vertex_builds.model import VertexBuildBase, VertexBuildTable
 
 
 def get_vertex_builds_by_flow_id(db: Session, flow_id: UUID, limit: int | None = 1000) -> list[VertexBuildTable]:
+    subquery = (
+        select(
+            VertexBuildTable.id,
+            func.max(VertexBuildTable.timestamp).label("max_timestamp")
+        )
+        .where(VertexBuildTable.flow_id == flow_id)
+        .group_by(VertexBuildTable.id)
+        .subquery()
+    )
     stmt = (
         select(VertexBuildTable)
+        .join(subquery,
+              (VertexBuildTable.id == subquery.c.id) & (VertexBuildTable.timestamp == subquery.c.max_timestamp))
         .where(VertexBuildTable.flow_id == flow_id)
         .order_by(col(VertexBuildTable.timestamp))
         .limit(limit)
