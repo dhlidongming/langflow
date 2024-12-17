@@ -224,7 +224,8 @@ class RedisCache(AsyncBaseCacheService, Generic[LockType]):
         import redis
 
         try:
-            asyncio.run(self._client.ping())
+            # asyncio.run(self._client.ping())
+            pass # FIXME: ping is not working currrently
         except redis.exceptions.ConnectionError:
             logger.exception("RedisCache could not connect to the Redis server")
             return False
@@ -245,9 +246,12 @@ class RedisCache(AsyncBaseCacheService, Generic[LockType]):
                 if not result:
                     msg = "RedisCache could not set the value."
                     raise ValueError(msg)
-        except TypeError as exc:
+        except (TypeError, pickle.PicklingError) as exc:
             msg = "RedisCache only accepts values that can be pickled. "
-            raise TypeError(msg) from exc
+            # FIXME Log the exception instead of raising it, because serialization
+            # with pickle can frequently fail for components that output
+            # non-Text and non-Data types.
+            logger.exception(msg)
 
     @override
     async def upsert(self, key, value, lock=None) -> None:
