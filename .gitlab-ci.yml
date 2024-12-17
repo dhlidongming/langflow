@@ -46,8 +46,6 @@ docker-build-push:
     - /kaniko/executor
       --snapshotMode=redo
       --compressed-caching=false
-      --build-arg http_proxy=http://172.19.200.88:1080
-      --build-arg https_proxy=http://172.19.200.88:1080
       --context "${CI_PROJECT_DIR}"
       --dockerfile "${CI_PROJECT_DIR}/Dockerfile"
       --destination "$HARBOR_REGISTRY/$NAMESPACE/$APP_NAME:$CI_PIPELINE_IID"

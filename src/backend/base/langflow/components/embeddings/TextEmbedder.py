@@ -1,3 +1,5 @@
+import json
+import base64
 from typing import TYPE_CHECKING
 
 from langflow.custom import Component
@@ -26,27 +28,54 @@ class TextEmbedderComponent(Component):
             display_name="消息",
             info="要生成嵌入的消息。",
         ),
+        MessageInput(
+            name="batch_message",
+            display_name="批量数据",
+            info='要批量嵌入的数据，格式为["abc", "edf", ...]的json字符串。',
+        ),
     ]
 
     outputs = [
         Output(display_name="嵌入数据", name="embeddings", method="generate_embeddings"),
     ]
 
-    def generate_embeddings(self) -> Data:
+    async def generate_embeddings(self) -> Data:
         embedding_model: Embeddings = self.embedding_model
         message: Message = self.message
 
         # Extract the text content from the message
         text_content = message.text
 
-        # Generate embeddings using the provided embedding model
-        embeddings = embedding_model.embed_documents([text_content])
+        batch_message: Message = self.batch_message
+        text_content_batch = batch_message.text
 
-        # Assuming the embedding model returns a list of embeddings, we take the first one
-        embedding_vector = embeddings[0] if embeddings else []
+        if text_content != '' and text_content_batch != '':
+            raise ValueError("不要同时传入单条文本和批量文本")
 
-        # Create a Data object to encapsulate the results
-        result_data = Data(data={"text": text_content, "embeddings": embedding_vector})
+        if text_content:
+            # Generate embeddings using the provided embedding model
+            embeddings = await embedding_model.aembed_documents([text_content])
 
-        self.status = {"text": text_content, "embeddings": embedding_vector}
+            # Assuming the embedding model returns a list of embeddings, we take the first one
+            embedding_vector = embeddings[0] if embeddings else []
+
+            # Create a Data object to encapsulate the results
+            result_data = Data(data={"text": text_content, "embeddings": embedding_vector})
+
+            self.status = {"text": text_content, "embeddings": embedding_vector}
+        elif text_content_batch:
+            text_content_batch = json.loads(text_content_batch)
+
+            # Generate embeddings using the provided embedding model
+            embeddings = await embedding_model.aembed_documents(text_content_batch)
+
+            # Assuming the embedding model returns a list of embeddings, we take the first one
+            embedding_vector = embeddings if embeddings else [[]]
+
+            # Create a Data object to encapsulate the results
+            result_data = [Data(data={"text": t, "embeddings": e}) for t, e in zip(text_content_batch, embedding_vector)]
+
+            self.status = result_data
+        else:
+            raise ValueError("必须传入单条文本或批量文本")
         return result_data

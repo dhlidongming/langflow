@@ -10,6 +10,7 @@ from langchain_core.documents import Document
 from pydantic import BaseModel
 
 from langflow.custom.custom_component.base_component import BaseComponent
+from langflow.helpers.fast_flow import fast_run_flow
 from langflow.helpers.flow import list_flows, load_flow, run_flow
 from langflow.schema import Data
 from langflow.services.deps import get_storage_service, get_variable_service, session_scope
@@ -488,6 +489,26 @@ class CustomComponent(BaseComponent):
         tweaks: dict | None = None,
     ) -> Any:
         return await run_flow(
+            inputs=inputs,
+            output_type=output_type,
+            flow_id=flow_id,
+            flow_name=flow_name,
+            tweaks=tweaks,
+            user_id=str(self.user_id),
+            run_id=self.graph.run_id,
+        )
+
+    async def fast_run_flow(
+        self,
+        graph: Graph | None = None,
+        inputs: dict | list[dict] | None = None,
+        flow_id: str | None = None,
+        flow_name: str | None = None,
+        output_type: str | None = "chat",
+        tweaks: dict | None = None,
+    ) -> Any:
+        return await fast_run_flow(
+            graph=graph,
             inputs=inputs,
             output_type=output_type,
             flow_id=flow_id,

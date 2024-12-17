@@ -14,6 +14,7 @@ class TextInputComponent(TextComponent):
             name="input_value",
             display_name="文本",
             info="要作为输入传递的文本。",
+            required=True,
         ),
     ]
     outputs = [

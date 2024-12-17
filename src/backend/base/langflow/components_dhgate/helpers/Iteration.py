@@ -1,13 +1,15 @@
 from typing import Any
 
+import asyncio
 from loguru import logger
 
 from langflow.base.flow_processing.utils import build_data_from_result_data
 from langflow.custom import Component
 from langflow.graph.graph.base import Graph
+from langflow.graph.graph.fast_graph import FastGraph
 from langflow.graph.vertex.base import Vertex
 from langflow.helpers.flow import get_flow_inputs
-from langflow.io import DropdownInput, Output, DataInput, StrInput
+from langflow.io import DropdownInput, Output, DataInput, StrInput, BoolInput, IntInput
 from langflow.schema import Data, dotdict
 
 
@@ -35,16 +37,12 @@ class IterationFlowComponent(Component):
             if key not in [x.name for x in self.inputs] + ["code", "_type", "get_final_results_only"]:
                 del build_config[key]
         if field_value is not None and field_value != "" and field_name == "flow_name":
-            build_config["input_data"]['info'] = f"包含字段：{list(self.get_inputs(field_value).keys())}"
+            build_config["input_data"]['info'] = f"包含字段：{list(self.get_inputs(self.get_graph(field_value)).keys())}"
 
         return build_config
 
-    def get_inputs(self, flow_name):
+    def get_inputs(self, graph):
         try:
-            flow_data = self.get_flow(flow_name)
-            if not flow_data:
-                raise ValueError(f"Flow {flow_name} not found.")
-            graph = Graph.from_payload(flow_data.data["data"])
             # Get all inputs from the graph
             inputs_vertex = get_flow_inputs(graph)
 
@@ -60,6 +58,17 @@ class IterationFlowComponent(Component):
                         filed_dict[field_name] = vertex.id + "|" + inp
             return filed_dict
         except Exception as e:
+            logger.error(f"Error getting flow {graph.flow_name}: {str(e)}")
+            raise e
+
+    def get_graph(self, flow_name: str) -> Graph:
+        try:
+            flow_data = self.get_flow(flow_name)
+            if not flow_data:
+                raise ValueError(f"Flow {flow_name} not found.")
+            graph = FastGraph.from_payload(flow_data.data["data"], flow_id=flow_data.data["id"], user_id=self.user_id)
+            return graph
+        except Exception as e:
             logger.error(f"Error getting flow {flow_name}: {str(e)}")
             raise e
 
@@ -73,16 +82,71 @@ class IterationFlowComponent(Component):
             real_time_refresh=True,
         ),
         DataInput(name="input_data", display_name="输入Data"),
+        BoolInput(
+            name="is_async",
+            display_name="是否异步循环",
+            value=True,
+        ),
+        IntInput(
+            name="batch_size",
+            display_name="执行任务的批次",
+            value=5,
+        ),
     ]
 
     outputs = [Output(name="outputs", display_name="Outputs", method="generate_results")]
 
-    async def generate_results(self) -> list[Data]:
+
+    async def generate_results_async(self) -> list[Data]:
         flow_name = self._attributes.get("flow_name")
-        flow_inputs = self.get_inputs(flow_name)
+        graph = self.get_graph(flow_name)
+        flow_inputs = self.get_inputs(graph)
         result_data = []
-        for d in self.input_data:
-            data = d.data
+
+        for i in range(0, len(self.input_data), self.batch_size):
+            task_data = self.input_data[i: i + self.batch_size]
+            tasks = []
+            for d in task_data:
+                data = d.data
+                tweaks: dict = {}
+                for display_key, flow_field_real in flow_inputs.items():
+                    [node, name] = flow_field_real.split("|")
+                    if node not in tweaks.keys():
+                        tweaks[node] = {}
+                    tweaks[node][name] = data[display_key]
+
+                tasks.append(self.fast_run_flow(
+                    tweaks=tweaks,
+                    flow_name=flow_name,
+                    output_type="all",
+                ))
+
+            # 批量执行任务
+            all_run_outputs = await asyncio.gather(*tasks)
+
+            # 处理每个任务的输出
+            for idx, run_outputs in enumerate(all_run_outputs):
+                if not run_outputs:
+                    continue
+                run_output = run_outputs[0]
+
+                if run_output is not None:
+                    data = self.input_data[idx].data
+                    for output in run_output.outputs:
+                        if output:
+                            data['result'] = output.results['message'].data[output.results['message'].text_key]
+                            result_data.append(Data(data=data))
+
+        return result_data
+
+
+    async def generate_results_sync(self) -> list[Data]:
+        flow_name = self._attributes.get("flow_name")
+        graph = self.get_graph(flow_name)
+        flow_inputs = self.get_inputs(graph)
+        result_data = []
+        for i in range(len(self.input_data)):
+            data = self.input_data[i].data
             tweaks: dict = {}
             for display_key, flow_field_real in flow_inputs.items():
                 [node, name] = flow_field_real.split("|")
@@ -90,11 +154,15 @@ class IterationFlowComponent(Component):
                     tweaks[node] = {}
                 tweaks[node][name] = data[display_key]
 
-            run_outputs = await self.run_flow(
-                tweaks=tweaks,
-                flow_name=flow_name,
-                output_type="all",
-            )
+            try:
+                run_outputs = await self.fast_run_flow(
+                    graph=graph,
+                    tweaks=tweaks,
+                    flow_name=flow_name,
+                    output_type="all",
+                )
+            except Exception as e:
+                raise ValueError(f"idx {i}, tweaks {tweaks}, error {str(e)},")
             if not run_outputs:
                 continue
             run_output = run_outputs[0]
@@ -105,3 +173,9 @@ class IterationFlowComponent(Component):
                         data['result'] = output.results['message'].data[output.results['message'].text_key]
                         result_data.append(Data(data=data))
         return result_data
+
+    async def generate_results(self) -> list[Data]:
+        if self.is_async:
+            return await self.generate_results_async()
+        else:
+            return await self.generate_results_sync()
