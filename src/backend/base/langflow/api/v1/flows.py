@@ -47,7 +47,7 @@ async def _new_flow(
     session: AsyncSession,
     flow: FlowCreate,
     user_id: UUID,
-    current_user: User = Depends(get_current_active_user),
+    current_user: CurrentActiveUser,
 ):
     try:
         """Create a new flow."""
@@ -60,10 +60,10 @@ async def _new_flow(
 
             if (await session.exec(select(Flow).where(Flow.name == flow.name).where(
                     (Flow.user_id == current_user.id) | (Flow.user_id == public_user_id)))).first():
-                flows = session.exec(
+                flows = (await session.exec(
                     select(Flow).where(Flow.name.like(f"{flow.name} (%")).where(
                         (Flow.user_id == current_user.id) | (Flow.user_id == public_user_id))  # type: ignore[attr-defined]
-                ).all()
+                )).all()
                 if flows:
                     extract_number = re.compile(r"\((\d+)\)$")
                     numbers = []
@@ -77,11 +77,11 @@ async def _new_flow(
                     flow.name = f"{flow.name} (1)"
             if (flow.endpoint_name and (await session.exec(select(Flow).where(Flow.endpoint_name == flow.endpoint_name).where(
                     (Flow.user_id == current_user.id) | (Flow.user_id == public_user_id)))).first()):
-                flows = session.exec(
+                flows = (await session.exec(
                     select(Flow)
                     .where(Flow.endpoint_name.like(f"{flow.endpoint_name}-%"))  # type: ignore[union-attr]
                     .where((Flow.user_id == current_user.id) | (Flow.user_id == public_user_id))
-                ).all()
+                )).all()
                 if flows:
                     numbers = [int(flow.endpoint_name.split("-")[-1]) for flow in flows]
                     flow.endpoint_name = f"{flow.endpoint_name}-{max(numbers) + 1}"
@@ -106,8 +106,6 @@ async def _new_flow(
                     db_flow.user_id = public_user_id
 
             session.add(db_flow)
-            session.commit()
-            session.refresh(db_flow)
 
             return db_flow
 
@@ -189,7 +187,7 @@ async def create_flow(
     current_user: CurrentActiveUser,
 ):
     try:
-        db_flow = await _new_flow(session=session, flow=flow, user_id=current_user.id)
+        db_flow = await _new_flow(session=session, flow=flow, user_id=current_user.id, current_user=current_user)
         await session.commit()
         await session.refresh(db_flow)
     except Exception as e:
@@ -461,7 +459,7 @@ async def upload_file(
         flow.user_id = current_user.id
         if folder_id:
             flow.folder_id = folder_id
-        response = await _new_flow(session=session, flow=flow, user_id=current_user.id)
+        response = await _new_flow(session=session, flow=flow, user_id=current_user.id, current_user=current_user)
         response_list.append(response)
 
     try:
