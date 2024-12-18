@@ -45,34 +45,38 @@ class DirectoryReader:
         self.compress_code_field = compress_code_field
 
         self.exclude_files = {
-            'agents': [],
+            'agents': ['agent.py'],
             'assemblyai': ['*'],
-            'data': ['Directory.py', 'File.py', 'GoogleDrive.py', 'Gmail.py', 'GoogleDriveSearch.py', 'APIRequest.py'],
-            'documentloaders': ['Confluence.py', 'Unstructured.py'],
-            'embeddings': ['AIMLEmbeddings.py', 'AmazonBedrockEmbeddings.py', 'AstraVectorize.py',
-                           'AzureOpenAIEmbeddings.py', 'CohereEmbeddings.py', 'GoogleGenerativeAIEmbeddings.py',
-                           'HuggingFaceInferenceAPIEmbeddings.py', 'MistalAIEmbeddings.py', 'NVIDIAEmbeddings.py',
-                           'OllamaEmbeddings.py', 'OpenAIEmbeddings.py', 'VertexAIEmbeddings.py'],
+            'data': ['api_request.py', 'directory.py', 'file.py'],
+            'confluence': ['*'],
+            'firecrawl': ['*'],
+            'google': ['*'],
+            'composio': ['*'],
+            'notdiamond': ['*'],
+            'cohere': ['*'],
+            'nvidia': ['*'],
+            'unstructured': ['*'],
+            'embeddings': ['*'],
+            'processing': ['merge_data.py', 'update_data.py', 'create_data.py'],
             'helpers': ["MergeData.py", 'StoreMessage.py'],
             'langchain_utilities': ['*'],
             'memories': ['*'],
             'models': ['*'],
             'Notion': ['*'],
             'prompts': ['LangChainHubPrompt.py'],
-            'retrievers': ['AmazonKendra.py', 'CohereRerank.py', 'MetalRetriever.py', 'NvidiaRerank.py',
-                           'VectaraSelfQueryRetriver.py', 'MultiQueryRetriever.py', 'VectorStoreRetriever.py'],
-            'toolkits': ['ComposioAPI.py', 'Metaphor.py'],
-            'tools': ['BingSearchAPI.py', 'DuckDuckGoSearchRun.py', 'GleanSearchAPI.py', 'GoogleSearchAPI.py',
-                      'GoogleSerperAPI.py', 'RetrieverTool.py', 'SearchAPI.py', 'SearXNGTool.py', 'SerpAPI.py',
-                      'TavilyAISearch.py', 'WolframAlphaAPI.py', 'YfinanceTool.py', 'AstraDBCQLTool.py',
-                      'AstraDBTool.py'],
+            'retrievers': ['amazon_kendra.py', 'metal.py', 'multi_query.py'],
+            'toolkits': ['Metaphor.py'],
+            'tools': ['bing_search_api.py', 'duck_duck_go_search_run.py', 'glean_search_api.py', 'google_search_api.py',
+                      'google_serper_api.py', 'retriever.py', 'search_api.py', 'searxng.py', 'serp_api.py',
+                      'tavily_search.py', 'wolfram_alpha_api.py', 'yahoo_finance.py', 'astradb_cql.py',
+                      'astradb.py', 'youtube_transcripts.py', 'exa_search.py', 'wikidata_api.py'],
             'astra_assistants': ['*'],
             'vectorstores': ['*'],
-            'prototypes': ['CreateData.py', 'FlowTool.py', 'Listen.py', 'Notify.py',
-                           'UpdateData.py', 'ConditionalRouter.py']
+            'logic': ['listen.py', 'notify.py', 'flow_tool.py', 'conditional_router.py'],
+            'prototypes': []
         }
         self.include_files = {
-            'vectorstores': []
+            'embeddings': ['similarity.py', 'text_embedder.py']
         }
 
     def get_safe_path(self):
