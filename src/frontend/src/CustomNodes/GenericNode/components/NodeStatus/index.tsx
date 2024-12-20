@@ -185,9 +185,9 @@ export default function NodeStatus({
 
   const getTooltipContent = () => {
     if (BuildStatus.BUILDING === buildStatus && isHovered) {
-      return "Stop build";
+      return "停止构建";
     }
-    return "Run component";
+    return "运行组件";
   };
 
   return (
@@ -225,7 +225,7 @@ export default function NodeStatus({
                       </div>
                     )}
                     <div className="flex items-center text-secondary-foreground">
-                      <div>Duration:</div>
+                      <div>耗时:</div>
                       <div className="ml-1">
                         {validationStatus?.data.duration}
                       </div>

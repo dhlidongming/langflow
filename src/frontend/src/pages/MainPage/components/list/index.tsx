@@ -83,13 +83,13 @@ const ListComponent = ({ flowData }: { flowData: FlowType }) => {
     deleteFlow({ id: [flowData.id] })
       .then(() => {
         setSuccessData({
-          title: "Selected items deleted successfully",
+          title: "所选项目已成功删除",
         });
       })
       .catch(() => {
         setErrorData({
-          title: "Error deleting items",
-          list: ["Please try again"],
+          title: "删除项目时出错",
+          list: ["请再试一次"],
         });
       });
   };
@@ -142,7 +142,7 @@ const ListComponent = ({ flowData }: { flowData: FlowType }) => {
                 <span className="truncate">{flowData.name}</span>
               </div>
               <div className="item-baseline flex text-xs text-muted-foreground">
-                Edited {timeElapsed(flowData.updated_at)} ago
+                编辑于 {timeElapsed(flowData.updated_at)} 前
               </div>
             </div>
             <div className="overflow-hidden text-sm text-primary">

@@ -30,7 +30,7 @@ export function EditMessageButton({
 
   return (
     <div className="flex items-center rounded-md border border-border bg-background">
-      <ShadTooltip styleClasses="z-50" content="Edit message" side="top">
+      <ShadTooltip styleClasses="z-50" content="编辑消息" side="top">
         <div className="p-1">
           <Button
             variant="ghost"
@@ -45,7 +45,7 @@ export function EditMessageButton({
 
       <ShadTooltip
         styleClasses="z-50"
-        content={isCopied ? "Copied!" : "Copy message"}
+        content={isCopied ? "Copied!" : "拷贝消息"}
         side="top"
       >
         <div className="p-1">

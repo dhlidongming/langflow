@@ -8,7 +8,7 @@ export default function FlowRunningSqueleton() {
       <div className="flex items-center">
         <div>
           <TextShimmer className="" duration={1}>
-            Flow running...
+            流程正在运行...
           </TextShimmer>
         </div>
       </div>

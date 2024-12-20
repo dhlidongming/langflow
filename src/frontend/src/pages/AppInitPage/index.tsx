@@ -34,11 +34,11 @@ export function AppInitPage() {
     enabled: typesLoaded,
   });
 
-  useEffect(() => {
-    if (isFetched) {
-      refreshStars();
-    }
-  }, [isFetched]);
+  // useEffect(() => {
+  //   if (isFetched) {
+  //     refreshStars();
+  //   }
+  // }, [isFetched]);
 
   useEffect(() => {
     if (!dark) {

@@ -12,7 +12,7 @@ export default function SettingsPage(): JSX.Element {
   const hasStore = useStoreStore((state) => state.hasStore);
 
   // Hides the General settings if there is nothing to show
-  const showGeneralSettings = ENABLE_PROFILE_ICONS || hasStore || !autoLogin;
+  const showGeneralSettings = ENABLE_PROFILE_ICONS || hasStore || !autoLogin && false;
 
   const sidebarNavItems: {
     href?: string;

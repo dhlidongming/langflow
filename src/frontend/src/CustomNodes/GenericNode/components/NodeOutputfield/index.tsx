@@ -148,8 +148,8 @@ export default function NodeOutputField({
                   disabledOutput
                     ? null
                     : data.node?.outputs![index].hidden
-                      ? "Show output"
-                      : "Hide output"
+                      ? "展示节点"
+                      : "隐藏节点"
                 }
               >
                 <div>
@@ -198,9 +198,9 @@ export default function NodeOutputField({
               content={
                 displayOutputPreview
                   ? unknownOutput
-                    ? "Output can't be displayed"
-                    : "Inspect output"
-                  : "Please build the component first"
+                    ? "无法显示输出"
+                    : "检查输出"
+                  : "请先构建组件"
               }
             >
               <div className="flex">

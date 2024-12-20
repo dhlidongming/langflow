@@ -32,17 +32,17 @@ export default function TemplatesModal({
       ],
     },
     {
-      title: "Use Cases",
+      title: "用例",
       items: [
-        { title: "Assistants", icon: "BotMessageSquare", id: "assistants" },
-        { title: "Classification", icon: "Tags", id: "classification" },
-        { title: "Coding", icon: "TerminalIcon", id: "coding" },
+        { title: "助手", icon: "BotMessageSquare", id: "assistants" },
+        { title: "分类", icon: "Tags", id: "classification" },
+        { title: "编程", icon: "TerminalIcon", id: "coding" },
         {
-          title: "Content Generation",
+          title: "内容生成",
           icon: "Newspaper",
           id: "content-generation",
         },
-        { title: "Q&A", icon: "Database", id: "q-a" },
+        { title: "问答", icon: "Database", id: "q-a" },
         // { title: "Summarization", icon: "Bot", id: "summarization" },
         // { title: "Web Scraping", icon: "CodeXml", id: "web-scraping" },
       ],
@@ -52,7 +52,7 @@ export default function TemplatesModal({
       items: [
         { title: "聊天机器人", icon: "MessagesSquare", id: "chatbots" },
         { title: "RAG", icon: "Database", id: "rag" },
-        { title: "Agent", icon: "Bot", id: "agents" },
+        { title: "智能体", icon: "Bot", id: "agents" },
       ],
     },
   ];

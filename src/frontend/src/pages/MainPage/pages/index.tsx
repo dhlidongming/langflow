@@ -42,14 +42,14 @@ export default function CollectionPage(): JSX.Element {
       {
         onSuccess: () => {
           setSuccessData({
-            title: "Folder deleted successfully.",
+            title: "文件夹删除成功。",
           });
           navigate("/all");
         },
         onError: (err) => {
           console.error(err);
           setErrorData({
-            title: "Error deleting folder.",
+            title: "删除文件夹时出错。",
           });
         },
       },
@@ -79,7 +79,7 @@ export default function CollectionPage(): JSX.Element {
           >
             <CardsWrapComponent
               onFileDrop={handleFileDrop}
-              dragMessage={`Drop your file(s) here`}
+              dragMessage={`将您的文件拖放到此处`}
             >
               {flows?.length !== examples?.length || folders?.length > 1 ? (
                 <Outlet />

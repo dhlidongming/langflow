@@ -7,8 +7,8 @@ import { debounce } from "lodash";
 import { useCallback, useEffect, useState } from "react";
 
 interface HeaderComponentProps {
-  flowType: "flows" | "components";
-  setFlowType: (flowType: "flows" | "components") => void;
+  flowType: "工作流" | "组件";
+  setFlowType: (flowType: "工作流" | "组件") => void;
   view: "list" | "grid";
   setView: (view: "list" | "grid") => void;
   setNewProjectModal: (newProjectModal: boolean) => void;
@@ -72,18 +72,18 @@ const HeaderComponent = ({
         <>
           <div className="flex flex-row-reverse pb-8">
             <div className="w-full border-b dark:border-border" />
-            {["components", "flows"].map((type) => (
+            {["组件", "工作流"].map((type) => (
               <Button
                 key={type}
                 unstyled
                 id={`${type}-btn`}
                 data-testid={`${type}-btn`}
-                onClick={() => setFlowType(type as "flows" | "components")}
+                onClick={() => setFlowType(type as "工作流" | "组件")}
                 className={`border-b ${
                   flowType === type
                     ? "border-b-2 border-foreground text-foreground"
                     : "border-border text-muted-foreground hover:text-foreground"
-                } px-3 pb-2 text-sm`}
+                } w-full sm:w-auto px-10 pb-2 text-sm whitespace-nowrap`}
               >
                 <div className={flowType === type ? "-mb-px" : ""}>
                   {type.charAt(0).toUpperCase() + type.slice(1)}
@@ -98,7 +98,7 @@ const HeaderComponent = ({
                 icon="Search"
                 data-testid="search-store-input"
                 type="text"
-                placeholder={`Search ${flowType}...`}
+                placeholder={`搜索 ${flowType}...`}
                 className="mr-2"
                 value={debouncedSearch}
                 onChange={handleSearch}
@@ -148,7 +148,7 @@ const HeaderComponent = ({
                     className="h-4 w-4"
                   />
                   <span className="hidden whitespace-nowrap font-semibold md:inline">
-                    New Flow
+                    新工作流
                   </span>
                 </Button>
               </ShadTooltip>

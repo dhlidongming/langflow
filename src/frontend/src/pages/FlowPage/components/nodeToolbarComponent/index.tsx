@@ -396,7 +396,7 @@ export default function NodeToolbarComponent({
               >
                 <IconComponent name="Code" className="h-4 w-4" />
 
-                <span className="text-[13px] font-medium">Code</span>
+                <span className="text-[13px] font-medium">代码</span>
               </Button>
             </ShadTooltip>
           )}
@@ -423,7 +423,7 @@ export default function NodeToolbarComponent({
                 size="node-toolbar"
               >
                 <IconComponent name="SlidersHorizontal" className="h-4 w-4" />
-                <span className="text-[13px] font-medium">Controls</span>
+                <span className="text-[13px] font-medium">控制</span>
               </Button>
             </ShadTooltip>
           )}
@@ -461,7 +461,7 @@ export default function NodeToolbarComponent({
                     frozen ? "animate-wiggle text-ice" : "",
                   )}
                 />
-                <span className="text-[13px] font-medium">Freeze Path</span>
+                <span className="text-[13px] font-medium">冻结路径</span>
               </Button>
             </ShadTooltip>
           )}
@@ -496,7 +496,7 @@ export default function NodeToolbarComponent({
                     toolMode ? "text-primary" : "",
                   )}
                 />
-                <span className="text-[13px] font-medium">Tool Mode</span>
+                <span className="text-[13px] font-medium">工具模式</span>
                 <ToggleShadComponent
                   value={toolMode}
                   editNode={false}
@@ -516,7 +516,7 @@ export default function NodeToolbarComponent({
             onOpenChange={handleOpenChange}
           >
             <SelectTrigger className="w-62">
-              <ShadTooltip content="Show More" side="top">
+              <ShadTooltip content="显示更多" side="top">
                 <div>
                   <Button
                     className="node-toolbar-buttons h-[2rem] w-[2rem]"
@@ -716,7 +716,7 @@ export default function NodeToolbarComponent({
                       shortcuts.find((obj) => obj.name === "Tool Mode")
                         ?.shortcut!
                     }
-                    value={"Tool Mode"}
+                    value={"工具模式"}
                     icon={"Hammer"}
                     dataTestId="tool-mode-button"
                     style={`${toolMode ? "text-primary" : ""} transition-all`}

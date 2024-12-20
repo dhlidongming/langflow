@@ -85,9 +85,9 @@ const router = createBrowserRouter(
                     path="flows/"
                     element={
                       ENABLE_HOMEPAGE ? (
-                        <HomePage key="flows" type="flows" />
+                        <HomePage key="flows" type="工作流" />
                       ) : (
-                        <MyCollectionComponent key="flows" type="flows" />
+                        <MyCollectionComponent key="flows" type="工作流" />
                       )
                     }
                   >
@@ -95,9 +95,9 @@ const router = createBrowserRouter(
                       path="folder/:folderId"
                       element={
                         ENABLE_HOMEPAGE ? (
-                          <HomePage key="flows" type="flows" />
+                          <HomePage key="flows" type="工作流" />
                         ) : (
-                          <MyCollectionComponent key="flows" type="flows" />
+                          <MyCollectionComponent key="flows" type="工作流" />
                         )
                       }
                     />
@@ -106,7 +106,7 @@ const router = createBrowserRouter(
                     path="components/"
                     element={
                       ENABLE_HOMEPAGE ? (
-                        <HomePage key="components" type="components" />
+                        <HomePage key="components" type="组件" />
                       ) : (
                         <MyCollectionComponent
                           key="components"
@@ -119,7 +119,7 @@ const router = createBrowserRouter(
                       path="folder/:folderId"
                       element={
                         ENABLE_HOMEPAGE ? (
-                          <HomePage key="components" type="components" />
+                          <HomePage key="components" type="组件" />
                         ) : (
                           <MyCollectionComponent
                             key="components"
@@ -133,7 +133,7 @@ const router = createBrowserRouter(
                     path="all/"
                     element={
                       ENABLE_HOMEPAGE ? (
-                        <HomePage key="flows" type="flows" />
+                        <HomePage key="flows" type="工作流" />
                       ) : (
                         <MyCollectionComponent key="all" type="all" />
                       )
@@ -143,7 +143,7 @@ const router = createBrowserRouter(
                       path="folder/:folderId"
                       element={
                         ENABLE_HOMEPAGE ? (
-                          <HomePage key="flows" type="flows" />
+                          <HomePage key="flows" type="工作流" />
                         ) : (
                           <MyCollectionComponent key="all" type="all" />
                         )

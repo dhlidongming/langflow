@@ -78,18 +78,18 @@ export default function UpdateAllComponents() {
           updateAllNodes(updates);
 
           useAlertStore.getState().setSuccessData({
-            title: `Successfully updated ${updatedCount} component${
-              updatedCount > 1 ? "s" : ""
+            title: `成功更新了 ${updatedCount} 个组件${
+              updatedCount > 1 ? "" : ""
             }`,
           });
         }
       })
       .catch((error) => {
         setErrorData({
-          title: "Error updating components",
+          title: "组件更新错误",
           list: [
-            "There was an error updating the components.",
-            "If the error persists, please report it on our Discord or GitHub.",
+            "更新组件时发生错误。",
+            // "If the error persists, please report it on our Discord or GitHub.",
           ],
         });
         console.error(error);
@@ -115,11 +115,11 @@ export default function UpdateAllComponents() {
           strokeWidth={1.5}
         />
         <span>
-          {componentsToUpdate.length} component
-          {componentsToUpdate.length > 1 ? "s" : ""} are ready to update
+          {componentsToUpdate.length} 个组件
+          {componentsToUpdate.length > 1 ? "" : ""}准备更新
         </span>
       </div>
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-4 ml-auto">
         <Button
           variant="link"
           size="icon"
@@ -128,7 +128,7 @@ export default function UpdateAllComponents() {
             setDismissed(true);
           }}
         >
-          Dismiss
+          取消
         </Button>
         <Button
           variant="warning"
@@ -137,7 +137,7 @@ export default function UpdateAllComponents() {
           onClick={handleUpdateAllComponents}
           loading={loadingUpdate}
         >
-          Update All
+          更新全部
         </Button>
       </div>
     </div>

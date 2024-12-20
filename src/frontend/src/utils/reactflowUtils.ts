@@ -465,7 +465,7 @@ Array<{ id: string; errors: Array<string> }> {
       {
         id: "",
         errors: [
-          "No components found in the flow. Please add at least one component to the flow.",
+          "流程中未找到组件。请在流程中至少添加一个组件。",
         ],
       },
     ];

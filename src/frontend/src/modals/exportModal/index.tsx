@@ -103,7 +103,7 @@ const ExportModal = forwardRef(
           </span>
         </BaseModal.Content>
 
-        <BaseModal.Footer submit={{ label: "Export" }} />
+        <BaseModal.Footer submit={{ label: "导出" }} />
       </BaseModal>
     );
   },

@@ -476,7 +476,7 @@ export const SIDEBAR_CATEGORIES = [
   { display_name: "输出", name: "outputs", icon: "Upload" },
   { display_name: "提示", name: "prompts", icon: "TerminalSquare" },
   { display_name: "数据", name: "data", icon: "Database" },
-  { display_name: "Processing", name: "processing", icon: "ListFilter" },
+  { display_name: "数据处理", name: "processing", icon: "ListFilter" },
   { display_name: "模型", name: "models", icon: "BrainCircuit" },
   { display_name: "向量存储", name: "vectorstores", icon: "Layers" },
   { display_name: "向量嵌入", name: "embeddings", icon: "Binary" },
@@ -491,7 +491,7 @@ export const SIDEBAR_CATEGORIES = [
   { display_name: "文本分割器", name: "textsplitters", icon: "Scissors" },
   { display_name: "工具包", name: "toolkits", icon: "Package2" },
   { display_name: "工具", name: "tools", icon: "Hammer" },
-  { display_name: "Logic", name: "logic", icon: "ArrowRightLeft" },
+  { display_name: "逻辑", name: "logic", icon: "ArrowRightLeft" },
   { display_name: "辅助工具", name: "helpers", icon: "Wand2" },
 ];
 

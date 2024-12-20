@@ -163,11 +163,11 @@ export default function ChatView({
               )}
               <div className="flex flex-col items-center justify-center">
                 <h3 className="mt-2 pb-2 text-2xl font-semibold text-primary">
-                  New chat
+                  新的聊天
                 </h3>
                 <p className="text-lg text-muted-foreground">
                   <TextEffectPerChar>
-                    Test your flow with a chat prompt
+                    使用prompt测试您的工作流
                   </TextEffectPerChar>
                 </p>
               </div>

@@ -38,9 +38,9 @@ export default function TableOptions({
             <ShadTooltip
               content={
                 !hasSelection ? (
-                  <span>Select items to duplicate</span>
+                  <span>选择要复制的项目</span>
                 ) : (
-                  <span>Duplicate selected items</span>
+                  <span>复制选定的项目</span>
                 )
               }
             >
@@ -61,9 +61,9 @@ export default function TableOptions({
             <ShadTooltip
               content={
                 !hasSelection ? (
-                  <span>Select items to delete</span>
+                  <span>选择要删除的项目</span>
                 ) : (
-                  <span>Delete selected items</span>
+                  <span>删除选定的项目</span>
                 )
               }
             >
@@ -82,7 +82,7 @@ export default function TableOptions({
           </div>
         )}{" "}
         <div>
-          <ShadTooltip content="Reset Columns">
+          <ShadTooltip content="重置列">
             <Button
               unstyled
               onClick={() => {

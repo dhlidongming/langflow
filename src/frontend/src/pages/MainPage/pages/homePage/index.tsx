@@ -26,8 +26,8 @@ const HomePage = ({ type }) => {
   const [pageIndex, setPageIndex] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [search, setSearch] = useState("");
-  const handleFileDrop = useFileDrop("flows");
-  const [flowType, setFlowType] = useState<"flows" | "components">(type);
+  const handleFileDrop = useFileDrop("工作流");
+  const [flowType, setFlowType] = useState<"工作流" | "组件">(type);
   const myCollectionId = useFolderStore((state) => state.myCollectionId);
   const folders = useFolderStore((state) => state.folders);
   const folderName =
@@ -40,8 +40,8 @@ const HomePage = ({ type }) => {
     id: folderId ?? myCollectionId!,
     page: pageIndex,
     size: pageSize,
-    is_component: flowType === "components",
-    is_flow: flowType === "flows",
+    is_component: flowType === "组件",
+    is_flow: flowType === "工作流",
     search,
   });
 
@@ -132,29 +132,29 @@ const HomePage = ({ type }) => {
                         ))}
                       </div>
                     )
-                  ) : flowType === "flows" ? (
+                  ) : flowType === "工作流" ? (
                     <div className="pt-2 text-center text-sm text-secondary-foreground">
-                      No flows in this folder.{" "}
+                      这个文件夹中没有工作流。{" "}
                       <a
                         onClick={() => setNewProjectModal(true)}
                         className="cursor-pointer underline"
                       >
-                        Create a new flow
+                        创建一个新的工作流。
                       </a>
-                      , or browse the store.
+                      {/*, or browse the store.*/}
                     </div>
                   ) : (
                     <div className="pt-2 text-center text-sm text-secondary-foreground">
-                      No saved or custom components. Learn more about{" "}
-                      <a
-                        href="https://docs.langflow.org/components-custom-components"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="underline"
-                      >
-                        creating custom components
-                      </a>
-                      , or browse the store.
+                      没有保存的或自定义的组件。{/* Learn more about{" "}*/}
+                      {/*<a*/}
+                      {/*  href="https://docs.langflow.org/components-custom-components"*/}
+                      {/*  target="_blank"*/}
+                      {/*  rel="noreferrer"*/}
+                      {/*  className="underline"*/}
+                      {/*>*/}
+                      {/*  creating custom components*/}
+                      {/*</a>*/}
+                      {/*, or browse the store.*/}
                     </div>
                   )}
                 </div>
@@ -171,7 +171,7 @@ const HomePage = ({ type }) => {
                 totalRowsCount={data.pagination.total}
                 paginate={handlePageChange}
                 pages={data.pagination.pages}
-                isComponent={flowType === "components"}
+                isComponent={flowType === "组件"}
               />
             </div>
           )}

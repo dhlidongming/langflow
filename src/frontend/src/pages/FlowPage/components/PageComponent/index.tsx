@@ -562,7 +562,7 @@ export default function Page({ view }: { view?: boolean }): JSX.Element {
                 <CanvasControls>
                   <CustomControlButton
                     iconName="sticky-note"
-                    tooltipText="Add Note"
+                    tooltipText="添加笔记"
                     onClick={() => {
                       setIsAddingNote(true);
                       const shadowBox = document.getElementById("shadow-box");

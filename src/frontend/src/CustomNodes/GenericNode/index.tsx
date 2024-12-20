@@ -357,7 +357,7 @@ export default function GenericNode({
               className="h-[18px] w-[18px] shrink-0"
             />
             <span className="flex-1 truncate text-sm font-medium">
-              Update Ready
+              更新就绪
             </span>
             <Button
               variant="warning"
@@ -366,7 +366,7 @@ export default function GenericNode({
               onClick={handleUpdateCode}
               loading={loadingUpdate}
             >
-              Update
+              更新
             </Button>
           </div>
         )}

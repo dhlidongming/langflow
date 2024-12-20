@@ -81,7 +81,7 @@ export default function IOModal({
       {
         onSuccess: () => {
           setSuccessData({
-            title: "Session deleted successfully.",
+            title: "会话删除成功。",
           });
           deleteSession(session_id);
           if (visibleSession === session_id) {
@@ -90,7 +90,7 @@ export default function IOModal({
         },
         onError: () => {
           setErrorData({
-            title: "Error deleting Session.",
+            title: "删除会话时出错。",
           });
         },
       },
@@ -287,7 +287,7 @@ export default function IOModal({
                     />
                   </Button>
                 </ShadTooltip>
-                {sidebarOpen && <div className="font-semibold">Playground</div>}
+                {sidebarOpen && <div className="font-semibold">测试场</div>}
               </div>
               {sidebarOpen && (
                 <div className="flex flex-col pl-3">
@@ -298,9 +298,9 @@ export default function IOModal({
                           name="MessagesSquare"
                           className="h-[18px] w-[18px] text-ring"
                         />
-                        <div className="text-[13px] font-normal">Chat</div>
+                        <div className="text-[13px] font-normal">聊天</div>
                       </div>
-                      <ShadTooltip styleClasses="z-50" content="New Chat">
+                      <ShadTooltip styleClasses="z-50" content="新的聊天">
                         <div>
                           <Button
                             data-testid="new-chat"
@@ -434,7 +434,7 @@ export default function IOModal({
                         className="h-[18px] w-[18px] text-ring"
                       />
                     </Button>
-                    <div className="font-semibold">Playground</div>
+                    <div className="font-semibold">测试场</div>
                   </div>
                 </div>
                 <div

@@ -95,7 +95,7 @@ const SideBarFoldersButtonsComponent = ({
         if (objects.every((flow) => flow.data?.nodes)) {
           uploadFlow({ files }).then(() => {
             setSuccessData({
-              title: "Uploaded successfully",
+              title: "上传成功。",
             });
           });
         } else {
@@ -107,13 +107,13 @@ const SideBarFoldersButtonsComponent = ({
               {
                 onSuccess: () => {
                   setSuccessData({
-                    title: "Folder uploaded successfully.",
+                    title: "文件夹上传成功。",
                   });
                 },
                 onError: (err) => {
                   console.log(err);
                   setErrorData({
-                    title: `Error on uploading your folder, try dragging it into an existing folder.`,
+                    title: `上传文件夹时出错，请尝试将其拖到现有文件夹中。`,
                     list: [err["response"]["data"]["message"]],
                   });
                 },
@@ -295,7 +295,7 @@ const SideBarFoldersButtonsComponent = ({
   );
 
   const AddFolderButton = ({ onClick, disabled, loading }) => (
-    <ShadTooltip content="Create new folder" styleClasses="z-50">
+    <ShadTooltip content="创建新文件夹" styleClasses="z-50">
       <Button
         variant="ghost"
         size="icon"
@@ -311,7 +311,7 @@ const SideBarFoldersButtonsComponent = ({
   );
 
   const UploadFolderButton = ({ onClick, disabled }) => (
-    <ShadTooltip content="Upload a flow" styleClasses="z-50">
+    <ShadTooltip content="上传文件/文件夹" styleClasses="z-50">
       <Button
         variant="ghost"
         size="icon"
@@ -328,7 +328,7 @@ const SideBarFoldersButtonsComponent = ({
   const FolderSelectItem = ({ name, iconName }) => (
     <div
       className={cn(
-        name === "Delete" ? "text-destructive" : "",
+        name === "删除" ? "text-destructive" : "",
         "flex items-center font-medium",
       )}
     >
@@ -338,7 +338,7 @@ const SideBarFoldersButtonsComponent = ({
   );
 
   const handleDoubleClick = (event, item) => {
-    if (item.name === "My Projects") {
+    if (item.name === "我的文件夹") {
       return;
     }
 
@@ -495,7 +495,7 @@ const SideBarFoldersButtonsComponent = ({
                             value=""
                           >
                             <ShadTooltip
-                              content="Options"
+                              content="选项"
                               side="right"
                               styleClasses="z-50"
                             >
@@ -517,14 +517,14 @@ const SideBarFoldersButtonsComponent = ({
                               alignOffset={-16}
                               position="popper"
                             >
-                              {item.name !== "My Projects" && (
+                              {item.name !== "我的文件夹" && (
                                 <SelectItem
                                   id="rename-button"
                                   value="rename"
                                   data-testid="btn-rename-folder"
                                 >
                                   <FolderSelectItem
-                                    name="Rename"
+                                    name="重命名"
                                     iconName="SquarePen"
                                   />
                                 </SelectItem>
@@ -534,7 +534,7 @@ const SideBarFoldersButtonsComponent = ({
                                 data-testid="btn-download-folder"
                               >
                                 <FolderSelectItem
-                                  name="Download Content"
+                                  name="下载内容"
                                   iconName="Download"
                                 />
                               </SelectItem>
@@ -544,7 +544,7 @@ const SideBarFoldersButtonsComponent = ({
                                   data-testid="btn-delete-folder"
                                 >
                                   <FolderSelectItem
-                                    name="Delete"
+                                    name="删除"
                                     iconName="Trash2"
                                   />
                                 </SelectItem>
