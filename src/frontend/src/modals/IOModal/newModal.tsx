@@ -132,9 +132,15 @@ export default function IOModal({
   );
   const flowPool = useFlowStore((state) => state.flowPool);
   const [sessionId, setSessionId] = useState<string>(currentFlowId);
+  const [pageIndex, setPageIndex] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
   useGetMessagesQuery(
     {
       mode: "union",
+      params: {
+        page: pageIndex,
+        size: pageSize,
+      },
       id: currentFlowId,
     },
     { enabled: open },
@@ -375,7 +381,7 @@ export default function IOModal({
                       .node.display_name
                   }
                 </div>
-                <div className="h-full w-full">
+                <div className="flex h-full w-full flex-col justify-between">
                   {inputs.some(
                     (input) => input.id === selectedViewField.id,
                   ) && (

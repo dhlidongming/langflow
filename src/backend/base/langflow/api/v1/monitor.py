@@ -11,6 +11,7 @@ from langflow.api.utils import AsyncDbSession
 from langflow.api.utils import custom_params
 from langflow.schema.message import MessageResponse
 from langflow.services.auth.utils import get_current_active_user
+from langflow.services.database.models.message.crud import transform_message_table
 from langflow.services.database.models.message.model import MessageRead, MessageTable, MessageUpdate
 from langflow.services.database.models.transactions.model import TransactionReadResponse, TransactionTable
 from langflow.services.database.models.vertex_builds.crud import (
@@ -44,20 +45,20 @@ async def delete_vertex_builds(flow_id: Annotated[UUID, Query()], session: Async
 @router.get("/messages")
 async def get_messages(
     session: AsyncDbSession,
+    params: Annotated[Params | None, Depends(custom_params)],
     flow_id: Annotated[str | None, Query()] = None,
     session_id: Annotated[str | None, Query()] = None,
     sender: Annotated[str | None, Query()] = None,
     sender_name: Annotated[str | None, Query()] = None,
     order_by: Annotated[str | None, Query()] = "timestamp",
-    settings_service=Depends(get_settings_service),
-) -> list[MessageResponse]:
+):
     try:
-        limit = settings_service.settings.db_limit  # set limit to avoid out of memory error
-        session_id = flow_id  # only show default session in playground for now
         stmt = select(MessageTable)
         if flow_id:
             stmt = stmt.where(MessageTable.flow_id == flow_id)
         if session_id:
+            from urllib.parse import unquote
+            session_id = unquote(session_id)
             stmt = stmt.where(MessageTable.session_id == session_id)
         if sender:
             stmt = stmt.where(MessageTable.sender == sender)
@@ -66,10 +67,7 @@ async def get_messages(
         if order_by:
             col = getattr(MessageTable, order_by).desc()
             stmt = stmt.order_by(col)
-        if limit:
-            stmt = stmt.limit(limit)
-        messages = await session.exec(stmt)
-        return [MessageResponse.model_validate(d, from_attributes=True) for d in messages]
+        return await paginate(session, stmt, params=params, transformer=transform_message_table)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)) from e
 
