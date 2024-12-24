@@ -83,6 +83,8 @@ class DatabaseService(Service):
             connect_args=self._get_connect_args(),
             pool_size=self.settings_service.settings.pool_size,
             max_overflow=self.settings_service.settings.max_overflow,
+            pool_pre_ping=True,
+            pool_recycle=3600,
         )
 
     def _create_async_engine(self) -> AsyncEngine:
