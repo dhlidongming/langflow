@@ -8,6 +8,7 @@ from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 from langflow.custom import Component
 from langflow.io import DataInput, DropdownInput, IntInput, MultilineInput, NestedDictInput, Output, DictInput, BoolInput
 from langflow.schema.message import Message
+from langflow.utils.feishu_tenant_access_token import get_tenant_access_token
 
 
 class FeishuDocsReadAPIComponent(Component):
@@ -75,21 +76,8 @@ class FeishuDocsReadAPIComponent(Component):
                 result = str(exc)
         return result
 
-    async def get_tenant_access_token(self) -> str:
-        app_id = 'cli_a792e295dec2d00e'
-        app_secret = 'qUgHltCdiYvz5p6gjYoVgbmpI7WJ7d7m'
-        req_body = {
-            'app_id': app_id,
-            'app_secret': app_secret,
-        }
-        res = await self._make_request('POST', 'https://open.feishu.cn/open-apis/auth/v3/tenant_access_token/internal', body=req_body)
-        try:
-            return res['tenant_access_token']
-        except Exception as e:
-            raise ValueError(res)
-
     async def get_doc_token(self, token) -> str:
-        headers = {'Authorization': f'Bearer {await self.get_tenant_access_token()}'}
+        headers = {'Authorization': f'Bearer {await get_tenant_access_token()}'}
         res = await self._make_request('get', f'https://open.feishu.cn/open-apis/wiki/v2/spaces/get_node?token={token}&obj_type=wiki', headers=headers)
         try:
             return res['data']['node']['obj_token']
@@ -102,7 +90,7 @@ class FeishuDocsReadAPIComponent(Component):
         is_wiki = path.split("/")[1] == 'wiki'
         _doc_token = path.split("/")[-1]
         doc_token = await self.get_doc_token(_doc_token) if is_wiki else _doc_token
-        headers = {'Authorization': f'Bearer {await self.get_tenant_access_token()}'}
+        headers = {'Authorization': f'Bearer {await get_tenant_access_token()}'}
         timeout = self.timeout
         res = await self._make_request('get',
                                        f'https://open.feishu.cn/open-apis/docs/v1/content?doc_token={doc_token}&doc_type=docx&content_type=markdown&lang=zh',
