@@ -194,7 +194,7 @@
                 "show": true,
                 "title_case": false,
                 "type": "code",
-                "value": "from langflow.base.io.text import TextComponent\nfrom langflow.io import MultilineInput, Output\nfrom langflow.schema.message import Message\n\n\nclass TextInputComponent(TextComponent):\n    display_name = \"文本输入\"\n    description = \"从测试场获取文本输入。\"\n    icon = \"type\"\n    name = \"TextInput\"\n\n    inputs = [\n        MultilineInput(\n            name=\"input_value\",\n            display_name=\"文本\",\n            info=\"要作为输入传递的文本。\",\n        ),\n    ]\n    outputs = [\n        Output(display_name=\"文本\", name=\"text\", method=\"text_response\"),\n    ]\n\n    def text_response(self) -> Message:\n        return Message(\n            text=self.input_value,\n        )\n"
+                "value": "from langflow.base.io.text import TextComponent\nfrom langflow.io import MultilineInput, Output\nfrom langflow.schema.message import Message\n\n\nclass TextInputComponent(TextComponent):\n    display_name = \"文本输入\"\n    description = \"从测试场获取文本输入。\"\n    icon = \"type\"\n    name = \"TextInput\"\n\n    inputs = [\n        MultilineInput(\n            name=\"input_value\",\n            display_name=\"文本\",\n            info=\"要作为输入传递的文本。\",\n            required=True,\n        ),\n    ]\n    outputs = [\n        Output(display_name=\"文本\", name=\"text\", method=\"text_response\"),\n    ]\n\n    def text_response(self) -> Message:\n        return Message(\n            text=self.input_value,\n        )\n"
               },
               "input_value": {
                 "_input_type": "MultilineInput",
@@ -210,7 +210,7 @@
                 "multiline": true,
                 "name": "input_value",
                 "placeholder": "",
-                "required": false,
+                "required": true,
                 "show": true,
                 "title_case": false,
                 "trace_as_input": true,
@@ -256,14 +256,14 @@
               "text_key_validator"
             ],
             "frozen": false,
-            "legacy": true,
+            "legacy": false,
             "lf_version": "1.0.19",
             "metadata": {},
             "output_types": [],
             "outputs": [
               {
                 "cache": true,
-                "display_name": "Data",
+                "display_name": "输出Data",
                 "method": "build_data",
                 "name": "data",
                 "selected": "Data",
@@ -292,14 +292,14 @@
                 "show": true,
                 "title_case": false,
                 "type": "code",
-                "value": "from typing import Any\n\nfrom langflow.custom import Component\nfrom langflow.field_typing.range_spec import RangeSpec\nfrom langflow.inputs.inputs import BoolInput, DictInput, IntInput, MessageTextInput\nfrom langflow.io import Output\nfrom langflow.schema import Data\nfrom langflow.schema.dotdict import dotdict\n\n\nclass CreateDataComponent(Component):\n    display_name: str = \"Create Data\"\n    description: str = \"Dynamically create a Data with a specified number of fields.\"\n    name: str = \"CreateData\"\n    MAX_FIELDS = 15  # Define a constant for maximum number of fields\n    legacy = True\n\n    inputs = [\n        IntInput(\n            name=\"number_of_fields\",\n            display_name=\"Number of Fields\",\n            info=\"Number of fields to be added to the record.\",\n            real_time_refresh=True,\n            value=1,\n            range_spec=RangeSpec(min=1, max=MAX_FIELDS, step=1, step_type=\"int\"),\n        ),\n        MessageTextInput(\n            name=\"text_key\",\n            display_name=\"Text Key\",\n            info=\"Key that identifies the field to be used as the text content.\",\n            advanced=True,\n        ),\n        BoolInput(\n            name=\"text_key_validator\",\n            display_name=\"Text Key Validator\",\n            advanced=True,\n            info=\"If enabled, checks if the given 'Text Key' is present in the given 'Data'.\",\n        ),\n    ]\n\n    outputs = [\n        Output(display_name=\"Data\", name=\"data\", method=\"build_data\"),\n    ]\n\n    def update_build_config(self, build_config: dotdict, field_value: Any, field_name: str | None = None):\n        if field_name == \"number_of_fields\":\n            default_keys = [\"code\", \"_type\", \"number_of_fields\", \"text_key\", \"text_key_validator\"]\n            try:\n                field_value_int = int(field_value)\n            except ValueError:\n                return build_config\n            existing_fields = {}\n            if field_value_int > self.MAX_FIELDS:\n                build_config[\"number_of_fields\"][\"value\"] = self.MAX_FIELDS\n                msg = (\n                    f\"Number of fields cannot exceed {self.MAX_FIELDS}. \"\n                    \"Please adjust the number of fields to be within the allowed limit.\"\n                )\n                raise ValueError(msg)\n            if len(build_config) > len(default_keys):\n                # back up the existing template fields\n                for key in build_config.copy():\n                    if key not in default_keys:\n                        existing_fields[key] = build_config.pop(key)\n\n            for i in range(1, field_value_int + 1):\n                key = f\"field_{i}_key\"\n                if key in existing_fields:\n                    field = existing_fields[key]\n                    build_config[key] = field\n                else:\n                    field = DictInput(\n                        display_name=f\"Field {i}\",\n                        name=key,\n                        info=f\"Key for field {i}.\",\n                        input_types=[\"Text\", \"Data\"],\n                    )\n                    build_config[field.name] = field.to_dict()\n\n            build_config[\"number_of_fields\"][\"value\"] = field_value_int\n        return build_config\n\n    async def build_data(self) -> Data:\n        data = self.get_data()\n        return_data = Data(data=data, text_key=self.text_key)\n        self.status = return_data\n        if self.text_key_validator:\n            self.validate_text_key()\n        return return_data\n\n    def get_data(self):\n        \"\"\"Function to get the Data from the attributes.\"\"\"\n        data = {}\n        for value_dict in self._attributes.values():\n            if isinstance(value_dict, dict):\n                # Check if the value of the value_dict is a Data\n                _value_dict = {\n                    key: value.get_text() if isinstance(value, Data) else value for key, value in value_dict.items()\n                }\n                data.update(_value_dict)\n        return data\n\n    def validate_text_key(self) -> None:\n        \"\"\"This function validates that the Text Key is one of the keys in the Data.\"\"\"\n        data_keys = self.get_data().keys()\n        if self.text_key not in data_keys and self.text_key != \"\":\n            formatted_data_keys = \", \".join(data_keys)\n            msg = f\"Text Key: '{self.text_key}' not found in the Data keys: '{formatted_data_keys}'\"\n            raise ValueError(msg)\n"
+                "value": "from typing import Any\n\nfrom langflow.custom import Component\nfrom langflow.field_typing.range_spec import RangeSpec\nfrom langflow.inputs.inputs import BoolInput, DictInput, IntInput, MessageTextInput\nfrom langflow.io import Output\nfrom langflow.schema import Data\nfrom langflow.schema.dotdict import dotdict\nfrom langflow.schema.message import Message\nfrom langchain_core.documents import Document\n\n\nclass CreateDataComponent(Component):\n    display_name: str = \"创建Data\"\n    description_cn: str = \"动态创建一个指定字段数量的Data。\"\n    name: str = \"CreateData\"\n    MAX_NUMBER_OF_FIELDS = 15\n\n    inputs = [\n        IntInput(\n            name=\"number_of_fields\",\n            display_name=\"字段数量\",\n            info=\"要添加到记录中的字段数量。\",\n            real_time_refresh=True,\n            value=1,\n            range_spec=RangeSpec(min=1, max=15, step=1, step_type=\"int\"),\n        ),\n        MessageTextInput(\n            name=\"text_key\",\n            display_name=\"文本键\",\n            info=\"用于标识要作为文本内容的字段的键。\",\n            advanced=True,\n        ),\n        BoolInput(\n            name=\"text_key_validator\",\n            display_name=\"文本键验证器\",\n            advanced=True,\n            info=\"如果启用，则检查给定的“文本键”是否存在于给定的“数据”中。\",\n        ),\n    ]\n\n    outputs = [\n        Output(display_name=\"输出Data\", name=\"data\", method=\"build_data\"),\n    ]\n\n    def update_build_config(self, build_config: dotdict, field_value: Any, field_name: str | None = None):\n        if field_name == \"number_of_fields\":\n            default_keys = [\"code\", \"_type\", \"number_of_fields\", \"text_key\", \"text_key_validator\"]\n            try:\n                field_value_int = int(field_value)\n            except ValueError:\n                return build_config\n            existing_fields = {}\n            if field_value_int > self.MAX_NUMBER_OF_FIELDS:\n                build_config[\"number_of_fields\"][\"value\"] = self.MAX_NUMBER_OF_FIELDS\n                msg = (\n                    f\"Number of fields cannot exceed {self.MAX_NUMBER_OF_FIELDS}. Try using a Component to combine two Data.\"\n                )\n                raise ValueError(msg)\n            if len(build_config) > len(default_keys):\n                # back up the existing template fields\n                for key in build_config.copy():\n                    if key not in default_keys:\n                        existing_fields[key] = build_config.pop(key)\n\n            for i in range(1, field_value_int + 1):\n                key = f\"field_{i}_key\"\n                if key in existing_fields:\n                    field = existing_fields[key]\n                    build_config[key] = field\n                else:\n                    field = DictInput(\n                        display_name=f\"Field {i}\",\n                        name=key,\n                        info=f\"Key for field {i}.\",\n                        input_types=[\"Message\", \"Data\"],\n                    )\n                    build_config[field.name] = field.to_dict()\n\n            build_config[\"number_of_fields\"][\"value\"] = field_value_int\n        return build_config\n\n    async def build_data(self) -> Data:\n        data = self.get_data()\n        return_data = Data(data=data, text_key=self.text_key)\n        self.status = return_data\n        if self.text_key_validator:\n            self.validate_text_key()\n        return return_data\n\n    def get_dict_from_dictinput(self, dict_input):\n        # TODO DictInput与不同类型输出连接，接收到数据可能有多种类型，分别进行处理。\n        _value_dict = {}\n        for _key, value in dict_input.items():\n            if isinstance(value, Message):\n                _value_dict[_key] = getattr(value, value.text_key)\n            elif isinstance(value, Data):\n                _value_dict[_key] = value.get_text()\n            elif isinstance(value, list) and len(value) > 0 and isinstance(value[0], Data):\n                _value_dict[_key] = [d.data for d in value]\n            elif isinstance(value, Document):\n                if len(value.page_content) > 0:\n                    _value_dict[_key] = value.page_content\n                else:\n                    _value_dict[_key] = value.metadata\n            elif isinstance(value, list) and len(value) > 0 and isinstance(value[0], Document):\n                _value_dict[_key] = [v.page_content if len(v.page_content) > 0 else v.metadata for v in value]\n            elif isinstance(value, list) and len(value) > 0 and isinstance(value[0], dict) and 'role' in value[0] and 'content' in value[0]:\n                _value_dict[_key] = value[0]['content']\n            elif isinstance(value, dict) and len(value) == 1:\n                _value_dict[_key] = list(value.values())[0]\n            elif isinstance(value, dict) and 'role' in value and 'content' in value:\n                _value_dict[_key] = value['content']\n            elif isinstance(value, str):\n                _value_dict[_key] = value\n        return _value_dict\n\n    def get_data(self):\n        \"\"\"Function to get the Data from the attributes.\"\"\"\n        data = {}\n        for value_dict in self._attributes.values():\n            if isinstance(value_dict, dict):\n                _value_dict = self.get_dict_from_dictinput(value_dict)\n                data.update(_value_dict)\n        return data\n\n    def validate_text_key(self):\n        \"\"\"This function validates that the Text Key is one of the keys in the Data.\"\"\"\n        data_keys = self.get_data().keys()\n        if self.text_key not in data_keys and self.text_key != \"\":\n            formatted_data_keys = \", \".join(data_keys)\n            msg = f\"Text Key: '{self.text_key}' not found in the Data keys: '{formatted_data_keys}'\"\n            raise ValueError(msg)\n"
               },
               "number_of_fields": {
                 "_input_type": "IntInput",
                 "advanced": false,
-                "display_name": "Number of Fields",
+                "display_name": "字段数量",
                 "dynamic": false,
-                "info": "Number of fields to be added to the record.",
+                "info": "要添加到记录中的字段数量。",
                 "list": false,
                 "name": "number_of_fields",
                 "placeholder": "",
@@ -320,9 +320,9 @@
               "text_key": {
                 "_input_type": "MessageTextInput",
                 "advanced": true,
-                "display_name": "Text Key",
+                "display_name": "文本键",
                 "dynamic": false,
-                "info": "Key that identifies the field to be used as the text content.",
+                "info": "用于标识要作为文本内容的字段的键。",
                 "input_types": [
                   "Message"
                 ],
@@ -341,9 +341,9 @@
               "text_key_validator": {
                 "_input_type": "BoolInput",
                 "advanced": true,
-                "display_name": "Text Key Validator",
+                "display_name": "文本键验证器",
                 "dynamic": false,
-                "info": "If enabled, checks if the given 'Text Key' is present in the given 'Data'.",
+                "info": "如果启用，则检查给定的“文本键”是否存在于给定的“数据”中。",
                 "list": false,
                 "name": "text_key_validator",
                 "placeholder": "",
@@ -411,11 +411,22 @@
               {
                 "cache": true,
                 "display_name": "Data",
-                "method": "make_requests",
+                "method": "make_request",
                 "name": "data",
                 "selected": "Data",
                 "types": [
                   "Data"
+                ],
+                "value": "__UNDEFINED__"
+              },
+              {
+                "cache": true,
+                "display_name": "Message",
+                "method": "make_requests_message",
+                "name": "message",
+                "selected": "Message",
+                "types": [
+                  "Message"
                 ],
                 "value": "__UNDEFINED__"
               }
@@ -428,7 +439,7 @@
                 "advanced": false,
                 "display_name": "Body",
                 "dynamic": false,
-                "info": "The body to send with the request as a dictionary (for POST, PATCH, PUT). This is populated when using the CURL field.",
+                "info": "请求正文数据。",
                 "input_types": [
                   "Data"
                 ],
@@ -459,38 +470,14 @@
                 "show": true,
                 "title_case": false,
                 "type": "code",
-                "value": "import asyncio\nimport json\nfrom typing import Any\nfrom urllib.parse import parse_qsl, urlencode, urlparse, urlunparse\n\nimport httpx\nfrom loguru import logger\n\nfrom langflow.base.curl.parse import parse_context\nfrom langflow.custom import Component\nfrom langflow.io import DataInput, DropdownInput, IntInput, MessageTextInput, NestedDictInput, Output\nfrom langflow.schema import Data\nfrom langflow.schema.dotdict import dotdict\n\n\nclass APIRequestComponent(Component):\n    display_name = \"API Request\"\n    description = (\n        \"This component allows you to make HTTP requests to one or more URLs. \"\n        \"You can provide headers and body as either dictionaries or Data objects. \"\n        \"Additionally, you can append query parameters to the URLs.\\n\\n\"\n        \"**Note:** Check advanced options for more settings.\"\n    )\n    icon = \"Globe\"\n    name = \"APIRequest\"\n\n    inputs = [\n        MessageTextInput(\n            name=\"urls\",\n            display_name=\"URLs\",\n            is_list=True,\n            info=\"Enter one or more URLs, separated by commas.\",\n        ),\n        MessageTextInput(\n            name=\"curl\",\n            display_name=\"cURL\",\n            info=\"Paste a curl command to populate the fields. \"\n            \"This will fill in the dictionary fields for headers and body.\",\n            advanced=False,\n            refresh_button=True,\n            real_time_refresh=True,\n            tool_mode=True,\n        ),\n        DropdownInput(\n            name=\"method\",\n            display_name=\"Method\",\n            options=[\"GET\", \"POST\", \"PATCH\", \"PUT\"],\n            value=\"GET\",\n            info=\"The HTTP method to use (GET, POST, PATCH, PUT).\",\n        ),\n        NestedDictInput(\n            name=\"headers\",\n            display_name=\"Headers\",\n            info=\"The headers to send with the request as a dictionary. This is populated when using the CURL field.\",\n            input_types=[\"Data\"],\n        ),\n        NestedDictInput(\n            name=\"body\",\n            display_name=\"Body\",\n            info=\"The body to send with the request as a dictionary (for POST, PATCH, PUT). \"\n            \"This is populated when using the CURL field.\",\n            input_types=[\"Data\"],\n        ),\n        DataInput(\n            name=\"query_params\",\n            display_name=\"Query Parameters\",\n            info=\"The query parameters to append to the URL.\",\n            tool_mode=True,\n        ),\n        IntInput(\n            name=\"timeout\",\n            display_name=\"Timeout\",\n            value=5,\n            info=\"The timeout to use for the request.\",\n        ),\n    ]\n\n    outputs = [\n        Output(display_name=\"Data\", name=\"data\", method=\"make_requests\"),\n    ]\n\n    def parse_curl(self, curl: str, build_config: dotdict) -> dotdict:\n        try:\n            parsed = parse_context(curl)\n            build_config[\"urls\"][\"value\"] = [parsed.url]\n            build_config[\"method\"][\"value\"] = parsed.method.upper()\n            build_config[\"headers\"][\"value\"] = dict(parsed.headers)\n\n            if parsed.data:\n                try:\n                    json_data = json.loads(parsed.data)\n                    build_config[\"body\"][\"value\"] = json_data\n                except json.JSONDecodeError:\n                    logger.exception(\"Error decoding JSON data\")\n            else:\n                build_config[\"body\"][\"value\"] = {}\n        except Exception as exc:\n            msg = f\"Error parsing curl: {exc}\"\n            logger.exception(msg)\n            raise ValueError(msg) from exc\n        return build_config\n\n    def update_build_config(self, build_config: dotdict, field_value: Any, field_name: str | None = None):\n        if field_name == \"curl\" and field_value:\n            build_config = self.parse_curl(field_value, build_config)\n        return build_config\n\n    async def make_request(\n        self,\n        client: httpx.AsyncClient,\n        method: str,\n        url: str,\n        headers: dict | None = None,\n        body: dict | None = None,\n        timeout: int = 5,\n    ) -> Data:\n        method = method.upper()\n        if method not in {\"GET\", \"POST\", \"PATCH\", \"PUT\", \"DELETE\"}:\n            msg = f\"Unsupported method: {method}\"\n            raise ValueError(msg)\n\n        if isinstance(body, str) and body:\n            try:\n                body = json.loads(body)\n            except Exception as e:\n                msg = f\"Error decoding JSON data: {e}\"\n                logger.exception(msg)\n                body = None\n                raise ValueError(msg) from e\n\n        data = body or None\n\n        try:\n            response = await client.request(method, url, headers=headers, json=data, timeout=timeout)\n            try:\n                result = response.json()\n            except Exception:  # noqa: BLE001\n                logger.opt(exception=True).debug(\"Error decoding JSON response\")\n                result = response.text\n            return Data(\n                data={\n                    \"source\": url,\n                    \"headers\": headers,\n                    \"status_code\": response.status_code,\n                    \"result\": result,\n                },\n            )\n        except httpx.TimeoutException:\n            return Data(\n                data={\n                    \"source\": url,\n                    \"headers\": headers,\n                    \"status_code\": 408,\n                    \"error\": \"Request timed out\",\n                },\n            )\n        except Exception as exc:  # noqa: BLE001\n            logger.opt(exception=True).debug(f\"Error making request to {url}\")\n            return Data(\n                data={\n                    \"source\": url,\n                    \"headers\": headers,\n                    \"status_code\": 500,\n                    \"error\": str(exc),\n                },\n            )\n\n    def add_query_params(self, url: str, params: dict) -> str:\n        url_parts = list(urlparse(url))\n        query = dict(parse_qsl(url_parts[4]))\n        query.update(params)\n        url_parts[4] = urlencode(query)\n        return urlunparse(url_parts)\n\n    async def make_requests(self) -> list[Data]:\n        method = self.method\n        urls = [url.strip() for url in self.urls if url.strip()]\n        curl = self.curl\n        headers = self.headers or {}\n        body = self.body or {}\n        timeout = self.timeout\n\n        if isinstance(self.query_params, str):\n            query_params = dict(parse_qsl(self.query_params))\n        else:\n            query_params = self.query_params.data if self.query_params else {}\n\n        if curl:\n            self._build_config = self.parse_curl(curl, dotdict())\n\n        if isinstance(headers, Data):\n            headers = headers.data\n\n        if isinstance(body, Data):\n            body = body.data\n\n        bodies = [body] * len(urls)\n\n        urls = [self.add_query_params(url, query_params) for url in urls]\n\n        async with httpx.AsyncClient() as client:\n            results = await asyncio.gather(\n                *[\n                    self.make_request(client, method, u, headers, rec, timeout)\n                    for u, rec in zip(urls, bodies, strict=True)\n                ]\n            )\n        self.status = results\n        return results\n"
-              },
-              "curl": {
-                "_input_type": "MessageTextInput",
-                "advanced": false,
-                "display_name": "cURL",
-                "dynamic": false,
-                "info": "Paste a curl command to populate the fields. This will fill in the dictionary fields for headers and body.",
-                "input_types": [
-                  "Message"
-                ],
-                "list": false,
-                "load_from_db": false,
-                "name": "curl",
-                "placeholder": "",
-                "real_time_refresh": true,
-                "refresh_button": true,
-                "required": false,
-                "show": true,
-                "title_case": false,
-                "tool_mode": true,
-                "trace_as_input": true,
-                "trace_as_metadata": true,
-                "type": "str",
-                "value": ""
+                "value": "import asyncio\nimport json\nfrom typing import Any\nfrom urllib.parse import parse_qsl, urlencode, urlparse, urlunparse\n\nimport httpx\nfrom loguru import logger\n\nfrom langflow.base.curl.parse import parse_context\nfrom langflow.custom import Component\nfrom langflow.field_typing.range_spec import RangeSpec\nfrom langflow.io import DataInput, DropdownInput, IntInput, MultilineInput, NestedDictInput, Output, DictInput, BoolInput\nfrom langflow.schema import Data\nfrom langflow.schema.message import Message\nfrom langflow.schema.dotdict import dotdict\nfrom langchain_core.documents import Document\n\n\nclass APIRequestComponent(Component):\n    display_name = \"API请求\"\n    description = (\n        \"此组件允许发送 HTTP 请求并返回响应。\"\n        \"它支持 GET、POST、PATCH 和 PUT 方法，并且可以接受标头和正文数据作为输入。\"\n        \"对输出的json对象，支持解析某几个key并返回\"\n    )\n    icon = \"Globe\"\n    name = \"APIRequest\"\n\n    inputs = [\n        MultilineInput(\n            name=\"url\",\n            display_name=\"URL\",\n            info=\"输入要发送请求的 URL。\",\n        ),\n        DropdownInput(\n            name=\"method\",\n            display_name=\"Method\",\n            options=[\"GET\", \"POST\", \"PATCH\", \"PUT\"],\n            value=\"GET\",\n            info=\"选择 HTTP 方法 (GET, POST, PATCH, PUT)。\",\n        ),\n        NestedDictInput(\n            name=\"headers\",\n            display_name=\"Headers\",\n            info=\"以字典形式发送的标头。\",\n            input_types=[\"Data\"],\n        ),\n        NestedDictInput(\n            name=\"body\",\n            display_name=\"Body\",\n            info=\"请求正文数据。\",\n            input_types=[\"Data\"],\n        ),\n        NestedDictInput(\n            name=\"query_params\",\n            display_name=\"Query Parameters\",\n            info=\"要附加到 URL 的查询参数。\",\n            input_types=[\"Data\"],\n        ),\n        DictInput(\n            name=\"output_filter\",\n            display_name=\"Output JSON Filter\",\n            info=\"选择要从输出json中提取的字段。如果留空，则返回整个响应。key为结果json的key, value为要返回的字段名称。\",\n            is_list=True,\n        ),\n        IntInput(\n            name=\"number_of_header_fields\",\n            display_name=\"Number of header fields\",\n            info=\"Headers包含字段的数量\",\n            refresh_button=True,\n            real_time_refresh=True,\n            advanced=True,\n            value=0,\n            range_spec=RangeSpec(min=0, max=5, step=1, step_type=\"int\"),\n        ),\n        IntInput(\n            name=\"number_of_body_fields\",\n            display_name=\"Number of body fields\",\n            info=\"Body包含字段的数量\",\n            refresh_button=True,\n            real_time_refresh=True,\n            advanced=True,\n            value=0,\n            range_spec=RangeSpec(min=0, max=5, step=1, step_type=\"int\"),\n        ),\n        IntInput(\n            name=\"number_of_param_field\",\n            display_name=\"Number of param fields\",\n            info=\"Query Parameters包含字段的数量\",\n            refresh_button=True,\n            real_time_refresh=True,\n            advanced=True,\n            value=0,\n            range_spec=RangeSpec(min=0, max=5, step=1, step_type=\"int\"),\n        ),\n        IntInput(\n            name=\"timeout\",\n            display_name=\"Timeout\",\n            value=5,\n            advanced=True,\n            info=\"The timeout to use for the request.\",\n        ),\n        BoolInput(\n            name=\"is_paginated\",\n            display_name=\"是否翻页\",\n            info=\"如果为True，则会自动处理分页结果并返回所有数据。\",\n            value=False,\n        ),\n    ]\n\n    outputs = [\n        Output(display_name=\"Data\", name=\"data\", method=\"make_request\"),\n        Output(display_name=\"Message\", name=\"message\", method=\"make_requests_message\"),\n    ]\n\n    def update_build_config(self, build_config: dotdict, field_value: Any, field_name: str | None = None):\n        if field_name in [\"number_of_header_fields\", \"number_of_body_fields\", \"number_of_param_field\"]:\n            autogen_key_name = field_name.split('_')[-2]\n            try:\n                field_value_int = int(field_value)\n            except ValueError:\n                return build_config\n            existing_fields = {}\n            for key in build_config.copy():\n                if key.startswith(autogen_key_name) and key.endswith('_key'):\n                    existing_fields[key] = build_config.pop(key)\n\n            for i in range(0, field_value_int):\n                key = f\"{autogen_key_name}_{i}_key\"\n                if key in existing_fields:\n                    field = existing_fields[key]\n                    build_config[key] = field\n                else:\n                    field = DictInput(\n                        display_name=f\"Param {i}\",\n                        name=key,\n                        info=f\"Key for param {i}.\",\n                        input_types=[\"Message\"],\n                    )\n                    build_config[key] = field.to_dict()\n        return build_config\n\n    def response_filter(self, response, select_fields):\n        current_field, *other_fields = select_fields.split('.')\n        if isinstance(response, list):\n            response = [self.response_filter(r, select_fields) for r in response]\n            response = [r for r in response if r != '']\n            return response\n        elif isinstance(response, dict):\n            if current_field in response:\n                response = response[current_field]\n            else:\n                return ''\n            if len(other_fields) == 0:\n                return response\n            else:\n                return self.response_filter(response, '.'.join(other_fields))\n        else:\n            raise TypeError(f\"{response} type {type(response)} is not supported\")\n\n    def get_dict_from_dictinput(self, dict_input):\n        # TODO DictInput与不同类型输出连接，接收到数据可能有多种类型，分别进行处理。\n        _value_dict = {}\n        for _key, value in dict_input.items():\n            if isinstance(value, Message):\n                _value_dict[_key] = getattr(value, value.text_key)\n            elif isinstance(value, Document):\n                _value_dict[_key] = value.page_content\n            elif isinstance(value, list) and len(value) > 0 and isinstance(value[0], dict) and 'role' in value[0] and 'content' in value[0]:\n                _value_dict[_key] = value[0]['content']\n            elif isinstance(value, dict) and len(value) == 1:\n                _value_dict[_key] = list(value.values())[0]\n            elif isinstance(value, dict) and 'role' in value and 'content' in value:\n                _value_dict[_key] = value['content']\n            elif isinstance(value, str):\n                _value_dict[_key] = value\n        return _value_dict\n\n    def add_query_params(self, url: str, params: dict) -> str:\n        url_parts = list(urlparse(url))\n        query = dict(parse_qsl(url_parts[4]))\n        query.update(params)\n        url_parts[4] = urlencode(query)\n        return urlunparse(url_parts)\n\n    async def _make_request(\n            self,\n            client: httpx.AsyncClient,\n            method: str,\n            url: str,\n            headers: dict | None = None,\n            body: dict | None = None,\n            timeout: int = 5,\n    ) -> dict:\n        method = method.upper()\n        if method not in {\"GET\", \"POST\", \"PATCH\", \"PUT\", \"DELETE\"}:\n            msg = f\"Unsupported method: {method}\"\n            raise ValueError(msg)\n\n        if isinstance(body, str) and body:\n            try:\n                body = json.loads(body)\n            except Exception as e:\n                msg = f\"Error decoding JSON data: {e}\"\n                logger.exception(msg)\n                body = None\n                raise ValueError(msg) from e\n\n        data = body or None\n\n        try:\n            response = await client.request(method, url, headers=headers, json=data, timeout=timeout)\n            try:\n                result = response.json()\n            except Exception:  # noqa: BLE001\n                logger.opt(exception=True).debug(\"Error decoding JSON response\")\n                result = response.text\n            return {\n                    \"source\": url,\n                    \"headers\": headers,\n                    \"status_code\": response.status_code,\n                    \"result\": result,\n                }\n        except httpx.TimeoutException:\n            return {\n                    \"source\": url,\n                    \"headers\": headers,\n                    \"status_code\": 408,\n                    \"error\": \"Request timed out\",\n                }\n        except Exception as exc:  # noqa: BLE001\n            logger.opt(exception=True).debug(f\"Error making request to {url}\")\n            return {\n                    \"source\": url,\n                    \"headers\": headers,\n                    \"status_code\": 500,\n                    \"error\": str(exc),\n                }\n\n    async def _make_request_paginated(self, client: httpx.AsyncClient, method: str, url: str,\n                                      headers: dict | None = None, body: dict | None = None, timeout: int = 5) -> dict:\n        method = method.upper()\n        if method not in {\"GET\", \"POST\", \"PATCH\", \"PUT\", \"DELETE\"}:\n            msg = f\"Unsupported method: {method}\"\n            raise ValueError(msg)\n\n        if isinstance(body, str) and body:\n            try:\n                body = json.loads(body)\n            except Exception as e:\n                msg = f\"Error decoding JSON data: {e}\"\n                logger.exception(msg)\n                body = None\n                raise ValueError(msg) from e\n\n        data = body or None\n\n        results = []\n        is_end = False\n        base_url = '/'.join(url.split('/')[:3])\n        while not is_end:\n            try:\n                response = await client.request(method, url, headers=headers, json=data, timeout=timeout)\n                try:\n                    result = response.json()\n                    if isinstance(result, list):\n                        if len(result) == 0:\n                            # 翻页结束\n                            break\n                        results += result\n                    else:\n                        results.append(result)\n                except Exception:  # noqa: BLE001\n                    logger.opt(exception=True).debug(\"Error decoding JSON response\")\n                    results.append(response.text)\n\n                try:\n                    links = response.headers['link']\n                    links = links.split(',')\n                    next_url = None\n                    for link in links:\n                        ele = [l.strip(' <>') for l in link.split(';')]\n                        rel = [l.split('=')[1].strip('\"') for l in ele if len(l.split('=')) > 1 and l.split('=')[0] == 'rel']\n                        if len(rel) == 0:\n                            continue\n                        real_link = [l for l in ele if l.startswith('http')]\n                        if len(real_link) == 0:\n                            continue\n                        rel, real_link = rel[0], real_link[0]\n                        if rel == 'next':\n                            next_url = f'{base_url}/{\"/\".join(real_link.split(\"/\")[3:])}'\n                            break\n                    if next_url is None:\n                        break\n                    url = f'{base_url}/{\"/\".join(next_url.split(\"/\")[3:])}'\n                except Exception:  # noqa: BLE001\n                    is_end = True\n                    logger.opt(exception=True).debug(\"Error decoding headers\")\n            except httpx.TimeoutException:\n                return {\n                        \"source\": url,\n                        \"headers\": headers,\n                        \"status_code\": 408,\n                        \"error\": \"Request timed out\",\n                    }\n            except Exception as exc:  # noqa: BLE001\n                logger.opt(exception=True).debug(f\"Error making request to {url}\")\n                return {\n                        \"source\": url,\n                        \"headers\": headers,\n                        \"status_code\": 500,\n                        \"error\": str(exc),\n                    }\n        return {\n                \"source\": url,\n                \"headers\": headers,\n                \"status_code\": 200,\n                \"result\": results,\n            }\n\n    async def make_request(self) -> Data:\n        method = self.method\n        url = self.url.strip()\n        headers = self.headers or {}\n        body = self.body or {}\n        timeout = self.timeout\n        query_params = self.query_params if self.query_params else {}\n\n        if isinstance(headers, Data):\n            headers = headers.data\n\n        if isinstance(body, Data):\n            body = body.data\n\n        if isinstance(query_params, Data):\n            query_params = query_params.data\n\n        for key in self._attributes:\n            if key.startswith('param_') and key.endswith('_key'):\n                value_dict = getattr(self, key)\n                if isinstance(value_dict, dict):\n                    query_params.update(self.get_dict_from_dictinput(value_dict))\n            elif key.startswith('body_') and key.endswith('_key'):\n                value_dict = getattr(self, key)\n                if isinstance(value_dict, dict):\n                    body.update(self.get_dict_from_dictinput(value_dict))\n            elif key.startswith('header_') and key.endswith('_key'):\n                value_dict = getattr(self, key)\n                if isinstance(value_dict, dict):\n                    headers.update(self.get_dict_from_dictinput(value_dict))\n\n        url = self.add_query_params(url, query_params)\n\n        async with httpx.AsyncClient() as client:\n            if self.is_paginated:\n                result = await self._make_request_paginated(client, method, url, headers, body, timeout)\n            else:\n                result = await self._make_request(client, method, url, headers, body, timeout)\n\n        if 'result' in result:\n            # filter output\n            output_filter = self.output_filter or {}\n            output_filter = {k: v for k, v in output_filter.items() if k != '' and v != ''}\n            if len(output_filter) > 0:\n                result_dict = {}\n                for filed, field_alias in output_filter.items():\n                    result_dict[field_alias] = self.response_filter(result['result'], filed)\n                result['result'] = result_dict\n\n        result = Data(data=result)\n        self.status = result\n        return result\n\n    async def make_requests_message(self) -> Message:\n        result_data = await self.make_request()\n        result = json.dumps(result_data.data['result'])\n        self.status = result\n        return Message(text=result)"
               },
               "headers": {
                 "_input_type": "NestedDictInput",
                 "advanced": false,
                 "display_name": "Headers",
                 "dynamic": false,
-                "info": "The headers to send with the request as a dictionary. This is populated when using the CURL field.",
+                "info": "以字典形式发送的标头。",
                 "input_types": [
                   "Data"
                 ],
@@ -505,13 +492,29 @@
                 "type": "NestedDict",
                 "value": {}
               },
+              "is_paginated": {
+                "_input_type": "BoolInput",
+                "advanced": false,
+                "display_name": "是否翻页",
+                "dynamic": false,
+                "info": "如果为True，则会自动处理分页结果并返回所有数据。",
+                "list": false,
+                "name": "is_paginated",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "trace_as_metadata": true,
+                "type": "bool",
+                "value": false
+              },
               "method": {
                 "_input_type": "DropdownInput",
                 "advanced": false,
                 "combobox": false,
                 "display_name": "Method",
                 "dynamic": false,
-                "info": "The HTTP method to use (GET, POST, PATCH, PUT).",
+                "info": "选择 HTTP 方法 (GET, POST, PATCH, PUT)。",
                 "name": "method",
                 "options": [
                   "GET",
@@ -527,12 +530,100 @@
                 "type": "str",
                 "value": "GET"
               },
+              "number_of_body_fields": {
+                "_input_type": "IntInput",
+                "advanced": true,
+                "display_name": "Number of body fields",
+                "dynamic": false,
+                "info": "Body包含字段的数量",
+                "list": false,
+                "name": "number_of_body_fields",
+                "placeholder": "",
+                "range_spec": {
+                  "max": 5.0,
+                  "min": 0.0,
+                  "step": 1.0,
+                  "step_type": "int"
+                },
+                "real_time_refresh": true,
+                "refresh_button": true,
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "trace_as_metadata": true,
+                "type": "int",
+                "value": 0
+              },
+              "number_of_header_fields": {
+                "_input_type": "IntInput",
+                "advanced": true,
+                "display_name": "Number of header fields",
+                "dynamic": false,
+                "info": "Headers包含字段的数量",
+                "list": false,
+                "name": "number_of_header_fields",
+                "placeholder": "",
+                "range_spec": {
+                  "max": 5.0,
+                  "min": 0.0,
+                  "step": 1.0,
+                  "step_type": "int"
+                },
+                "real_time_refresh": true,
+                "refresh_button": true,
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "trace_as_metadata": true,
+                "type": "int",
+                "value": 0
+              },
+              "number_of_param_field": {
+                "_input_type": "IntInput",
+                "advanced": true,
+                "display_name": "Number of param fields",
+                "dynamic": false,
+                "info": "Query Parameters包含字段的数量",
+                "list": false,
+                "name": "number_of_param_field",
+                "placeholder": "",
+                "range_spec": {
+                  "max": 5.0,
+                  "min": 0.0,
+                  "step": 1.0,
+                  "step_type": "int"
+                },
+                "real_time_refresh": true,
+                "refresh_button": true,
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "trace_as_metadata": true,
+                "type": "int",
+                "value": 0
+              },
+              "output_filter": {
+                "_input_type": "DictInput",
+                "advanced": false,
+                "display_name": "Output JSON Filter",
+                "dynamic": false,
+                "info": "选择要从输出json中提取的字段。如果留空，则返回整个响应。key为结果json的key, value为要返回的字段名称。",
+                "list": true,
+                "name": "output_filter",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "trace_as_input": true,
+                "type": "dict",
+                "value": {}
+              },
               "query_params": {
                 "_input_type": "NestedDictInput",
                 "advanced": false,
                 "display_name": "Query Parameters",
                 "dynamic": false,
-                "info": "The query parameters to append to the URL.",
+                "info": "要附加到 URL 的查询参数。",
                 "input_types": [
                   "Data"
                 ],
@@ -549,7 +640,7 @@
               },
               "timeout": {
                 "_input_type": "IntInput",
-                "advanced": false,
+                "advanced": true,
                 "display_name": "Timeout",
                 "dynamic": false,
                 "info": "The timeout to use for the request.",
@@ -563,18 +654,19 @@
                 "type": "int",
                 "value": 5
               },
-              "urls": {
-                "_input_type": "MessageTextInput",
+              "url": {
+                "_input_type": "MultilineInput",
                 "advanced": false,
-                "display_name": "URLs",
+                "display_name": "URL",
                 "dynamic": false,
-                "info": "Enter one or more URLs, separated by commas.",
+                "info": "输入要发送请求的 URL。",
                 "input_types": [
                   "Message"
                 ],
-                "list": true,
+                "list": false,
                 "load_from_db": false,
-                "name": "urls",
+                "multiline": true,
+                "name": "url",
                 "placeholder": "",
                 "required": false,
                 "show": true,
