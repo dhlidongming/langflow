@@ -65,7 +65,7 @@ async def get_messages(
         if sender_name:
             stmt = stmt.where(MessageTable.sender_name == sender_name)
         if order_by:
-            col = getattr(MessageTable, order_by).desc()
+            col = getattr(MessageTable, order_by)
             stmt = stmt.order_by(col)
         return await paginate(session, stmt, params=params, transformer=transform_message_table)
     except Exception as e:
