@@ -507,15 +507,7 @@ async def delete_multiple_flows(
             await db.exec(select(Flow).where(col(Flow.id).in_(flow_ids)).where(Flow.user_id == user.id))
         ).all()
         for flow in flows_to_delete:
-            transactions_to_delete = await get_transactions_by_flow_id(db, flow.id)
-            for transaction in transactions_to_delete:
-                await db.delete(transaction)
-
-            builds_to_delete = await get_vertex_builds_by_flow_id(db, flow.id)
-            for build in builds_to_delete:
-                await db.delete(build)
-
-            await db.delete(flow)
+            await cascade_delete_flow(db, flow.id)
 
         await db.commit()
         return {"deleted": len(flows_to_delete)}
