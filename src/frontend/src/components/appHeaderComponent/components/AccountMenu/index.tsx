@@ -89,7 +89,7 @@ export const AccountMenu = () => {
                 Feedback
               </HeaderMenuItemButton>
             ) : (
-              <HeaderMenuItemLink newPage href="https://sjfx.feishu.cn/wiki/OMSfwZ9G1iCKZdkfX5lc5mCzn4g">
+              <HeaderMenuItemLink newPage href="https://sjfx.feishu.cn/wiki/DhXAwE8FziXNOrk6agXcEhuznvh">
                 使用手册
               </HeaderMenuItemLink>
             )}
