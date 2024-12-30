@@ -293,7 +293,7 @@ export default function IOModal({
                     />
                   </Button>
                 </ShadTooltip>
-                {sidebarOpen && <div className="font-semibold">测试场</div>}
+                {sidebarOpen && <div className="font-semibold">测试区</div>}
               </div>
               {sidebarOpen && (
                 <div className="flex flex-col pl-3">
@@ -440,7 +440,7 @@ export default function IOModal({
                         className="h-[18px] w-[18px] text-ring"
                       />
                     </Button>
-                    <div className="font-semibold">测试场</div>
+                    <div className="font-semibold">测试区</div>
                   </div>
                 </div>
                 <div

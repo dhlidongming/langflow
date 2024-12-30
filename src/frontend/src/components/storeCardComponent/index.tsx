@@ -241,7 +241,7 @@ export default function StoreCardComponent({
                   ) : (
                     <Loading className="h-4 w-4 text-medium-indigo" />
                   )}
-                  测试场
+                  测试区
                 </Button>
               )} */}
               <div className="flex gap-0.5">

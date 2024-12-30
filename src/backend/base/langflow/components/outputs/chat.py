@@ -8,7 +8,7 @@ from langflow.utils.constants import MESSAGE_SENDER_AI, MESSAGE_SENDER_NAME_AI, 
 
 class ChatOutput(ChatComponent):
     display_name = "聊天输出"
-    description = "在测试场中显示聊天消息。"
+    description = "在测试区中显示聊天消息。"
     icon = "MessagesSquare"
     name = "ChatOutput"
 

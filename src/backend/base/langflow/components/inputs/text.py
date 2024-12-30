@@ -5,7 +5,7 @@ from langflow.schema.message import Message
 
 class TextInputComponent(TextComponent):
     display_name = "文本输入"
-    description = "从测试场获取文本输入。"
+    description = "从测试区获取文本输入。"
     icon = "type"
     name = "TextInput"
 
