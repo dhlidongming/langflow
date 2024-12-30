@@ -74,7 +74,7 @@ class FastGraph(Graph):
                         vertex._data = cached_vertex_dict["_data"]
                         vertex.results = cached_vertex_dict["results"]
                         try:
-                            vertex._finalize_build()
+                            vertex.finalize_build()
                             if vertex.result is not None:
                                 vertex.result.used_frozen_result = True
                         except Exception:  # noqa: BLE001

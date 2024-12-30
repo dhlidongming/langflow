@@ -470,7 +470,7 @@ export default function NodeToolbarComponent({
               content={
                 <ShortcutDisplay
                   {...shortcuts.find(
-                    ({ name }) => name.toLowerCase() === "tool mode",
+                    ({ name }) => name.toLowerCase() === "工具模式",
                   )!}
                 />
               }

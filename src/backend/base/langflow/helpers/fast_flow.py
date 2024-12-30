@@ -50,6 +50,7 @@ async def fast_run_flow(
     output_type: str | None = "chat",
     user_id: str | None = None,
     run_id: str | None = None,
+    session_id: str | None = None,
 ) -> list[RunOutputs]:
     if user_id is None:
         msg = "Session is invalid"
@@ -61,7 +62,7 @@ async def fast_run_flow(
         from langflow.processing.process import process_tweaks_on_graph, process_tweaks
 
         for vertex in graph.vertices:
-            vertex._custom_component._reset_all_output_values()
+            vertex.custom_component._reset_all_output_values()
             vertex._reset()
 
         process_tweaks({'nodes': [{'id': vertex.id, 'data': vertex.data} for vertex in graph.vertices]}, tweaks)
@@ -69,6 +70,10 @@ async def fast_run_flow(
 
     if run_id:
         graph.set_run_id(UUID(run_id))
+    if session_id:
+        graph.session_id = session_id
+    if user_id:
+        graph.user_id = user_id
 
     if inputs is None:
         inputs = []
