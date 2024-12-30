@@ -241,6 +241,10 @@ class RedisCache(AsyncBaseCacheService, Generic[LockType]):
     @override
     async def set(self, key, value, lock=None) -> None:
         try:
+            if 'type' not in value or value['type'] not in [str, dict, list, int, float, bool, bytes]:
+                msg = "RedisCache only serializes base types."
+                logger.debug(msg)
+                return
             if pickled := pickle.dumps(value):
                 result = await self._client.setex(str(key), self.expiration_time, pickled)
                 if not result:
