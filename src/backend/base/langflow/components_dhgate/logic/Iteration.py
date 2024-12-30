@@ -134,9 +134,9 @@ class IterationFlowComponent(Component):
                     data = self.input_data[idx].data
                     for output in run_output.outputs:
                         if output:
-                            data['result'] = output.results['message'].data[output.results['message'].text_key]
+                            _data = build_data_from_result_data(output)
+                            data['result'] = _data[0].data[_data[0].text_key] if len(_data) > 0 else None
                             result_data.append(Data(data=data))
-
         return result_data
 
 
@@ -171,7 +171,6 @@ class IterationFlowComponent(Component):
                 for output in run_output.outputs:
                     if output:
                         _data = build_data_from_result_data(output)
-
                         data['result'] = _data[0].data[_data[0].text_key] if len(_data) > 0 else None
                         result_data.append(Data(data=data))
         return result_data
