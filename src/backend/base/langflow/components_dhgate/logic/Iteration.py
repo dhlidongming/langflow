@@ -17,6 +17,7 @@ class IterationFlowComponent(Component):
     display_name = "循环执行flow"
     description = "选择flow，迭代执行数据"
     name = "IterationFlow"
+    icon = "RefreshCcw"
 
     def get_flow_names(self) -> list[str]:
         flow_data = self.list_flows()
