@@ -132,27 +132,8 @@ async def get_user_from_db(username: str, password: str, db: AsyncDbSession, var
     return user
 
 
-@router.post("/auth/cas/login", response_class=JSONResponse)
-async def login_via_cas(response: Response, request: Request,
-                        db: AsyncDbSession,
-                        settings_service=Depends(get_settings_service),
-                        variable_service: VariableService = Depends(get_variable_service)):
-    ticket = request.query_params.get("ticket")
-    service_url = request.query_params.get("service_url")
-
-    cas_client = CASClient(
-        version=3,
-        service_url=service_url,
-        # server_url='https://sso.eos.dhgate.com/cas',
-        # server_url='http://127.0.0.1:8000/cas/dhgate/application_python_example',
-        server_url='http://172.21.80.24/cas',
-    )
-
-    user, attributes, pgtiou = cas_client.verify_ticket(ticket)
-    if not user:
-        return HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                             detail='Failed to verify ticket.')
-
+async def handle_successful_authentication(user: str, response: Response, db: AsyncDbSession,
+                                           settings_service: SettingsService, variable_service: VariableService):
     try:
         user = await get_user_from_db(user, str(uuid.uuid4()), db, variable_service)
     except Exception as exc:
@@ -205,10 +186,36 @@ async def login_via_cas(response: Response, request: Request,
         )
 
 
+@router.post("/auth/cas/login", response_class=JSONResponse)
+async def login_via_cas(response: Response,
+                        request: Request,
+                        db: AsyncDbSession,
+                        settings_service: SettingsService = Depends(get_settings_service),
+                        variable_service: VariableService = Depends(get_variable_service)):
+    ticket = request.query_params.get("ticket")
+    service_url = request.query_params.get("service_url")
+
+    cas_client = CASClient(
+        version=3,
+        service_url=service_url,
+        # server_url='https://sso.eos.dhgate.com/cas',
+        # server_url='http://127.0.0.1:8000/cas/dhgate/application_python_example',
+        server_url='http://172.21.80.24/cas',
+    )
+
+    user, attributes, pgtiou = cas_client.verify_ticket(ticket)
+    if not user:
+        return HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                             detail='Failed to verify ticket.')
+
+    return await handle_successful_authentication(user, response, db, settings_service, variable_service)
+
+
 @router.post("/auth/oauth2/login", response_class=JSONResponse)
-async def login_via_oauth2(response: Response, request: Request,
+async def login_via_oauth2(response: Response,
+                           request: Request,
                            db: AsyncDbSession,
-                           settings_service=Depends(get_settings_service),
+                           settings_service: SettingsService = Depends(get_settings_service),
                            variable_service: VariableService = Depends(get_variable_service)):
     # 获取授权后的token
     token_url = "https://open.feishu.cn/open-apis/authen/v2/oauth/token"
@@ -238,53 +245,4 @@ async def login_via_oauth2(response: Response, request: Request,
         return HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                              detail='Failed to verify ticket.')
 
-    try:
-        user = await get_user_from_db(user, str(uuid.uuid4()), db, variable_service)
-    except Exception as exc:
-        if isinstance(exc, HTTPException):
-            raise exc
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(exc),
-        ) from exc
-
-    if user:
-        auth_settings = settings_service.auth_settings
-        tokens = await create_user_tokens(user_id=user.id, db=db, update_last_login=True)
-        response.set_cookie(
-            "refresh_token_lf",
-            tokens["refresh_token"],
-            httponly=auth_settings.REFRESH_HTTPONLY,
-            samesite=auth_settings.REFRESH_SAME_SITE,
-            secure=auth_settings.REFRESH_SECURE,
-            expires=token['expires_in'],
-            domain=auth_settings.COOKIE_DOMAIN,
-        )
-        response.set_cookie(
-            "access_token_lf",
-            tokens["access_token"],
-            httponly=auth_settings.ACCESS_HTTPONLY,
-            samesite=auth_settings.ACCESS_SAME_SITE,
-            secure=auth_settings.ACCESS_SECURE,
-            expires=auth_settings.ACCESS_TOKEN_EXPIRE_SECONDS,
-            domain=auth_settings.COOKIE_DOMAIN,
-        )
-        response.set_cookie(
-            "apikey_tkn_lflw",
-            str(user.store_api_key),
-            httponly=auth_settings.ACCESS_HTTPONLY,
-            samesite=auth_settings.ACCESS_SAME_SITE,
-            secure=auth_settings.ACCESS_SECURE,
-            expires=None,  # Set to None to make it a session cookie
-            domain=auth_settings.COOKIE_DOMAIN,
-        )
-        await variable_service.initialize_user_variables(user.id, db)
-        # Create default folder for user if it doesn't exist
-        await create_dhgate_default_folder_if_it_doesnt_exist(db, user.id)
-        return {"status": "ok", "data": tokens}
-    else:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect username or password",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
+    return await handle_successful_authentication(user, response, db, settings_service, variable_service)
