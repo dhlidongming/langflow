@@ -22,6 +22,8 @@ import { AppInitPage } from "./pages/AppInitPage";
 import { AppWrapperPage } from "./pages/AppWrapperPage";
 import { DashboardWrapperPage } from "./pages/DashboardWrapperPage";
 import FlowPage from "./pages/FlowPage";
+import LoginPage from "./pages/LoginPage";
+import {SSO_PROTOCOL} from "@/controllers/API/helpers/constants";
 import {SSOLogin, SSOCallback} from "./pages/SSOLoginPage";
 import MyCollectionComponent from "./pages/MainPage/oldComponents/myCollectionComponent";
 import OldHomePage from "./pages/MainPage/oldPages/mainPage";
@@ -216,7 +218,7 @@ const router = createBrowserRouter(
             path="login"
             element={
               <ProtectedLoginRoute>
-                <SSOLogin />
+                {SSO_PROTOCOL === "CAS" || SSO_PROTOCOL === "OAUTH2" ? <SSOLogin /> : <LoginPage />}
               </ProtectedLoginRoute>
             }
           />
