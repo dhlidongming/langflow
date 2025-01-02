@@ -9,12 +9,12 @@ from langflow.custom import Component
 from langflow.io import DataInput, DropdownInput, IntInput, MultilineInput, NestedDictInput, Output, DictInput, BoolInput
 from langflow.schema.message import Message
 from langflow.schema import Data
-from langflow.utils.feishu_access_token import get_tenant_access_token
+from langflow.utils.feishu_access_token import get_user_access_token
 
 
 class FeishuTableCreateAPIComponent(Component):
     display_name = "创建飞书多维表格数据表"
-    description = "使用飞书文档的 API 在已有多维表格中创建数据表。所在的多维表格，需要添加文档应用:AIAgent辅助机器人"
+    description = "使用飞书文档的 API 在已有多维表格中创建数据表。用户需要具备所在的多维表格的权限。"
     icon = "Globe"
     name = "FeishuDocsCreateAPI"
 
@@ -132,7 +132,7 @@ class FeishuTableCreateAPIComponent(Component):
         return result
 
     async def get_doc_token(self, token) -> str:
-        headers = {'Authorization': f'Bearer {await get_tenant_access_token()}'}
+        headers = {'Authorization': f'Bearer {await get_user_access_token(self.user_id)}'}
         res = await self._make_request('get', f'https://open.feishu.cn/open-apis/wiki/v2/spaces/get_node?token={token}&obj_type=wiki', headers=headers)
         try:
             return res['data']['node']['obj_token']
@@ -145,7 +145,7 @@ class FeishuTableCreateAPIComponent(Component):
         is_wiki = path.split("/")[1] == 'wiki'
         _app_token = path.split("/")[-1]
         app_token = await self.get_doc_token(_app_token) if is_wiki else _app_token
-        headers = {'Authorization': f'Bearer {await get_tenant_access_token()}'}
+        headers = {'Authorization': f'Bearer {await get_user_access_token(self.user_id)}'}
 
         request_url = f'https://open.feishu.cn/open-apis/bitable/v1/apps/{app_token}/tables'
 
@@ -164,8 +164,6 @@ class FeishuTableCreateAPIComponent(Component):
                                        body=body,
                                        timeout=timeout)
         try:
-            if 'data' in res:
-                res.pop('data')
             return Data(data=res)
         except Exception as e:
             raise ValueError(f"error_msg: {str(e)}, result_data: {res}")

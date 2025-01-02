@@ -10,12 +10,12 @@ from langflow.io import DataInput, DropdownInput, IntInput, MultilineInput, Nest
     BoolInput, MessageTextInput
 from langflow.schema.message import Message
 from langflow.schema import Data
-from langflow.utils.feishu_access_token import get_tenant_access_token
+from langflow.utils.feishu_access_token import get_user_access_token
 
 
 class FeishuTableWriteAPIComponent(Component):
     display_name = "写入飞书多维表格"
-    description = "使用飞书文档的 API 写入多维表格内容。写入的文档，需要添加文档应用:AIAgent辅助机器人"
+    description = "使用飞书文档的 API 写入多维表格内容。用户需要具备写入的文档的权限。"
     icon = "Globe"
     name = "FeishuTableWriteAPI"
 
@@ -117,7 +117,7 @@ false：开启读写一致性检查，确保数据在读写过程中一致
         return result
 
     async def get_doc_token(self, token) -> str:
-        headers = {'Authorization': f'Bearer {await get_tenant_access_token()}'}
+        headers = {'Authorization': f'Bearer {await get_user_access_token(self.user_id)}'}
         res = await self._make_request('get',
                                        f'https://open.feishu.cn/open-apis/wiki/v2/spaces/get_node?token={token}&obj_type=wiki',
                                        headers=headers)
@@ -150,7 +150,7 @@ false：开启读写一致性检查，确保数据在读写过程中一致
         query_dict = {k: v for k, v in parse_qsl(url_parts[4])}
         table_id = query_dict.get('table', '')
         app_token = await self.get_doc_token(_app_token) if is_wiki else _app_token
-        headers = {'Authorization': f'Bearer {await get_tenant_access_token()}'}
+        headers = {'Authorization': f'Bearer {await get_user_access_token(self.user_id)}'}
         timeout = self.timeout
 
         request_url = f'https://open.feishu.cn/open-apis/bitable/v1/apps/{app_token}/tables/{table_id}/records/batch_create'
