@@ -39,6 +39,7 @@ RUN uv pip install "PyJWT==2.8.0"
 RUN uv pip install "casdoor>=1.2.0"
 RUN uv pip install "itsdangerous>=2.0.0"
 RUN uv pip install "python-cas>=1.5.0"
+RUN uv pip install "apscheduler"
 
 RUN mv ./src/backend/base/langflow ./
 RUN mv ./src/backend/langflow/version ./langflow/
