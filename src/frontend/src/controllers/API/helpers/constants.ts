@@ -1,5 +1,8 @@
 import { BASE_URL_API } from "../../../constants/constants";
 
+type SSOProtocolType = "CAS" | "OAUTH2" | "";
+export const SSO_PROTOCOL: SSOProtocolType = "OAUTH2";
+
 export const URLs = {
   TRANSACTIONS: `monitor/transactions`,
   API_KEY: `api_key`,
@@ -10,7 +13,7 @@ export const URLs = {
   STORE: `store`,
   USERS: "users",
   LOGOUT: `logout`,
-  LOGIN: `login`,
+  LOGIN: (SSO_PROTOCOL.toUpperCase() === 'OAUTH2' ? `auth/oauth2/login` : ((SSO_PROTOCOL.toUpperCase() === 'CAS') ? `auth/cas/login` : `login`)),
   AUTOLOGIN: "auto_login",
   REFRESH: "refresh",
   BUILD: `build`,

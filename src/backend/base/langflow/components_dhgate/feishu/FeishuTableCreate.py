@@ -8,20 +8,75 @@ from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 from langflow.custom import Component
 from langflow.io import DataInput, DropdownInput, IntInput, MultilineInput, NestedDictInput, Output, DictInput, BoolInput
 from langflow.schema.message import Message
-from langflow.utils.feishu_tenant_access_token import get_tenant_access_token
+from langflow.schema import Data
+from langflow.utils.feishu_access_token import get_user_access_token
 
 
-class FeishuDocsReadAPIComponent(Component):
-    display_name = "读取飞书文档"
-    description = "使用飞书文档的 API 读取文档内容，待读取文档，需要添加文档应用:AIAgent辅助机器人"
+class FeishuTableCreateAPIComponent(Component):
+    display_name = "创建飞书多维表格数据表"
+    description = "使用飞书文档的 API 在已有多维表格中创建数据表。用户需要具备所在的多维表格的权限。"
     icon = "Globe"
-    name = "FeishuDocsReadAPI"
+    name = "FeishuDocsCreateAPI"
 
     inputs = [
         MultilineInput(
             name="url",
-            display_name="飞书文档URL",
+            display_name="多维表格URL",
             info="飞书文档URL",
+        ),
+        MultilineInput(
+            name="table_name",
+            display_name="数据表名称",
+            info='''数据表名称。该字段必填。
+
+注意：
+
+名称中的首尾空格将会被默认去除。
+数据表名称不可以包含 / \ ? * : [ ] 等特殊字符。
+示例值："一个新的数据表"
+
+数据校验规则：
+长度范围：1 字符 ～ 100 字符''',
+        ),
+        DictInput(
+            name="fields",
+            display_name="数据表的初始字段。",
+            info='''不填写本字段，将会创建一个仅包含索引字段的空数据表。
+如果指定了本字段，将会创建一个包含初始字段的数据表、且默认第一个字段为索引字段。
+索引字段仅支持以下类型：
+1：多行文本
+2：数字
+5：日期
+13：电话号码
+15：超链接
+20：公式
+22：地理位置
+数据校验规则：
+长度范围：1 ～ 300
+
+本字段key为字段名称，字符串格式。
+本字段value为字段类型，int格式，可选值有：
+1：文本
+2：数字
+3：单选
+4：多选
+5：日期
+7：复选框
+11：人员
+13：电话号码
+15：超链接
+17：附件
+18：单向关联
+20：公式
+21：双向关联
+22：地理位置
+23：群组
+1001：创建时间
+1002：最后更新时间
+1003：创建人
+1004：修改人
+1005：自动编号''',
+            is_list=True,
         ),
         IntInput(
             name="timeout",
@@ -33,7 +88,7 @@ class FeishuDocsReadAPIComponent(Component):
     ]
 
     outputs = [
-        Output(display_name="Message", name="message", method="get_feishu_doc_content"),
+        Output(display_name="Data", name="Data", method="create_feishu_table"),
     ]
 
     async def _make_request(
@@ -77,27 +132,38 @@ class FeishuDocsReadAPIComponent(Component):
         return result
 
     async def get_doc_token(self, token) -> str:
-        headers = {'Authorization': f'Bearer {await get_tenant_access_token()}'}
+        headers = {'Authorization': f'Bearer {await get_user_access_token(self.user_id)}'}
         res = await self._make_request('get', f'https://open.feishu.cn/open-apis/wiki/v2/spaces/get_node?token={token}&obj_type=wiki', headers=headers)
         try:
             return res['data']['node']['obj_token']
         except Exception as e:
             raise ValueError(res)
 
-    async def get_feishu_doc_content(self) -> Message:
+    async def create_feishu_table(self) -> Data:
         url_parts = list(urlparse(self.url))
         path = url_parts[2]
         is_wiki = path.split("/")[1] == 'wiki'
-        _doc_token = path.split("/")[-1]
-        doc_token = await self.get_doc_token(_doc_token) if is_wiki else _doc_token
-        headers = {'Authorization': f'Bearer {await get_tenant_access_token()}'}
+        _app_token = path.split("/")[-1]
+        app_token = await self.get_doc_token(_app_token) if is_wiki else _app_token
+        headers = {'Authorization': f'Bearer {await get_user_access_token(self.user_id)}'}
+
+        request_url = f'https://open.feishu.cn/open-apis/bitable/v1/apps/{app_token}/tables'
+
+        body = {
+            'table': {
+                'name': self.table_name,
+            }
+        }
+        if self.fields:
+            body['table']['fields'] = [{'field_name': k, 'type': v} for k, v in self.fields.items()]
+
         timeout = self.timeout
-        res = await self._make_request('get',
-                                       f'https://open.feishu.cn/open-apis/docs/v1/content?doc_token={doc_token}&doc_type=docx&content_type=markdown&lang=zh',
+        res = await self._make_request('post',
+                                       request_url,
                                        headers=headers,
+                                       body=body,
                                        timeout=timeout)
         try:
-            content = res['data']['content']
-            return Message(text=content)
+            return Data(data=res)
         except Exception as e:
             raise ValueError(f"error_msg: {str(e)}, result_data: {res}")

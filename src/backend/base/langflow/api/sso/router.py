@@ -24,9 +24,11 @@ from langflow.services.auth.utils import (
     verify_password,
     get_password_hash,
 )
+from langflow.services.database.models.sso_token import SSOToken, upsert_access_token
+from langflow.services.auth import utils as auth_utils
 from langflow.services.database.models.folder.utils import UUID, Folder, DEFAULT_FOLDER_DESCRIPTION, \
     DEFAULT_FOLDER_NAME, Flow, select, update, and_, create_default_folder_if_it_doesnt_exist
-from langflow.services.deps import get_session, get_settings_service, get_variable_service, session_scope
+from langflow.services.deps import get_session, get_settings_service, get_variable_service, session_scope, get_db_service
 from langflow.services.settings.service import SettingsService
 from langflow.services.variable.service import VariableService
 from loguru import logger
@@ -132,11 +134,49 @@ async def get_user_from_db(username: str, password: str, db: AsyncDbSession, var
     return user
 
 
-@router.post("/login", response_class=JSONResponse)
-async def post_signin(response: Response, request: Request,
-                      db: AsyncDbSession,
-                      settings_service=Depends(get_settings_service),
-                      variable_service: VariableService = Depends(get_variable_service)):
+async def handle_successful_authentication(user, response: Response, db: AsyncDbSession,
+                                           settings_service: SettingsService, variable_service: VariableService):
+    auth_settings = settings_service.auth_settings
+    tokens = await create_user_tokens(user_id=user.id, db=db, update_last_login=True)
+    response.set_cookie(
+        "refresh_token_lf",
+        tokens["refresh_token"],
+        httponly=auth_settings.REFRESH_HTTPONLY,
+        samesite=auth_settings.REFRESH_SAME_SITE,
+        secure=auth_settings.REFRESH_SECURE,
+        expires=auth_settings.REFRESH_TOKEN_EXPIRE_SECONDS,
+        domain=auth_settings.COOKIE_DOMAIN,
+    )
+    response.set_cookie(
+        "access_token_lf",
+        tokens["access_token"],
+        httponly=auth_settings.ACCESS_HTTPONLY,
+        samesite=auth_settings.ACCESS_SAME_SITE,
+        secure=auth_settings.ACCESS_SECURE,
+        expires=auth_settings.ACCESS_TOKEN_EXPIRE_SECONDS,
+        domain=auth_settings.COOKIE_DOMAIN,
+    )
+    response.set_cookie(
+        "apikey_tkn_lflw",
+        str(user.store_api_key),
+        httponly=auth_settings.ACCESS_HTTPONLY,
+        samesite=auth_settings.ACCESS_SAME_SITE,
+        secure=auth_settings.ACCESS_SECURE,
+        expires=None,  # Set to None to make it a session cookie
+        domain=auth_settings.COOKIE_DOMAIN,
+    )
+    await variable_service.initialize_user_variables(user.id, db)
+    # Create default folder for user if it doesn't exist
+    await create_dhgate_default_folder_if_it_doesnt_exist(db, user.id)
+    return {"status": "ok", "data": tokens}
+
+
+@router.post("/auth/cas/login", response_class=JSONResponse)
+async def login_via_cas(response: Response,
+                        request: Request,
+                        db: AsyncDbSession,
+                        settings_service: SettingsService = Depends(get_settings_service),
+                        variable_service: VariableService = Depends(get_variable_service)):
     ticket = request.query_params.get("ticket")
     service_url = request.query_params.get("service_url")
 
@@ -164,39 +204,7 @@ async def post_signin(response: Response, request: Request,
         ) from exc
 
     if user:
-        auth_settings = settings_service.auth_settings
-        tokens = await create_user_tokens(user_id=user.id, db=db, update_last_login=True)
-        response.set_cookie(
-            "refresh_token_lf",
-            tokens["refresh_token"],
-            httponly=auth_settings.REFRESH_HTTPONLY,
-            samesite=auth_settings.REFRESH_SAME_SITE,
-            secure=auth_settings.REFRESH_SECURE,
-            expires=auth_settings.REFRESH_TOKEN_EXPIRE_SECONDS,
-            domain=auth_settings.COOKIE_DOMAIN,
-        )
-        response.set_cookie(
-            "access_token_lf",
-            tokens["access_token"],
-            httponly=auth_settings.ACCESS_HTTPONLY,
-            samesite=auth_settings.ACCESS_SAME_SITE,
-            secure=auth_settings.ACCESS_SECURE,
-            expires=auth_settings.ACCESS_TOKEN_EXPIRE_SECONDS,
-            domain=auth_settings.COOKIE_DOMAIN,
-        )
-        response.set_cookie(
-            "apikey_tkn_lflw",
-            str(user.store_api_key),
-            httponly=auth_settings.ACCESS_HTTPONLY,
-            samesite=auth_settings.ACCESS_SAME_SITE,
-            secure=auth_settings.ACCESS_SECURE,
-            expires=None,  # Set to None to make it a session cookie
-            domain=auth_settings.COOKIE_DOMAIN,
-        )
-        await variable_service.initialize_user_variables(user.id, db)
-        # Create default folder for user if it doesn't exist
-        await create_dhgate_default_folder_if_it_doesnt_exist(db, user.id)
-        return {"status": "ok", "data": tokens}
+        return await handle_successful_authentication(user, response, db, settings_service, variable_service)
     else:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -204,3 +212,91 @@ async def post_signin(response: Response, request: Request,
             headers={"WWW-Authenticate": "Bearer"},
         )
 
+
+async def refresh_expired_token(settings_service: SettingsService):
+    from datetime import datetime, timedelta
+    token_url = "https://open.feishu.cn/open-apis/authen/v2/oauth/token"
+
+    async with get_db_service().with_async_session() as db:
+        stmt = select(SSOToken)
+        result = await db.exec(stmt)
+        tokens = result.all()
+
+        for token in tokens:
+            # refresh_token = await get_refresh_token(db, settings_service, token.user_id)
+            refresh_token = auth_utils.decrypt_api_key(token.refresh_token, settings_service=settings_service)
+            data = {
+                'grant_type': 'refresh_token',
+                'refresh_token': refresh_token,
+                'client_id': 'cli_a7e8e191a061100c',
+                'client_secret': 'H40xgX0ZiL62vU90rg2UycEtrMZM6XPH',
+            }
+            headers = {"Content-Type": "application/x-www-form-urlencoded"}
+            response = requests.post(token_url, data=data, headers=headers)
+
+            if response.status_code == 200:
+                new_token_data = response.json()
+                await upsert_access_token(db, settings_service, token.user_id, new_token_data['access_token'],
+                                          new_token_data['refresh_token'], new_token_data['expires_in'])
+            else:
+                await db.delete(token)
+                await db.commit()
+
+
+@router.post("/auth/oauth2/login", response_class=JSONResponse)
+async def login_via_oauth2(response: Response,
+                           request: Request,
+                           db: AsyncDbSession,
+                           settings_service: SettingsService = Depends(get_settings_service),
+                           variable_service: VariableService = Depends(get_variable_service)):
+    # 获取授权后的token
+    token_url = "https://open.feishu.cn/open-apis/authen/v2/oauth/token"
+    code = request.query_params.get("ticket")
+    service_url = request.query_params.get("service_url")
+    data = {
+        "grant_type": "authorization_code",
+        "code": code,
+        "client_id": 'cli_a7e8e191a061100c',
+        "client_secret": 'H40xgX0ZiL62vU90rg2UycEtrMZM6XPH',
+        "redirect_uri": service_url,
+    }
+    headers = {"Content-Type": "application/x-www-form-urlencoded"}
+    token = requests.post(token_url, data=data, headers=headers)
+    token = token.json()
+    if not token.get('access_token', None):
+        raise HTTPException(status_code=400, detail="Failed to obtain token")
+
+    # 使用token获取用户信息
+    headers = {'Authorization': f'Bearer {token["access_token"]}'}
+    user_info = requests.get('https://open.feishu.cn/open-apis/authen/v1/user_info', headers=headers)
+    user_info = user_info.json()['data']
+    email = user_info.get('email', None)
+    user = email.split("@")[0]
+
+    if not user:
+        return HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                             detail='Failed to verify ticket.')
+
+    try:
+        user = await get_user_from_db(user, str(uuid.uuid4()), db, variable_service)
+    except Exception as exc:
+        if isinstance(exc, HTTPException):
+            raise exc
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(exc),
+        ) from exc
+
+    if user:
+        await upsert_access_token(db, settings_service, user.id, token['access_token'], token['refresh_token'], token['expires_in'])
+        response.set_cookie(
+            "feishu_oauth2",
+            'true'
+        )
+        return await handle_successful_authentication(user, response, db, settings_service, variable_service)
+    else:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect username or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )

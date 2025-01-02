@@ -9,6 +9,7 @@ if TYPE_CHECKING:
     from langflow.services.database.models.flow import Flow
     from langflow.services.database.models.folder import Folder
     from langflow.services.database.models.variable import Variable
+    from langflow.services.database.models.sso_token import SSOToken
 
 
 class User(SQLModel, table=True):  # type: ignore[call-arg]
@@ -34,6 +35,10 @@ class User(SQLModel, table=True):  # type: ignore[call-arg]
     folders: list["Folder"] = Relationship(
         back_populates="user",
         sa_relationship_kwargs={"cascade": "delete"},
+    )
+    sso_token: "SSOToken" = Relationship(
+        back_populates="user",
+        sa_relationship_kwargs={"cascade": "delete"}
     )
 
 

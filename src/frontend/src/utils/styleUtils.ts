@@ -476,6 +476,7 @@ export const SIDEBAR_CATEGORIES = [
   { display_name: "输出", name: "outputs", icon: "Upload" },
   { display_name: "提示", name: "prompts", icon: "TerminalSquare" },
   { display_name: "数据", name: "data", icon: "Database" },
+  { display_name: "飞书", name: "feishu", icon: "Network" },
   { display_name: "数据处理", name: "processing", icon: "ListFilter" },
   { display_name: "模型", name: "models", icon: "BrainCircuit" },
   { display_name: "向量存储", name: "vectorstores", icon: "Layers" },
