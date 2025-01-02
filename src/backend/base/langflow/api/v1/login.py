@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
 
-from langflow.api.utils import AsyncDbSession
+from langflow.api.utils import AsyncDbSession, CurrentActiveUser
 from langflow.api.v1.schemas import Token
 from langflow.services.auth.utils import (
     authenticate_user,
@@ -14,6 +14,7 @@ from langflow.services.auth.utils import (
     create_user_tokens,
 )
 from langflow.services.database.models.folder.utils import create_default_folder_if_it_doesnt_exist
+from langflow.services.database.models.sso_token import get_refresh_token
 from langflow.services.database.models.user.crud import get_user_by_id
 from langflow.services.deps import get_settings_service, get_variable_service
 
@@ -125,7 +126,19 @@ async def refresh_token(
     request: Request,
     response: Response,
     db: AsyncDbSession,
+    current_user: CurrentActiveUser,
+    settings_service = Depends(get_settings_service),
 ):
+    if request.cookies.get("feishu_oauth2", "false").lower() == 'true':
+        sso_token = await get_refresh_token(db, settings_service, current_user.id)
+        if not sso_token:
+            await logout(response)
+            raise HTTPException(
+                status_code=status.HTTP_408_REQUEST_TIMEOUT,
+                detail="Refresh token timeout",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+
     auth_settings = get_settings_service().auth_settings
 
     token = request.cookies.get("refresh_token_lf")

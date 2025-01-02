@@ -30,6 +30,11 @@ from langflow.interface.utils import setup_llm_caching
 from langflow.logging.logger import configure
 from langflow.services.deps import get_settings_service, get_telemetry_service
 from langflow.services.utils import initialize_services, teardown_services
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from apscheduler.triggers.interval import IntervalTrigger
+from langflow.api.sso.router import refresh_expired_token
+
+scheduler = AsyncIOScheduler()
 
 # Ignore Pydantic deprecation warnings from Langchain
 warnings.filterwarnings("ignore", category=PydanticDeprecatedSince20)
@@ -106,6 +111,18 @@ def get_lifespan(*, fix_migration=False, version=None):
             await asyncio.to_thread(create_or_update_starter_projects, all_types_dict)
             telemetry_service.start()
             await load_flows_from_directory()
+
+            async def refresh_feishu_task():
+                # 你的任务逻辑
+                await refresh_expired_token(settings_service=get_settings_service())
+
+            scheduler.add_job(
+                refresh_feishu_task,
+                trigger=IntervalTrigger(minutes=1),
+                id="refresh_feishu_token",
+                replace_existing=True
+            )
+            scheduler.start()
             yield
 
         except Exception as exc:
@@ -115,6 +132,8 @@ def get_lifespan(*, fix_migration=False, version=None):
         finally:
             # Clean shutdown
             logger.info("Cleaning up resources...")
+            scheduler.shutdown(wait=True)
+            logger.info("scheduler shutdown complete.")
             await teardown_services()
             await logger.complete()
             # Final message
