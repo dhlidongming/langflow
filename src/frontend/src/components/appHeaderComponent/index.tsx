@@ -1,7 +1,7 @@
 import AlertDropdown from "@/alerts/alertDropDown";
 import DataStaxLogo from "@/assets/DataStaxLogo.svg?react";
 import LangflowLogo from "@/assets/LangflowLogo.svg?react";
-import DHgateLogo from "@/assets/DHgateLogo.svg?react";
+import DhgateTarsLogo from "@/assets/DhgateTarsLogo.svg?react";
 import ShadTooltip from "@/components/shadTooltipComponent";
 import { CustomOrgSelector } from "@/customization/components/custom-org-selector";
 import { CustomProductSelector } from "@/customization/components/custom-product-selector";
@@ -60,7 +60,7 @@ export default function AppHeader(): JSX.Element {
           {ENABLE_DATASTAX_LANGFLOW ? (
             <DataStaxLogo className="fill-black dark:fill-[white]" />
           ) : ENABLE_NEW_LOGO ? (
-            <DHgateLogo className="h-7 w-18 shrink-0 focus-visible:outline-0" />
+            <DhgateTarsLogo className="h-7 w-18 shrink-0 focus-visible:outline-0" />
           ) : (
             <span className="fill-black text-2xl dark:fill-white">⛓️</span>
           )}
