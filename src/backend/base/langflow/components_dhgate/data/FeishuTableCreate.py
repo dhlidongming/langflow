@@ -9,7 +9,7 @@ from langflow.custom import Component
 from langflow.io import DataInput, DropdownInput, IntInput, MultilineInput, NestedDictInput, Output, DictInput, BoolInput
 from langflow.schema.message import Message
 from langflow.schema import Data
-from langflow.utils.feishu_tenant_access_token import get_tenant_access_token
+from langflow.utils.feishu_access_token import get_tenant_access_token
 
 
 class FeishuTableCreateAPIComponent(Component):

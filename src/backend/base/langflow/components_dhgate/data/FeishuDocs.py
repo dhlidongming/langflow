@@ -8,7 +8,7 @@ from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 from langflow.custom import Component
 from langflow.io import DataInput, DropdownInput, IntInput, MultilineInput, NestedDictInput, Output, DictInput, BoolInput
 from langflow.schema.message import Message
-from langflow.utils.feishu_tenant_access_token import get_tenant_access_token
+from langflow.utils.feishu_access_token import get_tenant_access_token
 
 
 class FeishuDocsReadAPIComponent(Component):
