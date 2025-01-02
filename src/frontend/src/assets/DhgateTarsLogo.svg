@@ -4,13 +4,13 @@
         fill: white;
     }
     .fill-black {
-        fill: black;
+        fill: #17171A;
     }
     .dark .fill-black {
         fill: white;
     }
     .dark .fill-white {
-        fill: black;
+        fill: #17171A;
     }
 </style>
 <g><path style="opacity:1" class="fill-white" d="M -0.5,-0.5 C 449.833,-0.5 900.167,-0.5 1350.5,-0.5C 1350.5,154.167 1350.5,308.833 1350.5,463.5C 900.167,463.5 449.833,463.5 -0.5,463.5C -0.5,308.833 -0.5,154.167 -0.5,-0.5 Z"/></g>
