@@ -33,6 +33,7 @@ from langflow.services.utils import initialize_services, teardown_services
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.interval import IntervalTrigger
 from langflow.api.sso.router import refresh_expired_token
+import redis
 
 scheduler = AsyncIOScheduler()
 
@@ -112,9 +113,26 @@ def get_lifespan(*, fix_migration=False, version=None):
             telemetry_service.start()
             await load_flows_from_directory()
 
+            # TODO 手动创建的redis_client修改为RedisCache中client
+            if 'SENTRY_ENVIRONMENT' not in os.environ:
+                redis_client = redis.StrictRedis(host='localhost', port=6379, db=0)
+            elif os.environ['SENTRY_ENVIRONMENT'] == 'qa':
+                redis_client = redis.StrictRedis(host='172.22.40.226', port=6106, db=0)
+            elif os.environ['SENTRY_ENVIRONMENT'] == 'prod-jxq-multilang':
+                redis_client = redis.StrictRedis(host='172.19.40.98', port=6002, db=0)
+            else:
+                redis_client = None
+
             async def refresh_feishu_task():
-                # 你的任务逻辑
-                await refresh_expired_token(settings_service=get_settings_service())
+                key = "refresh_feishu_lock"
+                lock = redis_client.lock(key, timeout=60 * 10)
+                if lock.acquire(blocking=False):
+                    try:
+                        await refresh_expired_token(settings_service=get_settings_service())
+                    except Exception as e:
+                        logger.error(f"An error occurred in refresh_feishu_task: {e}")
+                    finally:
+                        lock.release()
 
             scheduler.add_job(
                 refresh_feishu_task,

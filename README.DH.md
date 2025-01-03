@@ -8,6 +8,8 @@
 9. 自定义启动main脚本 
 10. 接入sentry 
 11. superuser可以通过pulic文件夹共享flow
+12. 支持飞书SSO（OAuth2.0），支持使用飞书user_access_token执行飞书API
+13. 启动定时任务，定时刷新飞书user_access_token
 
 ### dhgate修改功能：
 1. 更改logo
@@ -29,6 +31,7 @@
 9. Faiss向量库组件
 10. Qdrant向量库组件
 11. Python脚本组件
+12. 飞书文档、Aily应用相关组件
 
 ### dhgate修改组件：
 1. TextInput组件的requird设置为True
