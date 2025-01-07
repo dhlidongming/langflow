@@ -136,7 +136,7 @@ def get_lifespan(*, fix_migration=False, version=None):
 
             scheduler.add_job(
                 refresh_feishu_task,
-                trigger=IntervalTrigger(minutes=60),
+                trigger=IntervalTrigger(minutes=10),
                 id="refresh_feishu_token",
                 replace_existing=True
             )
