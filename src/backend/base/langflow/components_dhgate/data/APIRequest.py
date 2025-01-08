@@ -106,6 +106,12 @@ class APIRequestComponent(Component):
             info="如果为True，则会自动处理分页结果并返回所有数据。",
             value=False,
         ),
+        BoolInput(
+            name="is_verify",
+            display_name="是否验证SSL",
+            info="如果为False，则不会验证SSL证书。",
+            value=True,
+        ),
     ]
 
     outputs = [
@@ -351,7 +357,7 @@ class APIRequestComponent(Component):
 
         url = self.add_query_params(url, query_params)
 
-        async with httpx.AsyncClient() as client:
+        async with httpx.AsyncClient(verify=self.is_verify) as client:
             if self.is_paginated:
                 result = await self._make_request_paginated(client, method, url, headers, body, timeout)
             else:
@@ -373,6 +379,9 @@ class APIRequestComponent(Component):
 
     async def make_requests_message(self) -> Message:
         result_data = await self.make_request()
-        result = json.dumps(result_data.data['result'])
+        if 'result' in result_data.data:
+            result = json.dumps(result_data.data['result'])
+        else:
+            result = json.dumps(result_data.data)
         self.status = result
         return Message(text=result)
