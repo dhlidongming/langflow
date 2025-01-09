@@ -379,6 +379,9 @@ async def update_flow(
                     db_flow.user_id = public_user_id
                 else:
                     db_flow.user_id = current_user.id
+        if current_user.username == 'admin':
+            # admin可以查看所有用户的flow，因此不允许修改。
+            return db_flow
 
         session.add(db_flow)
         await session.commit()
