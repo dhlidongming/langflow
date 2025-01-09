@@ -11,7 +11,7 @@ from fastapi.responses import StreamingResponse
 from fastapi_pagination import Params
 from fastapi_pagination.ext.sqlmodel import paginate
 from sqlalchemy import or_, update
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import selectinload, joinedload
 from sqlmodel import select
 
 from langflow.api.utils import AsyncDbSession, CurrentActiveUser, cascade_delete_flow, custom_params, remove_api_keys
@@ -112,7 +112,33 @@ async def read_folders(
                     )
                 )
             ).all()
+        if current_user.username == 'admin':
+            folders = (
+                await session.exec(
+                    select(Folder)
+                    .options(joinedload(Folder.user))
+                    .join(Folder.user)
+                    .where(Folder.user is not None)
+                )
+            ).all()
         folders = [folder for folder in folders if folder.name != STARTER_FOLDER_NAME]
+        if current_user.username == 'admin':
+            folder_list = [
+                {
+                    "id": folder.id,
+                    "name": folder.name,
+                    "user": folder.user.username if folder.user else None,
+                    "description": folder.description,
+                    "is_public": folder.is_public,
+                    "parent_id": folder.parent_id
+                }
+                for folder in folders
+            ]
+            new_folders = []
+            for folder in folder_list:
+                folder['name'] = f"{folder['user']}/{folder['name']}"
+                new_folders.append(FolderRead.model_validate(folder, from_attributes=True))
+            return sorted(new_folders, key=lambda x: x.name.split('/')[0])
         return sorted(folders, key=lambda x: x.name != DEFAULT_FOLDER_NAME)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)) from e
@@ -143,6 +169,14 @@ async def read_folder(
                     select(Folder)
                     .options(selectinload(Folder.flows))
                     .where(Folder.id == folder_id, (Folder.user_id == current_user.id) | (Folder.is_public))
+                )
+            ).first()
+        if current_user.username == 'admin':
+            folder = (
+                await session.exec(
+                    select(Folder)
+                    .options(selectinload(Folder.flows))
+                    .where(Folder.id == folder_id)
                 )
             ).first()
     except Exception as e:

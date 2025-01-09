@@ -176,4 +176,5 @@ async def logout(response: Response):
     response.delete_cookie("refresh_token_lf")
     response.delete_cookie("access_token_lf")
     response.delete_cookie("apikey_tkn_lflw")
+    response.delete_cookie("feishu_oauth2")
     return {"message": "Logout successful"}

@@ -270,6 +270,9 @@ async def read_flows(
             public_user_id = public_user_id.id if public_user_id else None
             stmt = select(Flow).where((Flow.user_id == current_user.id) | (Flow.user_id == public_user_id))
 
+        if current_user.username == 'admin':
+            stmt = select(Flow)
+
         if remove_example_flows:
             stmt = stmt.where(Flow.folder_id != starter_folder_id)
 

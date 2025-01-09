@@ -1,7 +1,7 @@
 import LangflowLogo from "@/assets/LangflowLogo.svg?react";
 import { useLoginUser } from "@/controllers/API/queries/auth";
 import { ENABLE_NEW_LOGO } from "@/customization/feature-flags";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Button } from "../../../components/ui/button";
 import { Input } from "../../../components/ui/input";
 import { SIGNIN_ERROR_ALERT } from "../../../constants/alerts_constants";
@@ -13,6 +13,9 @@ import {
   inputHandlerEventType,
   loginInputStateType,
 } from "../../../types/components";
+import {useNavigate} from "react-router-dom";
+import useAuthStore from "@/stores/authStore";
+import {useGetFoldersQuery} from "@queries/folders/use-get-folders";
 
 export default function LoginAdminPage() {
   const [inputState, setInputState] =
@@ -28,6 +31,15 @@ export default function LoginAdminPage() {
   }
 
   const { mutate } = useLoginUser();
+  const navigate = useNavigate();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const { refetch: refetchFolders } = useGetFoldersQuery();
+  useEffect(() => {
+    if(isAuthenticated){
+      refetchFolders(); // 内部setMyCollectionId方法，由于admin账号的DEFAULT_FOLDER不存在，没有myCollectionId
+      navigate("/all"); // 由于ProtectedLoginRoute被注释，不会自动跳转
+    }
+  }, [isAuthenticated, navigate]);
 
   function signIn() {
     const user: LoginType = {

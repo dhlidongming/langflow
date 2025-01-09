@@ -233,9 +233,9 @@ const router = createBrowserRouter(
           <Route
             path="login/admin"
             element={
-              <ProtectedLoginRoute>
+              // <ProtectedLoginRoute>
                 <LoginAdminPage />
-              </ProtectedLoginRoute>
+              // </ProtectedLoginRoute>
             }
           />
         </Route>

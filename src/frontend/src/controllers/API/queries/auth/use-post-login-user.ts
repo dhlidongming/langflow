@@ -11,7 +11,7 @@ export const useLoginUser: useMutationFunctionType<undefined, LoginType> = (
 
   async function loginUserFn({ password, username }: LoginType): Promise<any> {
     const res = await api.post(
-      `${getURL("LOGIN")}`,
+      `${getURL("LOGIN_ADMIN")}`,
       new URLSearchParams({
         username: username,
         password: password,
