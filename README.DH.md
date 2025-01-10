@@ -10,6 +10,7 @@
 11. superuser可以通过pulic文件夹共享flow
 12. 支持飞书SSO（OAuth2.0），支持使用飞书user_access_token执行飞书API
 13. 启动定时任务，定时刷新飞书user_access_token
+14. 管理员支持查看所有用户的flow
 
 ### dhgate修改功能：
 1. 更改logo
@@ -18,6 +19,7 @@
 4. 修改示例flow
 5. 去掉商店、Github等图标
 6. Logs界面增加分页（同步到官方main分支）
+7. messages界面支持分页（未同步到官方main分支）
 
 ### dhgate新增组件：
 1. 大模型组件、embedding模型组件
