@@ -1,5 +1,7 @@
 import asyncio
 import json
+import re
+import inspect
 
 import httpx
 from loguru import logger
@@ -55,6 +57,7 @@ class FeishuKnowledgeAskAPIComponent(Component):
             headers: dict | None = None,
             body: dict | None = None,
             timeout: int = 5,
+            is_SSE: bool = False,
     ):
         result = ''
         async with httpx.AsyncClient() as client:
@@ -77,10 +80,12 @@ class FeishuKnowledgeAskAPIComponent(Component):
             try:
                 response = await client.request(method, url, headers=headers, json=data, timeout=timeout)
                 try:
-                    result = [i for i in response.text.split('\n') if i != '']
-                    result = result[-1][6:]  # startswith 'data: '
-                    print(f"{result=}")
-                    result = json.loads(result)
+                    if is_SSE:
+                        result = [i for i in response.text.split('\n') if i != '']
+                        result = result[-1][6:]  # startswith 'data: '
+                        result = json.loads(result)
+                    else:
+                        result = response.json()
                 except Exception:  # noqa: BLE001
                     logger.opt(exception=True).error("Error decoding JSON response")
                     result = response.text
@@ -90,6 +95,33 @@ class FeishuKnowledgeAskAPIComponent(Component):
                 logger.opt(exception=True).debug(f"Error making request to {url}")
                 result = str(exc)
         return result
+
+    async def get_file(self, file_id):
+        headers = {'Authorization': f'Bearer {await get_user_access_token(self.user_id)}'}
+        res = await self._make_request('GET', f'https://open.feishu.cn/open-apis/aily/v1/files/{file_id}',
+                                       headers=headers)
+        if isinstance(res, dict) and 'code' in res and res['code'] == 0:
+            return res['data']['file']['preview_url']['url']
+        raise ValueError(f'get file {file_id} error: {res}')
+
+    async def extract_and_replace_image_urls(self, markdown_text, process_function):
+        # 定义正则表达式匹配Markdown图像格式
+        image_pattern = r'(!\[.*?\]\()(.*?)(\))'
+        matches = list(re.finditer(image_pattern, markdown_text))
+        processed_urls = []
+        for match in matches:
+            original_url = match.group(2)
+            processed_url = process_function(original_url)
+            if inspect.iscoroutinefunction(process_function):
+                processed_url = await processed_url
+            processed_urls.append(processed_url)
+
+        new_markdown_text = markdown_text
+        for match, processed_url in zip(matches, processed_urls):
+            original_url = match.group(2)
+            new_markdown_text = new_markdown_text.replace(original_url, processed_url)
+
+        return new_markdown_text
 
     async def knowledge_ask(self) -> Data:
         app_id = self.app_id
@@ -110,8 +142,10 @@ class FeishuKnowledgeAskAPIComponent(Component):
                                        request_url,
                                        headers=headers,
                                        body=body,
-                                       timeout=timeout)
+                                       timeout=timeout,
+                                       is_SSE=True)
         try:
+            res['message']['content'] = await self.extract_and_replace_image_urls(res['message']['content'], self.get_file)
             return Data(data=res)
         except Exception as e:
             raise ValueError(f"error_msg: {str(e)}, result_data: {res}")

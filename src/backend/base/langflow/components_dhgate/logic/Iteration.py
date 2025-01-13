@@ -129,15 +129,14 @@ class IterationFlowComponent(Component):
             for idx, run_outputs in enumerate(all_run_outputs):
                 if not run_outputs:
                     continue
-                run_output = run_outputs[0]
-
-                if run_output is not None:
-                    data = self.input_data[idx].data
-                    for output in run_output.outputs:
-                        if output:
-                            _data = build_data_from_result_data(output)
-                            data['result'] = _data[0].data[_data[0].text_key] if len(_data) > 0 else None
-                            result_data.append(Data(data=data))
+                for run_output in run_outputs:
+                    if run_output is not None:
+                        data = self.input_data[idx].data
+                        for output in run_output.outputs:
+                            if output:
+                                _data = build_data_from_result_data(output)
+                                data['result'] = _data[0].data[_data[0].text_key] if len(_data) > 0 else None
+                                result_data.append(Data(data=data))
         return result_data
 
 
@@ -157,7 +156,7 @@ class IterationFlowComponent(Component):
 
             try:
                 run_outputs = await self.fast_run_flow(
-                    graph=graph,
+                    # graph=graph, # graph可能没有正确build，比如每次调用执行了不同分支
                     tweaks=tweaks,
                     flow_name=flow_name,
                     output_type="all",
@@ -166,14 +165,13 @@ class IterationFlowComponent(Component):
                 raise ValueError(f"idx {i}, tweaks {tweaks}, error {str(e)},")
             if not run_outputs:
                 continue
-            run_output = run_outputs[0]
-
-            if run_output is not None:
-                for output in run_output.outputs:
-                    if output:
-                        _data = build_data_from_result_data(output)
-                        data['result'] = _data[0].data[_data[0].text_key] if len(_data) > 0 else None
-                        result_data.append(Data(data=data))
+            for run_output in run_outputs:
+                if run_output is not None:
+                    for output in run_output.outputs:
+                        if output:
+                            _data = build_data_from_result_data(output)
+                            data['result'] = _data[0].data[_data[0].text_key] if len(_data) > 0 else None
+                            result_data.append(Data(data=data))
         return result_data
 
     async def generate_results(self) -> list[Data]:
