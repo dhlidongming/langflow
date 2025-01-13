@@ -19,6 +19,7 @@ import { Separator } from "../ui/separator";
 import { AccountMenu } from "./components/AccountMenu";
 import FlowMenu from "./components/FlowMenu";
 import GithubStarComponent from "./components/GithubStarButton";
+import ChatBotComponent from "@/components/chatBot";
 
 export default function AppHeader(): JSX.Element {
   const notificationCenter = useAlertStore((state) => state.notificationCenter);
@@ -93,6 +94,9 @@ export default function AppHeader(): JSX.Element {
             </Button>
           </>
         )}
+        <div>
+          <ChatBotComponent/>
+        </div>
         <AlertDropdown
           notificationRef={notificationContentRef}
           onClose={() => setActiveState(null)}
