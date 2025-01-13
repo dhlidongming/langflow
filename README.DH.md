@@ -4,13 +4,14 @@
 3. 自定义Dockerfile和entrypoint
 4. 增加fast_run接口，api调用或者某些组件调用时，基于此接口可以获得更高的效率（省略了中间结果的存储） 
 5. 单点登录时自动获取大模型网关api key，存入变量中 
-8. 增加SQL查询的limit环境变量
-9. 自定义启动main脚本 
-10. 接入sentry 
-11. superuser可以通过pulic文件夹共享flow
-12. 支持飞书SSO（OAuth2.0），支持使用飞书user_access_token执行飞书API
-13. 启动定时任务，定时刷新飞书user_access_token
-14. 管理员支持查看所有用户的flow
+6. 增加SQL查询的limit环境变量
+7. 自定义启动main脚本
+8. 接入sentry
+9. superuser可以通过pulic文件夹共享flow
+10. 支持飞书SSO（OAuth2.0），支持使用飞书user_access_token执行飞书API
+11. 启动定时任务，定时刷新飞书user_access_token
+12. 管理员支持查看所有用户的flow
+13. 添加问答助手
 
 ### dhgate修改功能：
 1. 更改logo
