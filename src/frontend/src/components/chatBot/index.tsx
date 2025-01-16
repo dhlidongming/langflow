@@ -35,7 +35,7 @@ const ChatBotComponent = () => {
     };
 
     return (
-        <Draggable>
+        // <Draggable>
             <div ref={ref} style={{position: 'relative', zIndex: 1000}} title="TARS帮助文档-知识问答">
                 <langflow-chat
                     // chat_trigger_style={JSON.stringify(chat_trigger_style)}
@@ -48,12 +48,12 @@ const ChatBotComponent = () => {
                     placeholder_sending="思考中..."
                     chat_position="bottom-left"
                     online_message="你好，我是TARS平台的答疑助手 🎉。
-                你在使用本平台的过程中，无论是功能概念的解释，还是开发应用方面的疑问，都可以随时向我提问，我会全力为你解答。
+                你在使用本平台的过程中，无论是功能概念的解释，还是开发应用方面的疑问，又或者是撰写一个提示词，都可以随时向我提问，我会全力为你解答。
                 你可以这样问：1) 如何在TARS平台上创建一个新的应用？ 2) Agent组件如何使用？ 3) 如何连接两个组件？"
                 >
                 </langflow-chat>
             </div>
-        </Draggable>
+        // </Draggable>
     );
 };
 
