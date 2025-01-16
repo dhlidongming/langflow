@@ -1,3 +1,4 @@
+import traceback
 import uuid
 
 import requests
@@ -223,24 +224,28 @@ async def refresh_expired_token(settings_service: SettingsService):
         tokens = result.all()
 
         for token in tokens:
-            # refresh_token = await get_refresh_token(db, settings_service, token.user_id)
-            refresh_token = auth_utils.decrypt_api_key(token.refresh_token, settings_service=settings_service)
-            data = {
-                'grant_type': 'refresh_token',
-                'refresh_token': refresh_token,
-                'client_id': 'cli_a7e8e191a061100c',
-                'client_secret': 'H40xgX0ZiL62vU90rg2UycEtrMZM6XPH',
-            }
-            headers = {"Content-Type": "application/x-www-form-urlencoded"}
-            response = requests.post(token_url, data=data, headers=headers)
+            try:
+                # refresh_token = await get_refresh_token(db, settings_service, token.user_id)
+                refresh_token = auth_utils.decrypt_api_key(token.refresh_token, settings_service=settings_service)
+                data = {
+                    'grant_type': 'refresh_token',
+                    'refresh_token': refresh_token,
+                    'client_id': 'cli_a7e8e191a061100c',
+                    'client_secret': 'H40xgX0ZiL62vU90rg2UycEtrMZM6XPH',
+                }
+                headers = {"Content-Type": "application/x-www-form-urlencoded"}
+                response = requests.post(token_url, data=data, headers=headers)
 
-            if response.status_code == 200:
-                new_token_data = response.json()
-                await upsert_access_token(db, settings_service, token.user_id, new_token_data['access_token'],
-                                          new_token_data['refresh_token'], new_token_data['expires_in'])
-            else:
-                await db.delete(token)
-                await db.commit()
+                if response.status_code == 200:
+                    new_token_data = response.json()
+                    await upsert_access_token(db, settings_service, token.user_id, new_token_data['access_token'],
+                                              new_token_data['refresh_token'], new_token_data['expires_in'])
+                else:
+                    logger.error(f"refresh_token response error: {response.text}")
+                    await db.delete(token)
+                    await db.commit()
+            except Exception as e:
+                logger.error(f'refresh_expired_token error: {traceback.format_exc()}')
 
 
 @router.post("/auth/oauth2/login", response_class=JSONResponse)
