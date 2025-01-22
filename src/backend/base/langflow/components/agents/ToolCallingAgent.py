@@ -26,7 +26,7 @@ class ToolCallingAgentComponent(LCToolsAgentComponent):
         MultilineInput(
             name="user_prompt", display_name="提示", info="此提示必须包含 'input' 键。", value="{input}"
         ),
-        DataInput(name="chat_history", display_name="聊天记录", is_list=True, advanced=True),
+        DataInput(name="chat_history", display_name="聊天记录", is_list=True),
     ]
 
     def get_chat_history_data(self) -> list[Data] | None:

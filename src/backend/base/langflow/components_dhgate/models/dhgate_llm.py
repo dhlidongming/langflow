@@ -2,9 +2,12 @@ import operator
 from functools import reduce
 
 from langchain_openai import ChatOpenAI
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.messages import HumanMessage, AIMessage
 from pydantic.v1 import SecretStr
 
 from langflow.components.models.openai import OpenAIModelComponent
+from langflow.schema.message import Message
 from langflow.inputs import (
     BoolInput,
     DictInput,
@@ -13,6 +16,8 @@ from langflow.inputs import (
     IntInput,
     SecretStrInput,
     StrInput,
+    DataInput,
+    MessageTextInput,
 )
 
 
@@ -64,7 +69,51 @@ class DHGateLLMModelComponent(OpenAIModelComponent):
             display_name="大模型网关Base URL",
             advanced=True,
             value="https://llm.dhgateinternal.com"
-        ),]
+        ), DataInput(
+            name="chat_history",
+            display_name="聊天记录",
+            is_list=True,
+            info="聊天记录，请从'聊天记忆'组件获取，或者手动拼接Data类型数据",
+        ), MessageTextInput(
+            name="assistant_prefix",
+            display_name="指定大模型回答的开头",
+            info="提供大模型开头的消息，来让模型补全其余的消息。只有部分模型支持本参数。"
+        )]
+
+    def text_response(self) -> Message:
+        input_value = self.input_value
+        chat_history = self.chat_history
+        assistant_prefix = self.assistant_prefix
+        if assistant_prefix:
+            input_value = [
+                HumanMessage(input_value.text),
+                AIMessage(assistant_prefix)
+            ]
+        if chat_history:
+            chat_history = [HumanMessage(i.text) if i.sender_name.lower() == 'user' else AIMessage(i.text) for i in
+                            chat_history]
+            messages = [
+                *chat_history
+            ]
+            if isinstance(input_value, Message):
+                messages.append(HumanMessage(input_value.text))
+            elif isinstance(input_value, list):
+                messages += input_value
+            else:
+                raise TypeError(f"输入格式错误:{type(input_value)}")
+            input_value = messages
+        if isinstance(input_value, list):
+            template = ChatPromptTemplate.from_messages(input_value)
+            template.messages = [i.to_json()['kwargs'] for i in template.messages]
+            input_value = Message.from_lc_prompt(template)
+        stream = self.stream
+        system_message = self.system_message
+        output = self.build_model()
+        result = self.get_chat_result(
+            runnable=output, stream=stream, input_value=input_value, system_message=system_message
+        )
+        self.status = result
+        return result
 
     def build_model(self) -> LanguageModel:  # type: ignore[type-var]
         # self.output_schema is a list of dictionaries
