@@ -10,7 +10,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import StreamingResponse
 from fastapi_pagination import Params
 from fastapi_pagination.ext.sqlmodel import paginate
-from sqlalchemy import or_, update
+from sqlalchemy import or_, update, exists
 from sqlalchemy.orm import selectinload, joinedload
 from sqlmodel import select
 
@@ -119,6 +119,9 @@ async def read_folders(
                     .options(joinedload(Folder.user))
                     .join(Folder.user)
                     .where(Folder.user is not None)
+                    .where(
+                        exists().where(Folder.id == Flow.folder_id)
+                    )
                 )
             ).all()
         folders = [folder for folder in folders if folder.name != STARTER_FOLDER_NAME]
