@@ -36,7 +36,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           data-testid=""
           type={type}
           className={cn(
-            "nopan nodelete nodrag noflow primary-input",
+            "inline-flex h-[35px] w-full flex-1 items-center justify-center rounded px-2.5 text-[15px] leading-none text-violet11 shadow-[0_0_0_1px] shadow-violet7 outline-none focus:shadow-[0_0_0_3px] focus:shadow-violet8 dark:bg-transparent",
             className,
           )}
           ref={ref}

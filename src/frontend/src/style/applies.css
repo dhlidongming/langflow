@@ -575,7 +575,7 @@
   }
 
   .header-arrangement {
-    @apply flex-max-width h-[53px] items-center justify-between border-b border-border;
+    @apply flex-max-width h-12 items-center justify-between border-b border-border bg-muted;
   }
 
   .header-start-display {

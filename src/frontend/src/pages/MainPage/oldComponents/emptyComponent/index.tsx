@@ -17,7 +17,7 @@ const EmptyComponent = ({ handleOpenModal }: EmptyComponentProps) => {
           <span className="text-muted-foreground">
             这个文件夹是空的。 新建?
           </span>
-          <span className="transition-colors hover:text-muted-foreground">
+          <span className="transition-colors hover:text-indigo-300 	text-indigo-500	">
             <button
               onClick={handleOpenModal}
               disabled={isLoadingFolders}

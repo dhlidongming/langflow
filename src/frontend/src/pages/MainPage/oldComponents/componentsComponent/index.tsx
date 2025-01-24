@@ -222,7 +222,7 @@ export default function ComponentsComponent({
           disableFunctions={!(selectedFlowsComponentsCards?.length > 0)}
         />
       </div>
-
+<div className=" overflow-y-auto">
       <CardsWrapComponent
         onFileDrop={handleFileDrop}
         dragMessage={`将您的${name}拖到这里`}
@@ -274,6 +274,7 @@ export default function ComponentsComponent({
           )}
         </div>
       </CardsWrapComponent>
+</div>
       {openDelete && (
         <DeleteConfirmationModal
           open={openDelete}

@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="100" height="50" viewBox="0 0 1351 464"   style="shape-rendering:geometricPrecision; text-rendering:geometricPrecision; image-rendering:optimizeQuality; fill-rule:evenodd; clip-rule:evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
 <style>
     .fill-white {
-        fill: white;
+        fill: #F4F4F5;
     }
     .fill-black {
-        fill: #17171A;
+        fill: #27272A;
     }
     .dark .fill-black {
-        fill: white;
+        fill: #F4F4F5;
     }
     .dark .fill-white {
-        fill: #17171A;
+        fill: #27272A;
     }
 </style>
 <g><path style="opacity:1" class="fill-white" d="M -0.5,-0.5 C 449.833,-0.5 900.167,-0.5 1350.5,-0.5C 1350.5,154.167 1350.5,308.833 1350.5,463.5C 900.167,463.5 449.833,463.5 -0.5,463.5C -0.5,308.833 -0.5,154.167 -0.5,-0.5 Z"/></g>

@@ -1,4 +1,5 @@
 import LangflowLogo from "@/assets/LangflowLogo.svg?react";
+import DhgateTarsLogo from "@/assets/DhgateTarsLogo.svg?react";
 import ChainLogo from "@/assets/logo.svg?react";
 import { TextEffectPerChar } from "@/components/ui/textAnimation";
 import { TextShimmer } from "@/components/ui/TextShimmer";
@@ -151,10 +152,7 @@ export default function ChatView({
           <div className="flex h-full w-full flex-col items-center justify-center">
             <div className="flex flex-col items-center justify-center gap-4 p-8">
               {ENABLE_NEW_LOGO ? (
-                <LangflowLogo
-                  title="Langflow logo"
-                  className="h-10 w-10 scale-[1.5]"
-                />
+                <DhgateTarsLogo className="h-7 w-18 shrink-0 focus-visible:outline-0" />
               ) : (
                 <ChainLogo
                   title="Langflow logo"

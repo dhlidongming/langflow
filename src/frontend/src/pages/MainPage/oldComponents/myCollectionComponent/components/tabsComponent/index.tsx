@@ -39,7 +39,7 @@ const TabsSearchComponent = ({
 
   return (
     <>
-      <div className="ml-4 flex w-full gap-2 border-b border-border">
+      <div className="ml-4 flex w-full gap-2  mt-10  ">
         {tabsOptions.map((tabOption, index) => (
           <button
             key={index}
@@ -48,8 +48,8 @@ const TabsSearchComponent = ({
             onClick={() => changeLocation(tabOption)}
             className={
               (tabActive === tabOption
-                ? "border-b-2 border-primary p-3"
-                : "border-b-2 border-transparent p-3 text-muted-foreground hover:text-primary") +
+                ? " p-2 text-indigo-500 hover:text-indigo-300 bg-indigo-100/40  rounded-lg dark:text-primary"
+                : "p-2 text-muted-foreground hover:text-indigo-300 hover:bg-indigo-100/30 rounded-lg") +
               (loading ? " cursor-not-allowed" : "")
             }
           >

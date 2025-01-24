@@ -9,4 +9,4 @@ export const ENABLE_CUSTOM_PARAM = false;
 export const ENABLE_INTEGRATIONS = false;
 export const ENABLE_NEW_LOGO = true;
 export const ENABLE_DATASTAX_LANGFLOW = false;
-export const ENABLE_HOMEPAGE = true;
+export const ENABLE_HOMEPAGE = false; //TODO 暂时用oldMainPage，后续将新的MainPage样式统一

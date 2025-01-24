@@ -38,7 +38,7 @@ import { useFolderStore } from "../../../../stores/foldersStore";
 import { handleKeyDown } from "../../../../utils/reactflowUtils";
 import { cn } from "../../../../utils/utils";
 import IconComponent from "../../../genericIconComponent";
-import { Button } from "../../../ui/button";
+import { Button, buttonVariants } from "../../../ui/button";
 import { Input } from "../../../ui/input";
 import useFileDrop from "../../hooks/use-on-file-drop";
 import { SidebarFolderSkeleton } from "../sidebarFolderSkeleton";
@@ -70,6 +70,8 @@ const SideBarFoldersButtonsComponent = ({
   const urlWithoutPath =
     pathname.split("/").length < (ENABLE_CUSTOM_PARAM ? 5 : 4);
   const myCollectionId = useFolderStore((state) => state.myCollectionId);
+  const folderIdDragging = useFolderStore((state) => state.folderIdDragging);
+
   const checkPathName = (itemId: string) => {
     if (urlWithoutPath && itemId === myCollectionId) {
       return true;
@@ -279,7 +281,7 @@ const SideBarFoldersButtonsComponent = ({
         <IconComponent name="PanelLeftClose" className="h-4 w-4" />
       </SidebarTrigger>
 
-      <div className="flex-1 text-sm font-semibold">所有文件夹</div>
+      <div className="flex-1 text-sm font-semibold p-3">所有文件夹</div>
       <div className="flex items-center gap-1">
         <UploadFolderButton
           onClick={handleUploadFlowsToFolder}
@@ -438,9 +440,16 @@ const SideBarFoldersButtonsComponent = ({
                         onDrop={(e) => onDrop(e, item.id!)}
                         key={item.id}
                         data-testid={`sidebar-nav-${item.name}`}
-                        isActive={checkPathName(item.id!)}
+                        // isActive={checkPathName(item.id!)}
                         onClick={() => handleChangeFolder!(item.id!)}
-                        className="group/menu-button"
+                        className={cn(
+                          buttonVariants({ variant: "ghost" }),
+                          checkPathName(item.id!)
+                          ? "border border-0 bg-indigo-100/40 text-indigo-500 hover:text-indigo-400	 hover:bg-indigo-200	dark:text-primary"
+                            : "border hover:bg-transparent lg:border-transparent lg:hover:border-indigo-200 text-neutral-400 hover:text-indigo-400",
+                          "group flex w-full shrink-0 cursor-pointer gap-2 opacity-100 lg:min-w-full",
+                          folderIdDragging === item.id! ? "bg-border" : "",
+                        )}
                       >
                         <div
                           onDoubleClick={(event) => {
@@ -451,7 +460,7 @@ const SideBarFoldersButtonsComponent = ({
                           <div className="flex flex-1 items-center gap-2">
                             {editFolderName?.edit && !isUpdatingFolder ? (
                               <Input
-                                className="h-6 flex-1 focus:border-0"
+                                className="w-34  outline-none focus:shadow-[0_0_0_2px] focus:shadow-violet8 "
                                 onChange={(e) => {
                                   handleEditFolderName(e, item.name);
                                 }}
@@ -483,7 +492,7 @@ const SideBarFoldersButtonsComponent = ({
                                 data-testid={`input-folder`}
                               />
                             ) : (
-                              <span className="block w-0 grow truncate text-[13px] opacity-100">
+                              <span className="block w-0 grow truncate text-[13px] opacity-100 border-indigo-200">
                                 {item.name}
                               </span>
                             )}

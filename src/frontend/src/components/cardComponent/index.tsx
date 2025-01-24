@@ -1,6 +1,8 @@
 import { track } from "@/customization/utils/analytics";
 import { useState } from "react";
 import { Control } from "react-hook-form";
+// import IOModal from "../../modals/IOModal";
+import IOModal from "@/modals/IOModal/newModal";
 import useAlertStore from "../../stores/alertStore";
 import useFlowsManagerStore from "../../stores/flowsManagerStore";
 import { FlowType } from "../../types/flow";
@@ -36,7 +38,7 @@ export default function CollectionCardComponent({
   const setErrorData = useAlertStore((state) => state.setErrorData);
   const setCurrentFlow = useFlowsManagerStore((state) => state.setCurrentFlow);
   const getFlowById = useFlowsManagerStore((state) => state.getFlowById);
-  // const [openPlayground, setOpenPlayground] = useState(false);
+  const [openPlayground, setOpenPlayground] = useState(false);
   const [loadingPlayground, setLoadingPlayground] = useState(false);
   const selectedFlowsComponentsCards = useFlowsManagerStore(
     (state) => state.selectedFlowsComponentsCards,
@@ -71,7 +73,7 @@ export default function CollectionCardComponent({
         return;
       }
       setCurrentFlow(data);
-      // setOpenPlayground(true);
+      setOpenPlayground(true);
       setLoadingPlayground(false);
     } else {
       setErrorData({
@@ -91,9 +93,9 @@ export default function CollectionCardComponent({
         className={cn(
           "group relative flex h-[11rem] flex-col justify-between overflow-hidden",
           !data.is_component &&
-            "hover:bg-muted/50 hover:shadow-md hover:dark:bg-[#5f5f5f0e]",
+            "hover:bg-indigo-200/20 bg-gradient-to-r from-sky-200/50 to-indigo-200/40 hover:shadow-md hover:dark:bg-[#5f5f5f0e] rounded-lg	border-0	",
           disabled ? "pointer-events-none opacity-50" : "",
-          onClick ? "cursor-pointer" : "",
+          onClick ? "cursor-pointer" : "bg-gradient-to-r from-yellow-200/50 to-green-200/40",
           isSelectedCard ? "border border-selected" : "",
         )}
         onClick={onClick}
@@ -150,9 +152,9 @@ export default function CollectionCardComponent({
           </CardHeader>
         </div>
         <CardFooter>
-          <div className="z-50 flex w-full items-center justify-between gap-2">
+          <div className="z-5 flex w-full items-center justify-between gap-2">
             <div className="flex w-full flex-wrap items-end justify-end gap-2">
-              {/* {playground && (
+              {playground && (
                 <Button
                   disabled={loadingPlayground || !hasPlayground(data)}
                   key={data.id}
@@ -173,21 +175,20 @@ export default function CollectionCardComponent({
                   )}
                   测试区
                 </Button>
-              )} */}
+              )}
             </div>
           </div>
         </CardFooter>
       </Card>
-      {/* {openPlayground && (
+      {openPlayground && (
         <IOModal
-          key={data.id}
-          cleanOnClose={true}
           open={openPlayground}
           setOpen={setOpenPlayground}
+          canvasOpen
         >
           <></>
         </IOModal>
-      )} */}
+      )}
     </>
   );
 }

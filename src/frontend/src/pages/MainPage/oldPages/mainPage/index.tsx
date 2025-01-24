@@ -80,9 +80,9 @@ export default function OldHomePage(): JSX.Element {
 
   return (
     <>
-      <div className="flex h-full w-full space-y-8 md:flex-col lg:flex-row lg:space-y-0">
+      <div className="flex h-full w-full space-y-8 md:flex-col lg:flex-row lg:space-y-0 overflow-hidden">
         <SidebarProvider>
-          <aside className="hidden h-full w-fit flex-col space-y-6 px-4 lg:flex">
+          <aside className="hidden h-full w-fit flex-col space-y-6 mr-4 lg:flex">
             <FolderSidebarNav
               handleChangeFolder={(id: string) => {
                 navigate(`all/folder/${id}`);
@@ -95,10 +95,9 @@ export default function OldHomePage(): JSX.Element {
             />
           </aside>
           <PageLayout
-            title={USER_PROJECTS_HEADER}
-            description={MY_COLLECTION_DESC}
             button={
-              <div className="flex gap-2">
+              <div className=" w-full flex-1">
+              <div className="flex gap-2 fixed top-[4rem] mt-1 right-40 z-10	">
                 <DropdownButton
                   firstButtonName="新工作流"
                   onFirstBtnClick={() => {
@@ -110,6 +109,7 @@ export default function OldHomePage(): JSX.Element {
                   dropdownOptions={false}
                   isFetchingFolders={isLoadingFolder}
                 />
+              </div>
               </div>
             }
           >

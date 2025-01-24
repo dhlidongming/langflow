@@ -47,7 +47,7 @@ const HeaderTabsSearchComponent = ({
 
   return (
     <>
-      <div className="relative flex items-end gap-4">
+      <div className="w-full fixed  items-end gap-4 pt-5 ">
         <InputSearchComponent
           loading={loading}
           value={inputValue}
