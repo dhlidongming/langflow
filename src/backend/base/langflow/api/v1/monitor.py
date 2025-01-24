@@ -11,6 +11,9 @@ from langflow.api.utils import AsyncDbSession
 from langflow.api.utils import custom_params
 from langflow.schema.message import MessageResponse
 from langflow.services.auth.utils import get_current_active_user
+from langflow.api.utils import CurrentActiveUser
+from langflow.services.database.models.flow.model import Flow
+from langflow.services.database.models.user.model import User
 from langflow.services.database.models.message.crud import transform_message_table
 from langflow.services.database.models.message.model import MessageRead, MessageTable, MessageUpdate
 from langflow.services.database.models.transactions.model import TransactionReadResponse, TransactionTable
@@ -45,6 +48,7 @@ async def delete_vertex_builds(flow_id: Annotated[UUID, Query()], session: Async
 @router.get("/messages")
 async def get_messages(
     session: AsyncDbSession,
+    current_user: CurrentActiveUser,
     params: Annotated[Params | None, Depends(custom_params)],
     flow_id: Annotated[str | None, Query()] = None,
     session_id: Annotated[str | None, Query()] = None,
@@ -67,6 +71,8 @@ async def get_messages(
         if order_by:
             col = getattr(MessageTable, order_by)
             stmt = stmt.order_by(col)
+        if current_user.username != 'admin':
+            stmt = stmt.join(MessageTable.flow).join(Flow.user).where(User.username == current_user.username)
         return await paginate(session, stmt, params=params, transformer=transform_message_table)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)) from e
