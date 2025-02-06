@@ -1,5 +1,7 @@
 from collections.abc import Callable
-from typing import Any, cast
+from typing import Any, cast, Dict, Optional
+from pydantic.main import create_model
+from langflow.helpers.base_model import BaseModel, Field
 
 from crewai import LLM, Agent, Crew, Process, Task
 from crewai.task import TaskOutput
@@ -61,6 +63,31 @@ def convert_llm(llm: Any, excluded_keys=None) -> LLM:
     if isinstance(llm, LLM):
         return llm
 
+    # Check if we should use model_name model, or something else
+    if hasattr(llm, "model_name") and llm.model_name:
+        model_name = llm.model_name
+    elif hasattr(llm, "model") and llm.model:
+        model_name = llm.model
+    elif hasattr(llm, "deployment_name") and llm.deployment_name:
+        model_name = llm.deployment_name
+    else:
+        msg = "Could not find model name in the LLM object"
+        raise ValueError(msg)
+
+    # Normalize to the LLM model name
+    # Remove langchain_ prefix if present
+    provider = llm.get_lc_namespace()[0]
+    api_base = None
+    if provider.startswith("langchain"):
+        provider = provider[10:]
+        if type(llm).__name__ == 'ChatOpenAI':
+            provider = 'openai'
+            api_base = llm.openai_api_base
+        model_name = f"{provider}/{model_name}"
+    elif hasattr(llm, "azure_endpoint"):
+        api_base = llm.azure_endpoint
+        model_name = f"azure/{model_name}"
+
     # Retrieve the API Key from the LLM
     if excluded_keys is None:
         excluded_keys = {"model", "model_name", "_type", "api_key"}
@@ -70,9 +97,34 @@ def convert_llm(llm: Any, excluded_keys=None) -> LLM:
 
     # Convert Langchain LLM to CrewAI-compatible LLM object
     return LLM(
-        model=llm.model_name,
+        model=model_name,
         api_key=api_key,
+        base_url=api_base,
         **{k: v for k, v in llm.dict().items() if k not in excluded_keys},
+    )
+
+def _create_dynamic_model(model_name: str, fields: Dict[str, Dict[str, Any]]) -> type[BaseModel]:
+    """
+    Creates a dynamic Pydantic model based on the provided fields.
+
+    Args:
+        model_name: The name of the model.
+        fields: A dictionary where keys are field names and values are dictionaries
+               containing 'type' and 'field_info' for each field.
+
+    Returns:
+        A dynamically created subclass of BaseModel.
+    """
+    # Prepare the fields configuration
+    field_config = {}
+    for field_name, field_info in fields.items():
+        field_config[field_name] = (field_info['type'], field_info['field_info'])
+
+    # Create the model using Pydantic's create_model method
+    return create_model(
+        __model_name=model_name,
+        __base__=BaseModel,
+        __fields__=field_config
     )
 
 
@@ -88,7 +140,41 @@ def convert_tools(tools):
     if not tools:
         return []
 
-    return [Tool.from_langchain(tool) for tool in tools]
+    crewai_tools = []
+    for tool in tools:
+        from langflow.base.tools.dhgate_flow_tool import DhgateFlowTool
+        if isinstance(tool, DhgateFlowTool):
+            args_schema = {}
+            tool_schema = tool.get_input_schema().schema()
+            required_fields = tool_schema.get("required", [])
+            for field_name, field_info in tool_schema["properties"].items():
+                if field_name in required_fields:
+                    args_schema[field_name] = {
+                        'type': str,
+                        'field_info': Field(
+                            description=field_info.get('description')
+                        )
+                    }
+                else:
+                    args_schema[field_name] = {
+                        'type': Optional[str],
+                        'field_info': Field(
+                            description=field_info.get('description'),
+                            default=field_info.get('default')
+                        )
+                    }
+            crewai_tools.append(
+                Tool(
+                    name=tool.name,
+                    description=tool.description,
+                    args_schema=_create_dynamic_model('args', args_schema),
+                    func=tool._run,
+                )
+            )
+        else:
+            crewai_tools.append(Tool.from_langchain(tool))
+
+    return crewai_tools
 
 
 class BaseCrewComponent(Component):
