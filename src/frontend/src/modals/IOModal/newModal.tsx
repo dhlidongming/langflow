@@ -140,6 +140,7 @@ export default function IOModal({
       params: {
         page: pageIndex,
         size: pageSize,
+        desc: true,
       },
       id: currentFlowId,
     },

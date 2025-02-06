@@ -55,6 +55,7 @@ async def get_messages(
     sender: Annotated[str | None, Query()] = None,
     sender_name: Annotated[str | None, Query()] = None,
     order_by: Annotated[str | None, Query()] = "timestamp",
+    desc: Annotated[bool, Query()] = False,
 ):
     try:
         stmt = select(MessageTable)
@@ -70,6 +71,8 @@ async def get_messages(
             stmt = stmt.where(MessageTable.sender_name == sender_name)
         if order_by:
             col = getattr(MessageTable, order_by)
+            if desc:
+                col = col.desc()
             stmt = stmt.order_by(col)
         if current_user.username != 'admin':
             stmt = stmt.join(MessageTable.flow).join(Flow.user).where(User.username == current_user.username)

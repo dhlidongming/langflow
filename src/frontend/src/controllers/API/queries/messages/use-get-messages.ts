@@ -52,6 +52,9 @@ export const useGetMessagesQuery: useQueryFunctionType<
     const data = await getMessagesFn(id, params);
     const pagination: PaginationType = { ...data.data };
     const rows = data.data.items ?? [];
+    if (params?.['desc']){
+      rows.reverse();
+    }
     const columns = extractColumnsFromRows(rows, mode, excludedFields);
     if (!params?.['session_id']) {
       useMessagesStore.getState().setMessages(rows);
