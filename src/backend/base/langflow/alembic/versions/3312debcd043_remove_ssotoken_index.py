@@ -26,18 +26,19 @@ def upgrade() -> None:
     inspector = Inspector.from_engine(conn)  # type: ignore
     existing_tables = inspector.get_table_names()
 
-    ssotoken_constraints = inspector.get_unique_constraints("ssotoken")
-    try:
-        for constraint in ssotoken_constraints:
-            if "access_token" in constraint['column_names']:
-                with op.batch_alter_table("ssotoken", schema=None) as batch_op:
-                    batch_op.drop_constraint(constraint['name'], type_="unique")
-            if "refresh_token" in constraint['column_names']:
-                with op.batch_alter_table("ssotoken", schema=None) as batch_op:
-                    batch_op.drop_constraint(constraint['name'], type_="unique")
-    except Exception as e:
-        print(e)
-        pass
+    if "ssotoken" in existing_tables:
+        ssotoken_constraints = inspector.get_unique_constraints("ssotoken")
+        try:
+            for constraint in ssotoken_constraints:
+                if "access_token" in constraint['column_names']:
+                    with op.batch_alter_table("ssotoken", schema=None) as batch_op:
+                        batch_op.drop_constraint(constraint['name'], type_="unique")
+                if "refresh_token" in constraint['column_names']:
+                    with op.batch_alter_table("ssotoken", schema=None) as batch_op:
+                        batch_op.drop_constraint(constraint['name'], type_="unique")
+        except Exception as e:
+            print(e)
+            pass
 
     if "ssotoken" in existing_tables:
         # 获取表中的现有索引信息
@@ -61,19 +62,20 @@ def downgrade() -> None:
             batch_op.create_index('ix_ssotoken_access_token', ['access_token'], unique=True)
             batch_op.create_index('ix_ssotoken_refresh_token', ['refresh_token'], unique=True)
 
-    ssotoken_constraints = inspector.get_unique_constraints("ssotoken")
-    try:
-        # 还原对 ssotoken 表删除的唯一约束
-        unique_constraints_names = [constraint['name'] for constraint in ssotoken_constraints]
-        if "ssotoken_access_token_key" not in unique_constraints_names:
-            with op.batch_alter_table("ssotoken", schema=None) as batch_op:
-                batch_op.create_unique_constraint('ssotoken_access_token_key', ['access_token'])
+    if "ssotoken" in existing_tables:
+        ssotoken_constraints = inspector.get_unique_constraints("ssotoken")
+        try:
+            # 还原对 ssotoken 表删除的唯一约束
+            unique_constraints_names = [constraint['name'] for constraint in ssotoken_constraints]
+            if "ssotoken_access_token_key" not in unique_constraints_names:
+                with op.batch_alter_table("ssotoken", schema=None) as batch_op:
+                    batch_op.create_unique_constraint('ssotoken_access_token_key', ['access_token'])
 
-        if "ssotoken_refresh_token_key" not in unique_constraints_names:
-            with op.batch_alter_table("ssotoken", schema=None) as batch_op:
-                batch_op.create_unique_constraint('ssotoken_refresh_token_key', ['refresh_token'])
+            if "ssotoken_refresh_token_key" not in unique_constraints_names:
+                with op.batch_alter_table("ssotoken", schema=None) as batch_op:
+                    batch_op.create_unique_constraint('ssotoken_refresh_token_key', ['refresh_token'])
 
-    except Exception as e:
-        print(e)
-        pass
+        except Exception as e:
+            print(e)
+            pass
 

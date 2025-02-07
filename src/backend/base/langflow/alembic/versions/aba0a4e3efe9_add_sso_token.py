@@ -16,7 +16,7 @@ from langflow.utils import migration
 
 # revision identifiers, used by Alembic.
 revision: str = 'aba0a4e3efe9'
-down_revision: Union[str, None] = '8c3dce2c9a25'
+down_revision: Union[str, None] = '1eab2c3eb45e'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
@@ -65,14 +65,14 @@ def downgrade() -> None:
         with op.batch_alter_table('ssotoken', schema=None) as batch_op:
             batch_op.drop_index(batch_op.f('ix_ssotoken_user_id'))
 
-        op.drop_table('ssotoken')
+        ssotoken_constraints = inspector.get_unique_constraints("ssotoken")
+        try:
+            if any(constraint["name"] == "uq_sso_token_id" for constraint in ssotoken_constraints):
+                with op.batch_alter_table("ssotoken", schema=None) as batch_op:
+                    batch_op.drop_constraint("uq_sso_token_id", type_="unique")
+        except Exception as e:
+            print(e)
+            pass
 
-    ssotoken_constraints = inspector.get_unique_constraints("ssotoken")
-    try:
-        if any(constraint["name"] == "uq_sso_token_id" for constraint in ssotoken_constraints):
-            with op.batch_alter_table("ssotoken", schema=None) as batch_op:
-                batch_op.drop_constraint("uq_sso_token_id", type_="unique")
-    except Exception as e:
-        print(e)
-        pass
-    # ### end Alembic commands ###
+        op.drop_table('ssotoken')
+        # ### end Alembic commands ###
