@@ -14,9 +14,28 @@ if TYPE_CHECKING:
     from langflow.schema.message import Message
     from langflow.services.database.models.flow.model import Flow
 
+from sqlalchemy.types import TypeDecorator, DateTime
+
+
+class UTCDateTime(TypeDecorator):
+    impl = DateTime
+
+    def process_bind_param(self, value, dialect):
+        # Convert naive datetime to UTC datetime
+        if value is not None and value.utcoffset() is None:
+            value = value.replace(tzinfo=timezone.utc)
+        return value
+
+    def process_result_value(self, value, dialect):
+        if value is not None:
+            value = value.replace(tzinfo=timezone.utc)
+        return value
+
 
 class MessageBase(SQLModel):
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    timestamp: datetime = Field(
+        sa_column=Column(UTCDateTime, default=lambda: datetime.now(timezone.utc))
+    )
     sender: str
     sender_name: str
     session_id: str

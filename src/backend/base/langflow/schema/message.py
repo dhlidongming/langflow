@@ -90,7 +90,9 @@ class Message(Data):
     def serialize_timestamp(self, value):
         try:
             # Try parsing with timezone
-            return datetime.strptime(value.strip(), "%Y-%m-%d %H:%M:%S.%f %Z").astimezone(timezone.utc)
+            # 在使用 datetime.strptime 方法时，Python 的标准库并不直接支持解析时区（比如 'UTC'）的格式化字符串，因此astimezone无效。
+            # 使用replace(tzinfo=timezone.utc) 将 datetime 对象的时区信息设为 UTC
+            return datetime.strptime(value.strip(), "%Y-%m-%d %H:%M:%S.%f %Z").replace(tzinfo=timezone.utc)
         except ValueError:
             # Try parsing without timezone
             return datetime.strptime(value.strip(), "%Y-%m-%d %H:%M:%S.%f").replace(tzinfo=timezone.utc)
