@@ -102,7 +102,7 @@ class FeishuKnowledgeAskAPIComponent(Component):
                                        headers=headers)
         if isinstance(res, dict) and 'code' in res and res['code'] == 0:
             return res['data']['file']['preview_url']['url']
-        raise ValueError(f'get file {file_id} error: {res}')
+        return file_id
 
     async def extract_and_replace_image_urls(self, markdown_text, process_function):
         # 定义正则表达式匹配Markdown图像格式
