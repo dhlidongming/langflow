@@ -7,7 +7,7 @@ from sqlmodel import select
 
 from langflow.api.utils import DbSession
 from langflow.services.database.models.flow import Flow
-from langflow.services.deps import get_chat_service
+from langflow.services.deps import get_chat_service, get_db_service
 
 health_check_router = APIRouter(tags=["Health Check"])
 
@@ -32,6 +32,28 @@ class HealthResponse(BaseModel):
 @health_check_router.get("/health")
 async def health():
     return {"status": "ok"}
+
+
+@health_check_router.get("/health_check_pool")
+async def health_check_pool():
+    engine = get_db_service().engine
+    pool = engine.pool
+    # 以下属性可能因连接池实现不同而异
+    pool_status = {
+        'checkedout': pool.checkedout(),
+        'overflow': pool.overflow(),
+        'status': pool.status()
+    }
+
+    async_engine = get_db_service().async_engine
+    async_pool = async_engine.pool
+    # 以下属性可能因连接池实现不同而异
+    async_pool_status = {
+        'checkedout': pool.checkedout(),
+        'overflow': pool.overflow(),
+        'status': pool.status()
+    }
+    return {'pool': pool_status, 'async_pool': async_pool_status}
 
 
 # /health_check evaluates key services
