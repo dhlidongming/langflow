@@ -49,9 +49,9 @@ async def health_check_pool():
     async_pool = async_engine.pool
     # 以下属性可能因连接池实现不同而异
     async_pool_status = {
-        'checkedout': pool.checkedout(),
-        'overflow': pool.overflow(),
-        'status': pool.status()
+        'checkedout': async_pool.checkedout(),
+        'overflow': async_pool.overflow(),
+        'status': async_pool.status()
     }
     return {'pool': pool_status, 'async_pool': async_pool_status}
 
