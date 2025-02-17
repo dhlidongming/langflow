@@ -22,14 +22,12 @@ class DataFilterComponent(Component):
             display_name="过滤键",
             info="要过滤的键（例如，'route'）。",
             value="route",
-            input_types=["Data"],
         ),
         MessageTextInput(
             name="filter_value",
             display_name="过滤值",
             info="要过滤的值（例如，'CMIP'）。",
             value="CMIP",
-            input_types=["Data"],
         ),
         DropdownInput(
             name="operator",
@@ -61,8 +59,8 @@ class DataFilterComponent(Component):
     def filter_data(self) -> list[Data]:
         # Extract inputs
         input_data: list[Data] = self.input_data
-        filter_key: str = self.filter_key.text
-        filter_value: str = self.filter_value.text
+        filter_key: str = self.filter_key
+        filter_value: str = self.filter_value
         operator: str = self.operator
 
         # Validate inputs
