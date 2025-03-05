@@ -25,7 +25,7 @@ class SearXNGToolComponent(LCToolComponent):
         MessageTextInput(
             name="url",
             display_name="网址",
-            value="https://searxng.dhgateinternal.com",
+            value="http://searxng.dhgateinternal.com",
             required=True,
             refresh_button=True,
         ),
@@ -97,6 +97,7 @@ class SearXNGToolComponent(LCToolComponent):
                 try:
                     url = f"{SearxSearch._url}/"
                     headers = SearxSearch._headers.copy()
+                    # TODO 修改为异步
                     response = requests.get(
                         url=url,
                         headers=headers,
