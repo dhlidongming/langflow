@@ -23,7 +23,7 @@ export function getCurlRunCode({
     tweaksString = JSON.stringify(tweaksBuildedObject, null, 2);
   // show the endpoint name in the curl command if it exists
   return `curl -X POST \\
-    "${window.location.protocol}//${window.location.host}/api/v1/run/${
+    "${window.location.protocol}//${window.location.host}/api/v1/fast_run/${
       endpointName || flowId
     }?stream=false" \\
     -H 'Content-Type: application/json'\\${

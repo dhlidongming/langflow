@@ -56,7 +56,9 @@ class DHGateLLMModelComponent(OpenAIModelComponent):
         inputs.append(_input)
 
     SUPPORT_MODEL_NAMES = [
-        "dhgate-aiagent-model"
+        "dhgate-aiagent-model",
+        "deepseek-r1",
+        "deepseek-r1-no-think",
     ]
 
     inputs += [DropdownInput(

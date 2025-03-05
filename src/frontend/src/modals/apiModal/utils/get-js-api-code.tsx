@@ -25,7 +25,7 @@ export default function getJsApiCode({
   const hasChatOutput = outputs.some((output) => output.type === "ChatOutput");
 
   return `${activeTweaks ? "" : 'let inputValue = ""; // Insert input value here\n\n'}fetch(
-  "${window.location.protocol}//${window.location.host}/api/v1/run/${endpointName || flowId}?stream=false",
+  "${window.location.protocol}//${window.location.host}/api/v1/fast_run/${endpointName || flowId}?stream=false",
   {
     method: "POST",
     headers: {

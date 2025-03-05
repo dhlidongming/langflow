@@ -67,7 +67,7 @@ class DirectoryReader:
             'retrievers': ['amazon_kendra.py', 'metal.py', 'multi_query.py'],
             'toolkits': ['Metaphor.py'],
             'tools': ['bing_search_api.py', 'duck_duck_go_search_run.py', 'glean_search_api.py', 'google_search_api.py',
-                      'google_serper_api.py', 'retriever.py', 'search_api.py', 'searxng.py', 'serp_api.py',
+                      'google_serper_api.py', 'retriever.py', 'search_api.py', 'serp_api.py',
                       'tavily_search.py', 'wolfram_alpha_api.py', 'yahoo_finance.py', 'astradb_cql.py',
                       'astradb.py', 'youtube_transcripts.py', 'exa_search.py', 'wikidata_api.py'],
             'astra_assistants': ['*'],
