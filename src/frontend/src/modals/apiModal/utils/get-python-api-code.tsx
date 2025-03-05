@@ -59,7 +59,7 @@ def run_flow(message: str,
     :param tweaks: Optional tweaks to customize the flow
     :return: The JSON response from the flow
     """
-    api_url = f"{BASE_API_URL}/api/v1/run/{endpoint}"
+    api_url = f"{BASE_API_URL}/api/v1/fast_run/{endpoint}"
 
     payload = {
         ${!activeTweaks ? `"input_value": message,` : ""}
