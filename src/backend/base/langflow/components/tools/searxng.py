@@ -16,40 +16,40 @@ from langflow.schema.dotdict import dotdict
 
 class SearXNGToolComponent(LCToolComponent):
     search_headers: dict = {}
-    display_name = "SearXNG Search"
-    description = "A component that searches for tools using SearXNG."
+    display_name = "SearXNG 搜索"
+    description = "一个使用 SearXNG 搜索工具的组件。"
     name = "SearXNGTool"
-    legacy: bool = True
+    legacy: bool = False
 
     inputs = [
         MessageTextInput(
             name="url",
-            display_name="URL",
-            value="http://localhost",
+            display_name="网址",
+            value="https://searxng.dhgateinternal.com",
             required=True,
             refresh_button=True,
         ),
         IntInput(
             name="max_results",
-            display_name="Max Results",
+            display_name="最大结果数量",
             value=10,
             required=True,
         ),
         MultiselectInput(
             name="categories",
-            display_name="Categories",
+            display_name="分类",
             options=[],
             value=[],
         ),
         DropdownInput(
             name="language",
-            display_name="Language",
+            display_name="语言",
             options=[],
         ),
     ]
 
     outputs = [
-        Output(display_name="Tool", name="result_tool", method="build_tool"),
+        Output(display_name="工具", name="result_tool", method="build_tool"),
     ]
 
     def update_build_config(self, build_config: dotdict, field_value: Any, field_name: str | None = None) -> dotdict:
@@ -75,9 +75,9 @@ class SearXNGToolComponent(LCToolComponent):
             languages = list(data["locales"])
             build_config["language"]["options"] = languages.copy()
         except Exception as e:  # noqa: BLE001
-            self.status = f"Failed to extract names: {e}"
+            self.status = f"提取名称失败: {e}"
             logger.opt(exception=True).debug(self.status)
-            build_config["categories"]["options"] = ["Failed to parse", str(e)]
+            build_config["categories"]["options"] = ["解析失败", str(e)]
         return build_config
 
     def build_tool(self) -> Tool:
@@ -91,7 +91,7 @@ class SearXNGToolComponent(LCToolComponent):
             @staticmethod
             def search(query: str, categories: Sequence[str] = ()) -> list:
                 if not SearxSearch._categories and not categories:
-                    msg = "No categories provided."
+                    msg = "没有提供分类。"
                     raise ValueError(msg)
                 all_categories = SearxSearch._categories + list(set(categories) - set(SearxSearch._categories))
                 try:
@@ -112,8 +112,8 @@ class SearXNGToolComponent(LCToolComponent):
                     num_results = min(SearxSearch._max_results, len(response["results"]))
                     return [response["results"][i] for i in range(num_results)]
                 except Exception as e:  # noqa: BLE001
-                    logger.opt(exception=True).debug("Error running SearXNG Search")
-                    return [f"Failed to search: {e}"]
+                    logger.opt(exception=True).debug("运行 SearXNG 搜索时出错")
+                    return [f"搜索失败: {e}"]
 
         SearxSearch._url = self.url
         SearxSearch._categories = self.categories.copy()
