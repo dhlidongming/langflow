@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING
+import os
 
 import sqlalchemy as sa
 from alembic import command, util
@@ -85,6 +86,10 @@ class DatabaseService(Service):
             max_overflow=self.settings_service.settings.max_overflow,
             pool_pre_ping=True,
             pool_recycle=3600,
+            pool_timeout=30,  # 等待连接的超时时间
+            pool_use_lifo=True,  # 使用后进先出策略
+            pool_reset_on_return="commit",  # 连接返回池时重置
+            echo_pool=True if os.environ.get("$DEPLOY_ENV_CODE", None) == "qa" else False,  # 开发模式下记录连接池活动
         )
 
     def _create_async_engine(self) -> AsyncEngine:
@@ -99,6 +104,10 @@ class DatabaseService(Service):
                 "max_overflow": self.settings_service.settings.max_overflow,
                 "pool_pre_ping": True,
                 "pool_recycle": 3600,
+                "pool_timeout": 30,
+                "pool_use_lifo": True,
+                "pool_reset_on_return": "commit",
+                "echo_pool": True if os.environ.get("$DEPLOY_ENV_CODE", None) == "qa" else False,
             }
             database_url = "postgresql+psycopg://" if url_components[0].startswith("postgresql") else url_components[0]
         database_url += url_components[1]
