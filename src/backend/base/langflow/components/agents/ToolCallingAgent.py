@@ -11,7 +11,7 @@ class ToolCallingAgentComponent(LCToolsAgentComponent):
     display_name: str = "Agent(工具调用)"
     description: str = "使用工具的Agent"
     icon = "LangChain"
-    beta = True
+    legacy = True
     name = "ToolCallingAgent"
 
     inputs = [

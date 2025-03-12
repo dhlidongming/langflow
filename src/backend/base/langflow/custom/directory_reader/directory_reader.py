@@ -45,7 +45,7 @@ class DirectoryReader:
         self.compress_code_field = compress_code_field
 
         self.exclude_files = {
-            'agents': ['agent.py'],
+            'agents': [],
             'assemblyai': ['*'],
             'data': ['api_request.py', 'directory.py', 'file.py'],
             'confluence': ['*'],
