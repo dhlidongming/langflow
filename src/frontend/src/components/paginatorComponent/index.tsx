@@ -45,15 +45,15 @@ export default function PaginatorComponent({
   return (
     <div className="flex flex-1 items-center justify-between px-6">
       <div className="flex items-center justify-end gap-1 text-[13px] text-secondary-foreground">
-        {(pageIndex - 1) * pageSize + 1}-
+        {"第 "} {(pageIndex - 1) * pageSize + 1}-
         {Math.min(totalRowsCount, (pageIndex - 1) * pageSize + pageSize)}{" "}
         <span className="text-muted-foreground">
-          of {totalRowsCount}{" "}
+          共 {totalRowsCount}{" "}
           {isComponent === undefined
-            ? "items"
+            ? "记录"
             : isComponent
-              ? "components"
-              : "flows"}
+              ? "组件"
+              : "工作流"}
         </span>
       </div>
       <div className={"flex items-center gap-2"}>
@@ -62,7 +62,10 @@ export default function PaginatorComponent({
             onValueChange={(value) => paginate(Number(value), size)}
             value={pageIndex.toString()}
           >
-            <SelectTrigger className="h-7 w-fit gap-1 border-none p-1 pl-1.5 text-[13px] focus:border-none focus:ring-0 focus:!ring-offset-0">
+            <SelectTrigger
+              direction="up"
+              className="h-7 w-fit gap-1 border-none p-1 pl-1.5 text-[13px] focus:border-none focus:ring-0 focus:!ring-offset-0"
+            >
               <SelectValue placeholder="1" />
             </SelectTrigger>
             <SelectContent>
@@ -73,7 +76,7 @@ export default function PaginatorComponent({
               ))}
             </SelectContent>
           </Select>
-          <span className="text-muted-foreground">of {maxIndex} pages</span>
+          <span className="text-muted-foreground">共 {maxIndex} 页</span>
         </div>
         <div className="flex items-center gap-1">
           <Button

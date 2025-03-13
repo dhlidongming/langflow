@@ -72,7 +72,7 @@ export const AccountMenu = () => {
                   navigate("/settings");
                 }}
               >
-                Settings
+                设置
               </HeaderMenuItemButton>
             )}
             {!ENABLE_DATASTAX_LANGFLOW && (
@@ -89,50 +89,52 @@ export const AccountMenu = () => {
                 Feedback
               </HeaderMenuItemButton>
             ) : (
-              <HeaderMenuItemLink newPage href="https://docs.langflow.org">
-                Docs
+              <HeaderMenuItemLink newPage href="https://sjfx.feishu.cn/wiki/DhXAwE8FziXNOrk6agXcEhuznvh">
+                使用手册
               </HeaderMenuItemLink>
             )}
           </HeaderMenuItemsSection>
-          <HeaderMenuItemsSection>
-            {ENABLE_DATASTAX_LANGFLOW ? (
-              <HeaderMenuItemLink
-                newPage
-                href="https://github.com/langflow-ai/langflow"
-              >
-                <div className="-my-2 mr-2 flex w-full items-center justify-between">
-                  <div className="text-sm">Star the repo</div>
-                  <GithubStarComponent />
-                </div>
-              </HeaderMenuItemLink>
-            ) : (
-              <HeaderMenuItemLink
-                newPage
-                href="https://github.com/langflow-ai/langflow/discussions"
-              >
-                Share Feedback on Github
-              </HeaderMenuItemLink>
-            )}
-            <HeaderMenuItemLink newPage href="https://twitter.com/langflow_ai">
-              Follow Langflow on X
-            </HeaderMenuItemLink>
-            <HeaderMenuItemLink newPage href="https://discord.gg/EqksyE2EX9">
-              Join the Langflow Discord
-            </HeaderMenuItemLink>
-          </HeaderMenuItemsSection>
-          <HeaderMenuItemsSection>
-            {ENABLE_DATASTAX_LANGFLOW ? (
+          {/*<HeaderMenuItemsSection>*/}
+          {/*  {ENABLE_DATASTAX_LANGFLOW ? (*/}
+          {/*    <HeaderMenuItemLink*/}
+          {/*      newPage*/}
+          {/*      href="https://github.com/langflow-ai/langflow"*/}
+          {/*    >*/}
+          {/*      <div className="-my-2 mr-2 flex w-full items-center justify-between">*/}
+          {/*        <div className="text-sm">Star the repo</div>*/}
+          {/*        <GithubStarComponent />*/}
+          {/*      </div>*/}
+          {/*    </HeaderMenuItemLink>*/}
+          {/*  ) : (*/}
+          {/*    <HeaderMenuItemLink*/}
+          {/*      newPage*/}
+          {/*      href="https://github.com/langflow-ai/langflow/discussions"*/}
+          {/*    >*/}
+          {/*      Share Feedback on Github*/}
+          {/*    </HeaderMenuItemLink>*/}
+          {/*  )}*/}
+          {/*  <HeaderMenuItemLink newPage href="https://twitter.com/langflow_ai">*/}
+          {/*    Follow Langflow on X*/}
+          {/*  </HeaderMenuItemLink>*/}
+          {/*  <HeaderMenuItemLink newPage href="https://discord.gg/EqksyE2EX9">*/}
+          {/*    Join the Langflow Discord*/}
+          {/*  </HeaderMenuItemLink>*/}
+          {/*</HeaderMenuItemsSection>*/}
+          {ENABLE_DATASTAX_LANGFLOW ? (
+            <HeaderMenuItemsSection>
               <HeaderMenuItemLink href="/session/logout" icon="log-out">
                 Logout
               </HeaderMenuItemLink>
-            ) : (
-              !autoLogin && (
+            </HeaderMenuItemsSection>
+          ) : (
+            !autoLogin && (
+              <HeaderMenuItemsSection>
                 <HeaderMenuItemButton onClick={handleLogout} icon="log-out">
-                  Logout
+                  登出
                 </HeaderMenuItemButton>
-              )
-            )}
-          </HeaderMenuItemsSection>
+              </HeaderMenuItemsSection>
+            )
+          )}
         </HeaderMenuItems>
       </HeaderMenu>
       <CustomFeedbackDialog

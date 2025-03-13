@@ -41,7 +41,7 @@ class PythonCodeStructuredTool(LCToolComponent):
     description = "structuredtool 数据类代码转工具"
     documentation = "https://python.langchain.com/docs/modules/tools/custom_tools/#structuredtool-dataclass"
     name = "PythonCodeStructuredTool"
-    icon = "🐍"
+    icon = "Python"
     field_order = ["name", "description", "tool_code", "return_direct", "tool_function"]
     legacy: bool = True
 

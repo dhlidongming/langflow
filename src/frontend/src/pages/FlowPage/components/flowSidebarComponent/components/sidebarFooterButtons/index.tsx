@@ -51,7 +51,7 @@ const SidebarMenuButtons = ({
             className="h-4 w-4 text-muted-foreground"
           />
           <span className="group-data-[state=open]/collapsible:font-semibold">
-            New Custom Component
+            新自定义组件
           </span>
         </Button>
       </SidebarMenuButton>

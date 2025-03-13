@@ -7,6 +7,7 @@ from langflow.components.helpers import CurrentDateComponent
 from langflow.components.helpers.memory import MemoryComponent
 from langflow.components.langchain_utilities.tool_calling import ToolCallingAgentComponent
 from langflow.io import BoolInput, DropdownInput, MultilineInput, Output
+from langflow.inputs.inputs import HandleInput
 from langflow.schema.dotdict import dotdict
 from langflow.schema.message import Message
 
@@ -18,7 +19,7 @@ def set_advanced_true(component_input):
 
 class AgentComponent(ToolCallingAgentComponent):
     display_name: str = "Agent"
-    description: str = "Define the agent's instructions, then enter a task to complete using tools."
+    description: str = "定义Agent的指令，然后输入要使用工具完成的任务。"
     icon = "bot"
     beta = False
     name = "Agent"
@@ -26,20 +27,11 @@ class AgentComponent(ToolCallingAgentComponent):
     memory_inputs = [set_advanced_true(component_input) for component_input in MemoryComponent().inputs]
 
     inputs = [
-        DropdownInput(
-            name="agent_llm",
-            display_name="Model Provider",
-            info="The provider of the language model that the agent will use to generate responses.",
-            options=[*sorted(MODEL_PROVIDERS_DICT.keys()), "Custom"],
-            value="OpenAI",
-            real_time_refresh=True,
-            input_types=[],
-        ),
-        *MODEL_PROVIDERS_DICT["OpenAI"]["inputs"],
+        HandleInput(name="agent_llm", display_name="大语言模型", input_types=["LanguageModel"], required=True),
         MultilineInput(
             name="system_prompt",
-            display_name="Agent Instructions",
-            info="System Prompt: Initial instructions and context provided to guide the agent's behavior.",
+            display_name="Agent系统提示词",
+            info="系统提示：提供初始指令和上下文以指导Agent的行为。",
             value="You are a helpful assistant that can use tools to answer questions and perform tasks.",
             advanced=False,
         ),
@@ -47,13 +39,18 @@ class AgentComponent(ToolCallingAgentComponent):
         *memory_inputs,
         BoolInput(
             name="add_current_date_tool",
-            display_name="Add tool Current Date",
+            display_name="添加当前日期工具",
             advanced=True,
-            info="If true, will add a tool to the agent that returns the current date.",
+            info="如果为真，将向Agent添加返回当前日期的工具。",
             value=True,
         ),
+        BoolInput(
+            name="is_chat_history",
+            display_name="是否添加聊天记忆",
+            value=False,
+        )
     ]
-    outputs = [Output(name="response", display_name="Response", method="message_response")]
+    outputs = [Output(name="response", display_name="响应", method="message_response")]
 
     async def message_response(self) -> Message:
         llm_model, display_name = self.get_llm()
@@ -61,7 +58,10 @@ class AgentComponent(ToolCallingAgentComponent):
         if llm_model is None:
             msg = "No language model selected"
             raise ValueError(msg)
-        self.chat_history = self.get_memory_data()
+        if self.is_chat_history:
+            self.chat_history = self.get_memory_data()
+        else:
+            self.chat_history = None
 
         if self.add_current_date_tool:
             if not isinstance(self.tools, list):  # type: ignore[has-type]

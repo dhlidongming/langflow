@@ -14,7 +14,19 @@ interface MessagesQueryParams {
   params?: object;
 }
 
+interface PaginationType {
+  page?: number;
+  size?: number;
+  total?: number;
+  pages?: number;
+}
+
+interface MessagesPagination extends PaginationType {
+  items?: Array<object>;
+}
+
 interface MessagesResponse {
+  pagination: PaginationType;
   rows: Array<object>;
   columns: Array<ColDef | ColGroupDef>;
 }
@@ -38,12 +50,19 @@ export const useGetMessagesQuery: useQueryFunctionType<
 
   const responseFn = async () => {
     const data = await getMessagesFn(id, params);
-    const columns = extractColumnsFromRows(data.data, mode, excludedFields);
-    useMessagesStore.getState().setMessages(data.data);
-    return { rows: data, columns };
+    const pagination: PaginationType = { ...data.data };
+    const rows = data.data.items ?? [];
+    if (params?.['desc']){
+      rows.reverse();
+    }
+    const columns = extractColumnsFromRows(rows, mode, excludedFields);
+    if (!params?.['session_id']) {
+      useMessagesStore.getState().setMessages(rows);
+    }
+    return { pagination: pagination, rows: rows, columns };
   };
 
-  const queryResult = query(["useGetMessagesQuery", { id }], responseFn, {
+  const queryResult = query(["useGetMessagesQuery", { id, ...params }], responseFn, {
     placeholderData: keepPreviousData,
     ...options,
   });

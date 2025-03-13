@@ -38,7 +38,7 @@ import { useFolderStore } from "../../../../stores/foldersStore";
 import { handleKeyDown } from "../../../../utils/reactflowUtils";
 import { cn } from "../../../../utils/utils";
 import IconComponent from "../../../genericIconComponent";
-import { Button } from "../../../ui/button";
+import { Button, buttonVariants } from "../../../ui/button";
 import { Input } from "../../../ui/input";
 import useFileDrop from "../../hooks/use-on-file-drop";
 import { SidebarFolderSkeleton } from "../sidebarFolderSkeleton";
@@ -70,6 +70,8 @@ const SideBarFoldersButtonsComponent = ({
   const urlWithoutPath =
     pathname.split("/").length < (ENABLE_CUSTOM_PARAM ? 5 : 4);
   const myCollectionId = useFolderStore((state) => state.myCollectionId);
+  const folderIdDragging = useFolderStore((state) => state.folderIdDragging);
+
   const checkPathName = (itemId: string) => {
     if (urlWithoutPath && itemId === myCollectionId) {
       return true;
@@ -95,7 +97,7 @@ const SideBarFoldersButtonsComponent = ({
         if (objects.every((flow) => flow.data?.nodes)) {
           uploadFlow({ files }).then(() => {
             setSuccessData({
-              title: "Uploaded successfully",
+              title: "上传成功。",
             });
           });
         } else {
@@ -107,13 +109,13 @@ const SideBarFoldersButtonsComponent = ({
               {
                 onSuccess: () => {
                   setSuccessData({
-                    title: "Folder uploaded successfully.",
+                    title: "文件夹上传成功。",
                   });
                 },
                 onError: (err) => {
                   console.log(err);
                   setErrorData({
-                    title: `Error on uploading your folder, try dragging it into an existing folder.`,
+                    title: `上传文件夹时出错，请尝试将其拖到现有文件夹中。`,
                     list: [err["response"]["data"]["message"]],
                   });
                 },
@@ -125,7 +127,7 @@ const SideBarFoldersButtonsComponent = ({
     });
   };
 
-  const { mutate: mutateDownloadFolder } = useGetDownloadFolders();
+  const { mutate: mutateDownloadFolder } = useGetDownloadFolders({});
 
   const handleDownloadFolder = (id: string) => {
     mutateDownloadFolder(
@@ -133,20 +135,29 @@ const SideBarFoldersButtonsComponent = ({
         folderId: id,
       },
       {
-        onSuccess: (data) => {
-          data.folder_name = data?.name || "folder";
-          data.folder_description = data?.description || "";
+        onSuccess: (response) => {
+          // Create a blob from the response data
+          const blob = new Blob([response.data], {
+            type: "application/x-zip-compressed",
+          });
 
-          const jsonString = `data:text/json;charset=utf-8,${encodeURIComponent(
-            JSON.stringify(data),
-          )}`;
-
+          const url = window.URL.createObjectURL(blob);
           const link = document.createElement("a");
-          link.href = jsonString;
-          link.download = `${data?.name}.json`;
+          link.href = url;
 
+          // Get filename from header or use default
+          const filename =
+            response.headers?.["content-disposition"]
+              ?.split("filename=")[1]
+              ?.replace(/['"]/g, "") ?? "flows.zip";
+
+          link.setAttribute("download", filename);
+          document.body.appendChild(link);
           link.click();
-          track("Folder Exported", { folderId: id! });
+          link.remove();
+          window.URL.revokeObjectURL(url);
+
+          track("Folder Exported", { folderId: id });
         },
         onError: () => {
           setErrorData({
@@ -270,7 +281,7 @@ const SideBarFoldersButtonsComponent = ({
         <IconComponent name="PanelLeftClose" className="h-4 w-4" />
       </SidebarTrigger>
 
-      <div className="flex-1 text-sm font-semibold">所有文件夹</div>
+      <div className="flex-1 text-sm font-semibold p-3">所有文件夹</div>
       <div className="flex items-center gap-1">
         <UploadFolderButton
           onClick={handleUploadFlowsToFolder}
@@ -286,7 +297,7 @@ const SideBarFoldersButtonsComponent = ({
   );
 
   const AddFolderButton = ({ onClick, disabled, loading }) => (
-    <ShadTooltip content="Create new folder" styleClasses="z-50">
+    <ShadTooltip content="创建新文件夹" styleClasses="z-50">
       <Button
         variant="ghost"
         size="icon"
@@ -302,7 +313,7 @@ const SideBarFoldersButtonsComponent = ({
   );
 
   const UploadFolderButton = ({ onClick, disabled }) => (
-    <ShadTooltip content="Upload a flow" styleClasses="z-50">
+    <ShadTooltip content="上传文件/文件夹" styleClasses="z-50">
       <Button
         variant="ghost"
         size="icon"
@@ -319,7 +330,7 @@ const SideBarFoldersButtonsComponent = ({
   const FolderSelectItem = ({ name, iconName }) => (
     <div
       className={cn(
-        name === "Delete" ? "text-destructive" : "",
+        name === "删除" ? "text-destructive" : "",
         "flex items-center font-medium",
       )}
     >
@@ -329,7 +340,7 @@ const SideBarFoldersButtonsComponent = ({
   );
 
   const handleDoubleClick = (event, item) => {
-    if (item.name === "My Projects") {
+    if (item.name === "我的文件夹") {
       return;
     }
 
@@ -429,9 +440,16 @@ const SideBarFoldersButtonsComponent = ({
                         onDrop={(e) => onDrop(e, item.id!)}
                         key={item.id}
                         data-testid={`sidebar-nav-${item.name}`}
-                        isActive={checkPathName(item.id!)}
+                        // isActive={checkPathName(item.id!)}
                         onClick={() => handleChangeFolder!(item.id!)}
-                        className="group/menu-button"
+                        className={cn(
+                          buttonVariants({ variant: "ghost" }),
+                          checkPathName(item.id!)
+                          ? "border border-0 bg-indigo-100/40 text-indigo-500 hover:text-indigo-400	 hover:bg-indigo-200	dark:text-primary"
+                            : "border hover:bg-transparent lg:border-transparent lg:hover:border-indigo-200 text-neutral-400 hover:text-indigo-400",
+                          "group flex w-full shrink-0 cursor-pointer gap-2 opacity-100 lg:min-w-full",
+                          folderIdDragging === item.id! ? "bg-border" : "",
+                        )}
                       >
                         <div
                           onDoubleClick={(event) => {
@@ -442,7 +460,7 @@ const SideBarFoldersButtonsComponent = ({
                           <div className="flex flex-1 items-center gap-2">
                             {editFolderName?.edit && !isUpdatingFolder ? (
                               <Input
-                                className="h-6 flex-1 focus:border-0"
+                                className="w-34  outline-none focus:shadow-[0_0_0_2px] focus:shadow-violet8 "
                                 onChange={(e) => {
                                   handleEditFolderName(e, item.name);
                                 }}
@@ -474,7 +492,7 @@ const SideBarFoldersButtonsComponent = ({
                                 data-testid={`input-folder`}
                               />
                             ) : (
-                              <span className="block w-0 grow truncate text-[13px] opacity-100">
+                              <span className="block w-0 grow truncate text-[13px] opacity-100 border-indigo-200">
                                 {item.name}
                               </span>
                             )}
@@ -486,7 +504,7 @@ const SideBarFoldersButtonsComponent = ({
                             value=""
                           >
                             <ShadTooltip
-                              content="Options"
+                              content="选项"
                               side="right"
                               styleClasses="z-50"
                             >
@@ -508,14 +526,14 @@ const SideBarFoldersButtonsComponent = ({
                               alignOffset={-16}
                               position="popper"
                             >
-                              {item.name !== "My Projects" && (
+                              {item.name !== "我的文件夹" && (
                                 <SelectItem
                                   id="rename-button"
                                   value="rename"
                                   data-testid="btn-rename-folder"
                                 >
                                   <FolderSelectItem
-                                    name="Rename"
+                                    name="重命名"
                                     iconName="SquarePen"
                                   />
                                 </SelectItem>
@@ -525,7 +543,7 @@ const SideBarFoldersButtonsComponent = ({
                                 data-testid="btn-download-folder"
                               >
                                 <FolderSelectItem
-                                  name="Download Content"
+                                  name="下载内容"
                                   iconName="Download"
                                 />
                               </SelectItem>
@@ -535,7 +553,7 @@ const SideBarFoldersButtonsComponent = ({
                                   data-testid="btn-delete-folder"
                                 >
                                   <FolderSelectItem
-                                    name="Delete"
+                                    name="删除"
                                     iconName="Trash2"
                                   />
                                 </SelectItem>

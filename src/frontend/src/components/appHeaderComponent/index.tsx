@@ -1,6 +1,7 @@
 import AlertDropdown from "@/alerts/alertDropDown";
 import DataStaxLogo from "@/assets/DataStaxLogo.svg?react";
 import LangflowLogo from "@/assets/LangflowLogo.svg?react";
+import DhgateTarsLogo from "@/assets/DhgateTarsLogo.svg?react";
 import ShadTooltip from "@/components/shadTooltipComponent";
 import { CustomOrgSelector } from "@/customization/components/custom-org-selector";
 import { CustomProductSelector } from "@/customization/components/custom-product-selector";
@@ -18,6 +19,7 @@ import { Separator } from "../ui/separator";
 import { AccountMenu } from "./components/AccountMenu";
 import FlowMenu from "./components/FlowMenu";
 import GithubStarComponent from "./components/GithubStarButton";
+import ChatBotComponent from "@/components/chatBot";
 
 export default function AppHeader(): JSX.Element {
   const notificationCenter = useAlertStore((state) => state.notificationCenter);
@@ -47,7 +49,7 @@ export default function AppHeader(): JSX.Element {
   }, []);
 
   return (
-    <div className="flex h-[62px] w-full items-center justify-between gap-2 border-b px-5 py-2.5 dark:bg-background">
+    <div className="header-arrangement flex relative w-full items-center justify-between gap-2 border-b px-5 py-2.5 dark:bg-background">
       {/* Left Section */}
       <div className={`flex items-center gap-2`}>
         <Button
@@ -59,7 +61,7 @@ export default function AppHeader(): JSX.Element {
           {ENABLE_DATASTAX_LANGFLOW ? (
             <DataStaxLogo className="fill-black dark:fill-[white]" />
           ) : ENABLE_NEW_LOGO ? (
-            <LangflowLogo className="h-5 w-6" />
+            <DhgateTarsLogo className="h-7 w-18 shrink-0 focus-visible:outline-0" />
           ) : (
             <span className="fill-black text-2xl dark:fill-white">⛓️</span>
           )}
@@ -79,11 +81,11 @@ export default function AppHeader(): JSX.Element {
 
       {/* Right Section */}
       <div className={`flex items-center gap-2`}>
-        {!ENABLE_DATASTAX_LANGFLOW && (
+        {false && !ENABLE_DATASTAX_LANGFLOW && (
           <>
             <Button
               unstyled
-              className="hidden items-center whitespace-nowrap 2xl:inline"
+              className="hidden items-center whitespace-nowrap pr-2 2xl:inline"
               onClick={() =>
                 window.open("https://github.com/langflow-ai/langflow", "_blank")
               }
@@ -92,12 +94,15 @@ export default function AppHeader(): JSX.Element {
             </Button>
           </>
         )}
+        <div>
+          <ChatBotComponent/>
+        </div>
         <AlertDropdown
           notificationRef={notificationContentRef}
           onClose={() => setActiveState(null)}
         >
           <ShadTooltip
-            content="Notifications and errors"
+            content="通知和报错"
             side="bottom"
             styleClasses="z-10"
           >
@@ -124,12 +129,12 @@ export default function AppHeader(): JSX.Element {
                 aria-hidden="true"
               />
               <span className="hidden whitespace-nowrap 2xl:inline">
-                Notifications
+                通知
               </span>
             </Button>
           </ShadTooltip>
         </AlertDropdown>
-        {!ENABLE_DATASTAX_LANGFLOW && (
+        {false && !ENABLE_DATASTAX_LANGFLOW && (
           <>
             <ShadTooltip
               content="Go to LangflowStore"

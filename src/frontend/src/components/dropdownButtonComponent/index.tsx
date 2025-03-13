@@ -27,7 +27,7 @@ export default function DropdownButton({
             id="new-project-btn"
             variant="primary"
             className={
-              "relative" + dropdownOptions ? "pl-[12px]" : "pl-[12px] pr-10"
+              "relative" + dropdownOptions ? "pl-[22px] text-indigo-500 bg-indigo-200 hover:bg-indigo-300 " : "pl-[12px] pr-10 "
             }
             onClick={(event) => {
               event.stopPropagation();

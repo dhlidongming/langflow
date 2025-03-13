@@ -90,7 +90,7 @@ export default function ChatMessage({
         setStreamUrl(undefined);
         if (JSON.parse(event.data)?.error) {
           setErrorData({
-            title: "Error on Streaming",
+            title: "流出错",
             list: [JSON.parse(event.data)?.error],
           });
         }
@@ -204,7 +204,7 @@ export default function ChatMessage({
         },
         onError: () => {
           setErrorData({
-            title: "Error updating messages.",
+            title: "更新消息时出错。",
           });
         },
       },
@@ -230,7 +230,7 @@ export default function ChatMessage({
               <LogoIcon />
               <div className="flex items-center">
                 <TextShimmer className="" duration={1}>
-                  Flow running...
+                  流程正在运行...
                 </TextShimmer>
               </div>
             </motion.div>
@@ -260,11 +260,11 @@ export default function ChatMessage({
                             {content.component && (
                               <>
                                 <span>
-                                  An error occured in the{" "}
+                                  在{" "}
                                   <span
                                     className={cn(
                                       closeChat
-                                        ? "cursor-pointer hover:underline"
+                                        ? "cursor-pointer underline"
                                         : "",
                                     )}
                                     onClick={() => {
@@ -276,8 +276,7 @@ export default function ChatMessage({
                                   >
                                     <strong>{content.component}</strong>
                                   </span>{" "}
-                                  Component, stopping your flow. See below for
-                                  more details.
+                                  组件中发生错误，已停止流程。详情如下。
                                 </span>
                               </>
                             )}
@@ -370,9 +369,9 @@ export default function ChatMessage({
                                   Steps to fix:
                                 </h3>
                                 <ol className="list-decimal pl-5">
-                                  <li>Check the component settings</li>
-                                  <li>Ensure all required fields are filled</li>
-                                  <li>Re-run your flow</li>
+                                  <li>检查组件设置</li>
+                                  <li>确保所有必需字段已填充</li>
+                                  <li>重新运行您的流程</li>
                                 </ol>
                               </div>
                             )}
@@ -550,6 +549,20 @@ export default function ChatMessage({
                                           <span className="inline-block w-fit max-w-full">
                                             {props.children}
                                           </span>
+                                        );
+                                      },
+                                      ol({ node, ...props }) {
+                                        return (
+                                          <ol className="max-w-full">
+                                            {props.children}
+                                          </ol>
+                                        );
+                                      },
+                                      ul({ node, ...props }) {
+                                        return (
+                                          <ul className="max-w-full">
+                                            {props.children}
+                                          </ul>
                                         );
                                       },
                                       pre({ node, ...props }) {

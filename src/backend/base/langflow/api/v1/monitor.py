@@ -2,15 +2,21 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi_pagination.ext.sqlmodel import paginate
+from fastapi_pagination import Params
 from sqlalchemy import delete
 from sqlmodel import col, select
 
-from langflow.api.utils import AsyncDbSession, DbSession
+from langflow.api.utils import AsyncDbSession
+from langflow.api.utils import custom_params
 from langflow.schema.message import MessageResponse
 from langflow.services.auth.utils import get_current_active_user
+from langflow.api.utils import CurrentActiveUser
+from langflow.services.database.models.flow.model import Flow
+from langflow.services.database.models.user.model import User
+from langflow.services.database.models.message.crud import transform_message_table
 from langflow.services.database.models.message.model import MessageRead, MessageTable, MessageUpdate
-from langflow.services.database.models.transactions.crud import get_transactions_by_flow_id
-from langflow.services.database.models.transactions.model import TransactionReadResponse
+from langflow.services.database.models.transactions.model import TransactionReadResponse, TransactionTable
 from langflow.services.database.models.vertex_builds.crud import (
     delete_vertex_builds_by_flow_id,
     get_vertex_builds_by_flow_id,
@@ -32,9 +38,9 @@ async def get_vertex_builds(flow_id: Annotated[UUID, Query()], session: AsyncDbS
 
 
 @router.delete("/builds", status_code=204)
-def delete_vertex_builds(flow_id: Annotated[UUID, Query()], session: DbSession) -> None:
+async def delete_vertex_builds(flow_id: Annotated[UUID, Query()], session: AsyncDbSession) -> None:
     try:
-        delete_vertex_builds_by_flow_id(session, flow_id)
+        await delete_vertex_builds_by_flow_id(session, flow_id)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)) from e
 
@@ -42,32 +48,35 @@ def delete_vertex_builds(flow_id: Annotated[UUID, Query()], session: DbSession) 
 @router.get("/messages")
 async def get_messages(
     session: AsyncDbSession,
+    current_user: CurrentActiveUser,
+    params: Annotated[Params | None, Depends(custom_params)],
     flow_id: Annotated[str | None, Query()] = None,
     session_id: Annotated[str | None, Query()] = None,
     sender: Annotated[str | None, Query()] = None,
     sender_name: Annotated[str | None, Query()] = None,
     order_by: Annotated[str | None, Query()] = "timestamp",
-    settings_service=Depends(get_settings_service),
-) -> list[MessageResponse]:
+    desc: Annotated[bool, Query()] = False,
+):
     try:
-        limit = settings_service.settings.db_limit  # set limit to avoid out of memory error
-        session_id = flow_id  # only show default session in playground for now
         stmt = select(MessageTable)
         if flow_id:
             stmt = stmt.where(MessageTable.flow_id == flow_id)
         if session_id:
+            from urllib.parse import unquote
+            session_id = unquote(session_id)
             stmt = stmt.where(MessageTable.session_id == session_id)
         if sender:
             stmt = stmt.where(MessageTable.sender == sender)
         if sender_name:
             stmt = stmt.where(MessageTable.sender_name == sender_name)
         if order_by:
-            col = getattr(MessageTable, order_by).desc()
+            col = getattr(MessageTable, order_by)
+            if desc:
+                col = col.desc()
             stmt = stmt.order_by(col)
-        if limit:
-            stmt = stmt.limit(limit)
-        messages = await session.exec(stmt)
-        return [MessageResponse.model_validate(d, from_attributes=True) for d in messages]
+        if current_user.username != 'admin':
+            stmt = stmt.join(MessageTable.flow).join(Flow.user).where(User.username == current_user.username)
+        return await paginate(session, stmt, params=params, transformer=transform_message_table)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)) from e
 
@@ -167,24 +176,14 @@ async def delete_messages_session(
 async def get_transactions(
     flow_id: Annotated[UUID, Query()],
     session: AsyncDbSession,
-    settings_service=Depends(get_settings_service),
-) -> list[TransactionReadResponse]:
+    params: Annotated[Params | None, Depends(custom_params)],
+):
     try:
-        limit = settings_service.settings.db_limit  # set limit to avoid out of memory error
-        transactions = await get_transactions_by_flow_id(session, flow_id, limit=limit)
-        return [
-            TransactionReadResponse(
-                transaction_id=t.id,
-                timestamp=t.timestamp,
-                vertex_id=t.vertex_id,
-                target_id=t.target_id,
-                inputs=t.inputs,
-                outputs=t.outputs,
-                status=t.status,
-                error=t.error,
-                flow_id=t.flow_id,
-            )
-            for t in transactions
-        ]
+        stmt = (
+            select(TransactionTable)
+            .where(TransactionTable.flow_id == flow_id)
+            .order_by(col(TransactionTable.timestamp))
+        )
+        return await paginate(session, stmt, params=params)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)) from e

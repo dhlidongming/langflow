@@ -178,7 +178,7 @@ export default function ChatInput({
                 });
               }}
             >
-              Run Flow
+              运行工作流
             </Button>
           ) : (
             <Button
@@ -188,22 +188,22 @@ export default function ChatInput({
               className="form-modal-send-button cursor-pointer bg-muted text-foreground hover:bg-secondary-hover dark:hover:bg-input"
             >
               <div className="flex items-center gap-2 rounded-md text-[14px] font-medium">
-                Stop
+                停止
                 <Loading className="h-[16px] w-[16px]" />
               </div>
             </Button>
           )}
 
           <p className="text-muted-foreground">
-            Add a{" "}
-            <a
-              className="underline underline-offset-4"
-              target="_blank"
-              href="https://docs.langflow.org/components-io#chat-input"
-            >
-              Chat Input
-            </a>{" "}
-            component to your flow to send messages.
+            添加一个
+            {/*<a*/}
+            {/*  className="underline underline-offset-4"*/}
+            {/*  target="_blank"*/}
+            {/*  href="https://docs.langflow.org/components-io#chat-input"*/}
+            {/*>*/}
+              聊天输入
+            {/*</a>{" "}*/}
+            组件到您的流程中以发送消息。
           </p>
         </div>
       </div>

@@ -1,12 +1,12 @@
 import Loading from "@/components/ui/loading";
 import {
-  useDeleteMessages,
+  useDeleteMessages, useGetMessagesQuery,
   useUpdateMessage,
 } from "@/controllers/API/queries/messages";
 import { useIsFetching } from "@tanstack/react-query";
-import { NewValueParams, SelectionChangedEvent } from "ag-grid-community";
+import {ColDef, ColGroupDef, NewValueParams, SelectionChangedEvent} from "ag-grid-community";
 import cloneDeep from "lodash/cloneDeep";
-import { useMemo, useState } from "react";
+import {useCallback, useEffect, useMemo, useState} from "react";
 import TableComponent from "../../../../components/tableComponent";
 import useAlertStore from "../../../../stores/alertStore";
 import { useMessagesStore } from "../../../../stores/messagesStore";
@@ -14,6 +14,7 @@ import {
   extractColumnsFromRows,
   messagesSorter,
 } from "../../../../utils/utils";
+import PaginatorComponent from "@/components/paginatorComponent";
 
 export default function SessionView({
   session,
@@ -22,16 +23,40 @@ export default function SessionView({
   session?: string;
   id?: string;
 }) {
-  const messages = useMessagesStore((state) => state.messages);
   const setErrorData = useAlertStore((state) => state.setErrorData);
   const setSuccessData = useAlertStore((state) => state.setSuccessData);
   const updateMessage = useMessagesStore((state) => state.updateMessage);
   const deleteMessagesStore = useMessagesStore((state) => state.removeMessages);
-  const columns = extractColumnsFromRows(messages, "intersection");
-  const isFetching = useIsFetching({
-    queryKey: ["useGetMessagesQuery"],
-    exact: false,
-  });
+  const [pageIndex, setPageIndex] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+  const [columns, setColumns] = useState<Array<ColDef | ColGroupDef>>([]);
+  const [rows, setRows] = useState<any>([]);
+  const { data, isFetching, refetch } = useGetMessagesQuery({
+        id: id,
+        params: {
+          page: pageIndex,
+          size: pageSize,
+          session_id: encodeURIComponent(session ?? "")
+        },
+        mode: "intersection",
+      },
+  )
+
+  useEffect(() => {
+    if (data) {
+      const { columns, rows } = data;
+      setColumns(columns.map((col) => ({ ...col, editable: true })));
+      setRows(rows);
+    }
+  }, [data]);
+
+  const handlePageChange = useCallback((newPageIndex, newPageSize) => {
+    if (newPageIndex !== pageIndex || newPageSize !== pageSize) {
+      setPageIndex(newPageIndex);
+      setPageSize(newPageSize);
+    }
+  }, []);
+
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
 
   const { mutate: deleteMessages } = useDeleteMessages({
@@ -80,25 +105,15 @@ export default function SessionView({
     );
   }
 
-  const filteredMessages = useMemo(() => {
-    let filteredMessages = session
-      ? messages.filter((message) => message.session_id === session)
-      : messages;
-    filteredMessages = id
-      ? filteredMessages.filter((message) => message.flow_id === id)
-      : filteredMessages;
-    return filteredMessages;
-  }, [session, id, messages]);
-
   function handleRemoveMessages() {
     deleteMessages({ ids: selectedRows });
   }
 
-  return isFetching > 0 ? (
+  return isFetching ? (
     <div className="flex h-full w-full items-center justify-center align-middle">
       <Loading></Loading>
     </div>
-  ) : (
+  ) : (<>
     <TableComponent
       key={"sessionView"}
       onDelete={handleRemoveMessages}
@@ -112,9 +127,23 @@ export default function SessionView({
       }}
       rowSelection="multiple"
       suppressRowClickSelection={true}
-      pagination={true}
+      pagination={false}
+      tableOptions={true}
       columnDefs={columns.sort(messagesSorter)}
-      rowData={filteredMessages}
+      rowData={rows}
     />
+    {!isFetching && (data?.pagination.total ?? 0) >= 10 && (
+      <div className="flex justify-end px-3 py-4">
+        <PaginatorComponent
+          pageIndex={data?.pagination.page ?? 1}
+          pageSize={data?.pagination.size ?? 10}
+          rowsCount={[12, 24, 48, 96]}
+          totalRowsCount={data?.pagination.total ?? 0}
+          paginate={handlePageChange}
+          pages={data?.pagination.pages}
+        />
+      </div>
+    )}
+    </>
   );
 }

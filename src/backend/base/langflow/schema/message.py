@@ -41,7 +41,7 @@ class Message(Data):
     files: list[str | Image] | None = Field(default=[])
     session_id: str | None = Field(default="")
     timestamp: Annotated[str, timestamp_to_str_validator] = Field(
-        default_factory=lambda: datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S %Z")
+        default_factory=lambda: datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S.%f %Z")
     )
     flow_id: str | UUID | None = None
     error: bool = Field(default=False)
@@ -90,10 +90,12 @@ class Message(Data):
     def serialize_timestamp(self, value):
         try:
             # Try parsing with timezone
-            return datetime.strptime(value.strip(), "%Y-%m-%d %H:%M:%S %Z").astimezone(timezone.utc)
+            # 在使用 datetime.strptime 方法时，Python 的标准库并不直接支持解析时区（比如 'UTC'）的格式化字符串，因此astimezone无效。
+            # 使用replace(tzinfo=timezone.utc) 将 datetime 对象的时区信息设为 UTC
+            return datetime.strptime(value.strip(), "%Y-%m-%d %H:%M:%S.%f %Z").replace(tzinfo=timezone.utc)
         except ValueError:
             # Try parsing without timezone
-            return datetime.strptime(value.strip(), "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
+            return datetime.strptime(value.strip(), "%Y-%m-%d %H:%M:%S.%f").replace(tzinfo=timezone.utc)
 
     @field_validator("files", mode="before")
     @classmethod
@@ -313,8 +315,8 @@ class MessageResponse(DefaultModel):
     @field_serializer("timestamp")
     @classmethod
     def serialize_timestamp(cls, v):
-        v = v.replace(microsecond=0)
-        return v.strftime("%Y-%m-%d %H:%M:%S %Z")
+        # v = v.replace(microsecond=0)
+        return v.strftime("%Y-%m-%d %H:%M:%S.%f %Z")
 
     @field_serializer("files")
     @classmethod

@@ -25,7 +25,7 @@ from langflow.api.utils import (
     validate_is_component,
 )
 from langflow.api.v1.schemas import FlowListCreate
-from langflow.initial_setup.setup import STARTER_FOLDER_NAME
+from langflow.initial_setup.constants import STARTER_FOLDER_NAME
 from langflow.services.auth.utils import get_current_active_user
 from langflow.services.database.models.flow import Flow, FlowCreate, FlowRead, FlowUpdate
 from langflow.services.database.models.flow.model import FlowHeader
@@ -47,7 +47,7 @@ async def _new_flow(
     session: AsyncSession,
     flow: FlowCreate,
     user_id: UUID,
-    current_user: User = Depends(get_current_active_user),
+    current_user: CurrentActiveUser,
 ):
     try:
         """Create a new flow."""
@@ -60,10 +60,10 @@ async def _new_flow(
 
             if (await session.exec(select(Flow).where(Flow.name == flow.name).where(
                     (Flow.user_id == current_user.id) | (Flow.user_id == public_user_id)))).first():
-                flows = session.exec(
+                flows = (await session.exec(
                     select(Flow).where(Flow.name.like(f"{flow.name} (%")).where(
                         (Flow.user_id == current_user.id) | (Flow.user_id == public_user_id))  # type: ignore[attr-defined]
-                ).all()
+                )).all()
                 if flows:
                     extract_number = re.compile(r"\((\d+)\)$")
                     numbers = []
@@ -77,11 +77,11 @@ async def _new_flow(
                     flow.name = f"{flow.name} (1)"
             if (flow.endpoint_name and (await session.exec(select(Flow).where(Flow.endpoint_name == flow.endpoint_name).where(
                     (Flow.user_id == current_user.id) | (Flow.user_id == public_user_id)))).first()):
-                flows = session.exec(
+                flows = (await session.exec(
                     select(Flow)
                     .where(Flow.endpoint_name.like(f"{flow.endpoint_name}-%"))  # type: ignore[union-attr]
                     .where((Flow.user_id == current_user.id) | (Flow.user_id == public_user_id))
-                ).all()
+                )).all()
                 if flows:
                     numbers = [int(flow.endpoint_name.split("-")[-1]) for flow in flows]
                     flow.endpoint_name = f"{flow.endpoint_name}-{max(numbers) + 1}"
@@ -106,8 +106,6 @@ async def _new_flow(
                     db_flow.user_id = public_user_id
 
             session.add(db_flow)
-            session.commit()
-            session.refresh(db_flow)
 
             return db_flow
 
@@ -189,7 +187,7 @@ async def create_flow(
     current_user: CurrentActiveUser,
 ):
     try:
-        db_flow = await _new_flow(session=session, flow=flow, user_id=current_user.id)
+        db_flow = await _new_flow(session=session, flow=flow, user_id=current_user.id, current_user=current_user)
         await session.commit()
         await session.refresh(db_flow)
     except Exception as e:
@@ -271,6 +269,9 @@ async def read_flows(
             public_user_id = (await session.exec(select(User).where(User.username == 'public'))).first()
             public_user_id = public_user_id.id if public_user_id else None
             stmt = select(Flow).where((Flow.user_id == current_user.id) | (Flow.user_id == public_user_id))
+
+        if current_user.username == 'admin':
+            stmt = select(Flow)
 
         if remove_example_flows:
             stmt = stmt.where(Flow.folder_id != starter_folder_id)
@@ -378,6 +379,9 @@ async def update_flow(
                     db_flow.user_id = public_user_id
                 else:
                     db_flow.user_id = current_user.id
+        if current_user.username == 'admin':
+            # admin可以查看所有用户的flow，因此不允许修改。
+            return db_flow
 
         session.add(db_flow)
         await session.commit()
@@ -461,7 +465,7 @@ async def upload_file(
         flow.user_id = current_user.id
         if folder_id:
             flow.folder_id = folder_id
-        response = await _new_flow(session=session, flow=flow, user_id=current_user.id)
+        response = await _new_flow(session=session, flow=flow, user_id=current_user.id, current_user=current_user)
         response_list.append(response)
 
     try:
@@ -509,15 +513,7 @@ async def delete_multiple_flows(
             await db.exec(select(Flow).where(col(Flow.id).in_(flow_ids)).where(Flow.user_id == user.id))
         ).all()
         for flow in flows_to_delete:
-            transactions_to_delete = await get_transactions_by_flow_id(db, flow.id)
-            for transaction in transactions_to_delete:
-                await db.delete(transaction)
-
-            builds_to_delete = await get_vertex_builds_by_flow_id(db, flow.id)
-            for build in builds_to_delete:
-                await db.delete(build)
-
-            await db.delete(flow)
+            await cascade_delete_flow(db, flow.id)
 
         await db.commit()
         return {"deleted": len(flows_to_delete)}

@@ -160,7 +160,7 @@ export const SidebarDraggableComponent = forwardRef(
                     size="xq"
                     className="ml-1.5 shrink-0"
                   >
-                    Beta
+                    测试版
                   </Badge>
                 )}
                 {legacy && (
@@ -169,7 +169,7 @@ export const SidebarDraggableComponent = forwardRef(
                     size="xq"
                     className="ml-1.5 shrink-0"
                   >
-                    Legacy
+                    过时
                   </Badge>
                 )}
               </div>

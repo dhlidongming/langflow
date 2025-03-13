@@ -1,8 +1,8 @@
-from langchain_mistralai.embeddings import MistralAIEmbeddings
+from langchain_openai.embeddings import OpenAIEmbeddings
 from langflow.field_typing import Embeddings
 from langflow.io import BoolInput, DictInput, DropdownInput, FloatInput, IntInput, Output, StrInput
 from langflow.base.models.model import LCModelComponent
-
+from openai._types import NOT_GIVEN
 
 
 class DHGateEmbeddingsComponent(LCModelComponent):
@@ -11,7 +11,7 @@ class DHGateEmbeddingsComponent(LCModelComponent):
     name = "DHGateEmbeddings"
 
     SUPPORT_MODEL_NAMES = [
-        "nomic-embed-text"
+        "nomic-embed-text-v1.5"
     ]
 
     inputs = [
@@ -21,12 +21,6 @@ class DHGateEmbeddingsComponent(LCModelComponent):
             advanced=False,
             options=SUPPORT_MODEL_NAMES,
             value=SUPPORT_MODEL_NAMES[0],
-        ),
-        IntInput(
-            name="max_concurrent_requests",
-            display_name="最大并发请求数",
-            advanced=True,
-            value=64,
         ),
         IntInput(name="max_retries", display_name="最大重试次数", advanced=True, value=5),
         IntInput(name="timeout", display_name="请求超时时间（秒）", advanced=True, value=120),
@@ -44,11 +38,11 @@ class DHGateEmbeddingsComponent(LCModelComponent):
 
     def build_embeddings(self) -> Embeddings:
         api_key = self.variables('dhgate-llm-api-key', 'api_key')
-        return MistralAIEmbeddings(
+        return OpenAIEmbeddings(
             api_key=api_key,
             model=self.model,
-            endpoint=self.endpoint,
-            max_concurrent_requests=self.max_concurrent_requests,
+            base_url=self.endpoint,
             max_retries=self.max_retries,
             timeout=self.timeout,
+            model_kwargs={'encoding_format': NOT_GIVEN}
         )

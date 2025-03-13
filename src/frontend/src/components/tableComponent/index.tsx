@@ -33,6 +33,7 @@ export interface TableComponentProps extends AgGridReactProps {
         editableCell: boolean;
       }[];
   pagination?: boolean;
+  tableOptions?: boolean;
   onDelete?: () => void;
   onDuplicate?: () => void;
   addRow?: () => void;
@@ -206,7 +207,7 @@ const TableComponent = forwardRef<
             }
           }}
         />
-        {props.pagination && (
+        {props.tableOptions && (
           <TableOptions
             stateChange={columnStateChange}
             hasSelection={realRef.current?.api?.getSelectedRows().length > 0}

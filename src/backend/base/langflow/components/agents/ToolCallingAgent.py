@@ -11,7 +11,7 @@ class ToolCallingAgentComponent(LCToolsAgentComponent):
     display_name: str = "Agent(工具调用)"
     description: str = "使用工具的Agent"
     icon = "LangChain"
-    beta = True
+    legacy = True
     name = "ToolCallingAgent"
 
     inputs = [
@@ -26,7 +26,7 @@ class ToolCallingAgentComponent(LCToolsAgentComponent):
         MultilineInput(
             name="user_prompt", display_name="提示", info="此提示必须包含 'input' 键。", value="{input}"
         ),
-        DataInput(name="chat_history", display_name="聊天记录", is_list=True, advanced=True),
+        DataInput(name="chat_history", display_name="聊天记录", is_list=True),
     ]
 
     def get_chat_history_data(self) -> list[Data] | None:

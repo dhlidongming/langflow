@@ -132,7 +132,6 @@ export default function NodeOutputField({
         "relative mt-1 flex h-11 w-full flex-wrap items-center justify-between bg-muted px-5 py-2",
         lastOutput ? "rounded-b-[0.69rem]" : "",
         isToolMode && "bg-primary",
-        outputName === "component_as_tool" && "border-l-2 border-primary pl-2",
       )}
     >
       <>
@@ -149,8 +148,8 @@ export default function NodeOutputField({
                   disabledOutput
                     ? null
                     : data.node?.outputs![index].hidden
-                      ? "Show output"
-                      : "Hide output"
+                      ? "展示节点"
+                      : "隐藏节点"
                 }
               >
                 <div>
@@ -158,8 +157,12 @@ export default function NodeOutputField({
                     className={cn(
                       "icon-size",
                       disabledOutput
-                        ? "text-placeholder-foreground opacity-60"
-                        : "text-placeholder-foreground hover:text-foreground",
+                        ? isToolMode
+                          ? "text-placeholder-foreground opacity-60"
+                          : "text-placeholder-foreground hover:text-foreground"
+                        : isToolMode
+                          ? "text-background hover:text-secondary-hover"
+                          : "text-placeholder-foreground hover:text-primary-hover",
                     )}
                     strokeWidth={ICON_STROKE_WIDTH}
                     name={data.node?.outputs![index].hidden ? "EyeOff" : "Eye"}
@@ -195,9 +198,9 @@ export default function NodeOutputField({
               content={
                 displayOutputPreview
                   ? unknownOutput
-                    ? "Output can't be displayed"
-                    : "Inspect output"
-                  : "Please build the component first"
+                    ? "无法显示输出"
+                    : "检查输出"
+                  : "请先构建组件"
               }
             >
               <div className="flex">
@@ -215,9 +218,13 @@ export default function NodeOutputField({
                       <IconComponent
                         className={cn(
                           "icon-size",
-                          displayOutputPreview && !unknownOutput
-                            ? "text-foreground hover:text-primary-hover"
-                            : "cursor-not-allowed text-placeholder-foreground opacity-60",
+                          isToolMode
+                            ? displayOutputPreview && !unknownOutput
+                              ? "text-background hover:text-secondary-hover"
+                              : "cursor-not-allowed text-placeholder-foreground opacity-80"
+                            : displayOutputPreview && !unknownOutput
+                              ? "text-foreground hover:text-primary-hover"
+                              : "cursor-not-allowed text-placeholder-foreground opacity-60",
                           errorOutput ? "text-destructive" : "",
                         )}
                         name={"ScanEye"}

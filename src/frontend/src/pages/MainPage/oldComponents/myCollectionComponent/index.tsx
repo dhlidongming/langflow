@@ -80,13 +80,16 @@ const MyCollectionComponent = ({ type }: MyCollectionComponentProps) => {
 
   return (
     <>
+      <div className="">
       <HeaderTabsSearchComponent
         loading={isFetching || isLoadingFolders || isDeleting || isAddingFlow}
         onChangeTab={onChangeTab}
         onSearch={onSearch}
         activeTab={filter}
       />
-      <div className="mt-5 flex h-full flex-col">
+      </div>
+      <div className="w-full h-40 "></div>
+        <div className=" flex h-4/5  flex-col px-8 	">
         <ComponentsComponent
           type={type}
           currentFolder={data.flows}

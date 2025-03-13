@@ -81,7 +81,7 @@ export default function IOModal({
       {
         onSuccess: () => {
           setSuccessData({
-            title: "Session deleted successfully.",
+            title: "会话删除成功。",
           });
           deleteSession(session_id);
           if (visibleSession === session_id) {
@@ -90,7 +90,7 @@ export default function IOModal({
         },
         onError: () => {
           setErrorData({
-            title: "Error deleting Session.",
+            title: "删除会话时出错。",
           });
         },
       },
@@ -132,9 +132,16 @@ export default function IOModal({
   );
   const flowPool = useFlowStore((state) => state.flowPool);
   const [sessionId, setSessionId] = useState<string>(currentFlowId);
+  const [pageIndex, setPageIndex] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
   useGetMessagesQuery(
     {
       mode: "union",
+      params: {
+        page: pageIndex,
+        size: pageSize,
+        desc: true,
+      },
       id: currentFlowId,
     },
     { enabled: open },
@@ -287,7 +294,7 @@ export default function IOModal({
                     />
                   </Button>
                 </ShadTooltip>
-                {sidebarOpen && <div className="font-semibold">Playground</div>}
+                {sidebarOpen && <div className="font-semibold">测试区</div>}
               </div>
               {sidebarOpen && (
                 <div className="flex flex-col pl-3">
@@ -298,9 +305,9 @@ export default function IOModal({
                           name="MessagesSquare"
                           className="h-[18px] w-[18px] text-ring"
                         />
-                        <div className="text-[13px] font-normal">Chat</div>
+                        <div className="text-[13px] font-normal">聊天</div>
                       </div>
-                      <ShadTooltip styleClasses="z-50" content="New Chat">
+                      <ShadTooltip styleClasses="z-50" content="新的聊天">
                         <div>
                           <Button
                             data-testid="new-chat"
@@ -375,7 +382,7 @@ export default function IOModal({
                       .node.display_name
                   }
                 </div>
-                <div className="h-full w-full">
+                <div className="flex h-full w-full flex-col justify-between">
                   {inputs.some(
                     (input) => input.id === selectedViewField.id,
                   ) && (
@@ -417,7 +424,7 @@ export default function IOModal({
                 {visibleSession && sessions.length > 0 && sidebarOpen && (
                   <div className="hidden lg:block">
                     {visibleSession === currentFlowId
-                      ? "Default Session"
+                      ? "默认会话"
                       : `${visibleSession}`}
                   </div>
                 )}
@@ -434,7 +441,7 @@ export default function IOModal({
                         className="h-[18px] w-[18px] text-ring"
                       />
                     </Button>
-                    <div className="font-semibold">Playground</div>
+                    <div className="font-semibold">测试区</div>
                   </div>
                 </div>
                 <div
@@ -443,7 +450,11 @@ export default function IOModal({
                     "absolute right-12 top-2 flex h-8 items-center justify-center rounded-sm ring-offset-background transition-opacity focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
                   )}
                 >
-                  <ShadTooltip styleClasses="z-50" content="New Chat">
+                  <ShadTooltip
+                    side="bottom"
+                    styleClasses="z-50"
+                    content="New Chat"
+                  >
                     <Button
                       className="mr-2 h-[32px] w-[32px] hover:bg-secondary-hover"
                       variant="ghost"

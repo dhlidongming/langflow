@@ -16,6 +16,7 @@ class PythonREPLToolComponent(LCToolComponent):
     display_name = "Python REPL 工具"
     description = "用于在 REPL 环境中运行 Python 代码的工具。"
     name = "PythonREPLTool"
+    icon = "Python"
 
     inputs = [
         StrInput(

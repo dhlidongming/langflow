@@ -1,0 +1,145 @@
+import { ForwardedIconComponent } from "@/components/genericIconComponent";
+import { Button } from "@/components/ui/button";
+import { usePostValidateComponentCode } from "@/controllers/API/queries/nodes/use-post-validate-component-code";
+import { processNodeAdvancedFields } from "@/CustomNodes/helpers/process-node-advanced-fields";
+import useUpdateAllNodes, {
+  UpdateNodesType,
+} from "@/CustomNodes/hooks/use-update-all-nodes";
+import useAlertStore from "@/stores/alertStore";
+import useFlowsManagerStore from "@/stores/flowsManagerStore";
+import useFlowStore from "@/stores/flowStore";
+import { useTypesStore } from "@/stores/typesStore";
+import { cn } from "@/utils/utils";
+import { useState } from "react";
+import { useUpdateNodeInternals } from "reactflow";
+
+export default function UpdateAllComponents() {
+  const { componentsToUpdate, nodes, edges, setNodes } = useFlowStore();
+  const updateNodeInternals = useUpdateNodeInternals();
+  const templates = useTypesStore((state) => state.templates);
+  const setErrorData = useAlertStore((state) => state.setErrorData);
+  const [loadingUpdate, setLoadingUpdate] = useState(false);
+
+  const { mutateAsync: validateComponentCode } = usePostValidateComponentCode();
+  const takeSnapshot = useFlowsManagerStore((state) => state.takeSnapshot);
+
+  const updateAllNodes = useUpdateAllNodes(setNodes, updateNodeInternals);
+
+  const [dismissed, setDismissed] = useState(false);
+
+  const handleUpdateAllComponents = () => {
+    setLoadingUpdate(true);
+    takeSnapshot();
+
+    let updatedCount = 0;
+    const updates: UpdateNodesType[] = [];
+
+    const updatePromises = componentsToUpdate.map((nodeId) => {
+      const node = nodes.find((n) => n.id === nodeId);
+      if (!node) return Promise.resolve();
+
+      const thisNodeTemplate = templates[node.data.type]?.template;
+      if (!thisNodeTemplate?.code) return Promise.resolve();
+
+      const currentCode = thisNodeTemplate.code.value;
+
+      return new Promise((resolve) => {
+        validateComponentCode({
+          code: currentCode,
+          frontend_node: node.data.node,
+        })
+          .then(({ data: resData, type }) => {
+            if (resData && type) {
+              const newNode = processNodeAdvancedFields(resData, edges, nodeId);
+
+              updates.push({
+                nodeId,
+                newNode,
+                code: currentCode,
+                name: "code",
+                type,
+              });
+
+              updatedCount++;
+            }
+            resolve(null);
+          })
+          .catch((error) => {
+            console.error(error);
+            resolve(null);
+          });
+      });
+    });
+
+    Promise.all(updatePromises)
+      .then(() => {
+        if (updatedCount > 0) {
+          // Batch update all nodes at once
+          updateAllNodes(updates);
+
+          useAlertStore.getState().setSuccessData({
+            title: `成功更新了 ${updatedCount} 个组件${
+              updatedCount > 1 ? "" : ""
+            }`,
+          });
+        }
+      })
+      .catch((error) => {
+        setErrorData({
+          title: "组件更新错误",
+          list: [
+            "更新组件时发生错误。",
+            // "If the error persists, please report it on our Discord or GitHub.",
+          ],
+        });
+        console.error(error);
+      })
+      .finally(() => {
+        setLoadingUpdate(false);
+      });
+  };
+
+  if (componentsToUpdate.length === 0) return null;
+
+  return (
+    <div
+      className={cn(
+        "absolute bottom-2 left-1/2 z-50 flex w-[500px] -translate-x-1/2 items-center gap-8 rounded-lg bg-warning px-4 py-2 text-sm font-medium text-warning-foreground shadow-md transition-all ease-in",
+        dismissed && "translate-y-[120%]",
+      )}
+    >
+      <div className="flex items-center gap-3">
+        <ForwardedIconComponent
+          name="AlertTriangle"
+          className="!h-[18px] !w-[18px] shrink-0"
+          strokeWidth={1.5}
+        />
+        <span>
+          {componentsToUpdate.length} 个组件
+          {componentsToUpdate.length > 1 ? "" : ""}准备更新
+        </span>
+      </div>
+      <div className="flex items-center gap-4 ml-auto">
+        <Button
+          variant="link"
+          size="icon"
+          className="shrink-0 text-sm text-warning-foreground"
+          onClick={() => {
+            setDismissed(true);
+          }}
+        >
+          取消
+        </Button>
+        <Button
+          variant="warning"
+          size="sm"
+          className="shrink-0"
+          onClick={handleUpdateAllComponents}
+          loading={loadingUpdate}
+        >
+          更新全部
+        </Button>
+      </div>
+    </div>
+  );
+}

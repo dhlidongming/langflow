@@ -65,7 +65,7 @@ const ButtonSendWrapper = ({
     >
       <Case condition={showStopButton}>
         <div className="flex items-center gap-2 rounded-md text-[14px] font-medium">
-          Stop
+          停止
           <Loading className="h-[16px] w-[16px]" />
         </div>
       </Case>
@@ -80,7 +80,7 @@ const ButtonSendWrapper = ({
 
       <Case condition={showSendButton}>
         <div className="flex h-fit w-fit items-center gap-2 text-[14px] font-medium">
-          Send
+          发送
         </div>
       </Case>
     </Button>

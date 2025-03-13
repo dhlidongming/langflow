@@ -1,9 +1,9 @@
 import React from "react";
 const NoResultsMessage = ({
   onClearSearch,
-  message = "No components found.",
-  clearSearchText = "Clear your search",
-  additionalText = "or filter and try a different query.",
+  message = "未找到任何组件。",
+  clearSearchText = "清除搜索",
+  additionalText = "或过滤器并尝试不同的查询。",
 }) => {
   return (
     <div className="flex h-full flex-col items-center justify-center p-3 text-center">

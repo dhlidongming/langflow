@@ -18,6 +18,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 transform text-muted-foreground"
           />
           <input
+            autoComplete="off"
             data-testid=""
             type={type}
             className={cn(
@@ -35,7 +36,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           data-testid=""
           type={type}
           className={cn(
-            "nopan nodelete nodrag noflow primary-input",
+            "inline-flex h-[35px] w-full flex-1 items-center justify-center rounded px-2.5 text-[15px] leading-none text-violet11 shadow-[0_0_0_1px] shadow-violet7 outline-none focus:shadow-[0_0_0_3px] focus:shadow-violet8 dark:bg-transparent",
             className,
           )}
           ref={ref}

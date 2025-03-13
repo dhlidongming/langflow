@@ -22,6 +22,8 @@ import { AppInitPage } from "./pages/AppInitPage";
 import { AppWrapperPage } from "./pages/AppWrapperPage";
 import { DashboardWrapperPage } from "./pages/DashboardWrapperPage";
 import FlowPage from "./pages/FlowPage";
+import LoginPage from "./pages/LoginPage";
+import {SSO_PROTOCOL} from "@/controllers/API/helpers/constants";
 import {SSOLogin, SSOCallback} from "./pages/SSOLoginPage";
 import MyCollectionComponent from "./pages/MainPage/oldComponents/myCollectionComponent";
 import OldHomePage from "./pages/MainPage/oldPages/mainPage";
@@ -85,9 +87,9 @@ const router = createBrowserRouter(
                     path="flows/"
                     element={
                       ENABLE_HOMEPAGE ? (
-                        <HomePage key="flows" type="flows" />
+                        <HomePage key="flows" type="工作流" />
                       ) : (
-                        <MyCollectionComponent key="flows" type="flows" />
+                        <MyCollectionComponent key="flows" type="工作流" />
                       )
                     }
                   >
@@ -95,9 +97,9 @@ const router = createBrowserRouter(
                       path="folder/:folderId"
                       element={
                         ENABLE_HOMEPAGE ? (
-                          <HomePage key="flows" type="flows" />
+                          <HomePage key="flows" type="工作流" />
                         ) : (
-                          <MyCollectionComponent key="flows" type="flows" />
+                          <MyCollectionComponent key="flows" type="工作流" />
                         )
                       }
                     />
@@ -106,7 +108,7 @@ const router = createBrowserRouter(
                     path="components/"
                     element={
                       ENABLE_HOMEPAGE ? (
-                        <HomePage key="components" type="components" />
+                        <HomePage key="components" type="组件" />
                       ) : (
                         <MyCollectionComponent
                           key="components"
@@ -119,7 +121,7 @@ const router = createBrowserRouter(
                       path="folder/:folderId"
                       element={
                         ENABLE_HOMEPAGE ? (
-                          <HomePage key="components" type="components" />
+                          <HomePage key="components" type="组件" />
                         ) : (
                           <MyCollectionComponent
                             key="components"
@@ -133,7 +135,7 @@ const router = createBrowserRouter(
                     path="all/"
                     element={
                       ENABLE_HOMEPAGE ? (
-                        <HomePage key="flows" type="flows" />
+                        <HomePage key="flows" type="工作流" />
                       ) : (
                         <MyCollectionComponent key="all" type="all" />
                       )
@@ -143,7 +145,7 @@ const router = createBrowserRouter(
                       path="folder/:folderId"
                       element={
                         ENABLE_HOMEPAGE ? (
-                          <HomePage key="flows" type="flows" />
+                          <HomePage key="flows" type="工作流" />
                         ) : (
                           <MyCollectionComponent key="all" type="all" />
                         )
@@ -216,7 +218,7 @@ const router = createBrowserRouter(
             path="login"
             element={
               <ProtectedLoginRoute>
-                <SSOLogin />
+                {SSO_PROTOCOL === "CAS" || SSO_PROTOCOL === "OAUTH2" ? <SSOLogin /> : <LoginPage />}
               </ProtectedLoginRoute>
             }
           />
@@ -231,9 +233,9 @@ const router = createBrowserRouter(
           <Route
             path="login/admin"
             element={
-              <ProtectedLoginRoute>
+              // <ProtectedLoginRoute>
                 <LoginAdminPage />
-              </ProtectedLoginRoute>
+              // </ProtectedLoginRoute>
             }
           />
         </Route>

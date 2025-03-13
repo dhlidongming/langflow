@@ -17,8 +17,9 @@ from langflow.utils import constants
 
 
 def unescape_string(s: str):
+    return s  # dhgate fix: json序列化报错
     # Replace escaped new line characters with actual new line characters
-    return s.replace("\\n", "\n")
+    # return s.replace("\\n", "\n")
 
 
 def remove_ansi_escape_codes(text):

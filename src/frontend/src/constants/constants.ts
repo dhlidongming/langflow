@@ -684,8 +684,8 @@ export const TOOLTIP_OUTDATED_NODE =
 
 export const CHAT_SECOND_INITIAL_TEXT = "以查看先前的消息。";
 
-export const TOOLTIP_OPEN_HIDDEN_OUTPUTS = "Show hidden outputs";
-export const TOOLTIP_HIDDEN_OUTPUTS = "Hide outputs";
+export const TOOLTIP_OPEN_HIDDEN_OUTPUTS = "显示所有输出节点";
+export const TOOLTIP_HIDDEN_OUTPUTS = "隐藏所有输出节点";
 
 export const ZERO_NOTIFICATIONS = "没有新通知";
 
@@ -854,7 +854,7 @@ export const defaultShortcuts = [
     shortcut: `O`,
   },
   {
-    name: "Tool Mode",
+    name: "工具模式",
     shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + Shift + M`,
   },
 ];
@@ -905,7 +905,7 @@ export const LANGFLOW_API_TOKEN = "apikey_tkn_lflw";
 export const LANGFLOW_AUTO_LOGIN_OPTION = "auto_login_lf";
 export const LANGFLOW_REFRESH_TOKEN = "refresh_token_lf";
 
-export const LANGFLOW_ACCESS_TOKEN_EXPIRE_SECONDS = 60 * 60 - 60 * 60 * 0.1;
+export const LANGFLOW_ACCESS_TOKEN_EXPIRE_SECONDS = 24 * 60 * 60 - 24 * 60 * 60 * 0.1;
 export const LANGFLOW_ACCESS_TOKEN_EXPIRE_SECONDS_ENV =
   Number(process.env.ACCESS_TOKEN_EXPIRE_SECONDS) -
   Number(process.env.ACCESS_TOKEN_EXPIRE_SECONDS) * 0.1;
@@ -952,10 +952,10 @@ export const STORE_PAGINATION_ROWS_COUNT = [12, 24, 48, 96];
 export const GRADIENT_CLASS =
   "linear-gradient(to right, hsl(var(--background) / 0.3), hsl(var(--background)))";
 
-export const RECEIVING_INPUT_VALUE = "Receiving input";
+export const RECEIVING_INPUT_VALUE = "接收输入";
 
 export const ICON_STROKE_WIDTH = 1.25;
 
-export const DEFAULT_PLACEHOLDER = "Type something...";
+export const DEFAULT_PLACEHOLDER = "请输入内容...";
 
-export const DEFAULT_TOOLSET_PLACEHOLDER = "Used as a tool";
+export const DEFAULT_TOOLSET_PLACEHOLDER = "用作工具";

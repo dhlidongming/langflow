@@ -35,7 +35,7 @@ class WebContentComponent(LCToolComponent):
             display_name="服务URL",
             info="爬虫API基础服务URL",
             # advanced=True,
-            value="http://dhgate-aiagent-tools-service.dhgate/api",
+            value="http://tars-tools.dhgateinternal.com/api",
         ),
         DropdownInput(
             name="wait_until",

@@ -1,4 +1,4 @@
-import logging
+import json
 from typing import TYPE_CHECKING
 
 from langflow.custom import Component
@@ -11,71 +11,70 @@ if TYPE_CHECKING:
 
 
 class TextEmbedderComponent(Component):
-    display_name: str = "Text Embedder"
-    description: str = "Generate embeddings for a given message using the specified embedding model."
+    display_name: str = "文本嵌入器"
+    description: str = "使用指定的嵌入模型为给定消息生成嵌入。"
     icon = "binary"
+
     inputs = [
         HandleInput(
             name="embedding_model",
-            display_name="Embedding Model",
-            info="The embedding model to use for generating embeddings.",
+            display_name="嵌入模型",
+            info="用于生成嵌入的嵌入模型。",
             input_types=["Embeddings"],
         ),
         MessageInput(
             name="message",
-            display_name="Message",
-            info="The message to generate embeddings for.",
+            display_name="消息",
+            info="要生成嵌入的消息。",
+        ),
+        MessageInput(
+            name="batch_message",
+            display_name="批量数据",
+            info='要批量嵌入的数据，格式为["abc", "edf", ...]的json字符串。',
         ),
     ]
+
     outputs = [
-        Output(display_name="Embedding Data", name="embeddings", method="generate_embeddings"),
+        Output(display_name="嵌入数据", name="embeddings", method="generate_embeddings"),
     ]
 
-    def generate_embeddings(self) -> Data:
-        try:
-            embedding_model: Embeddings = self.embedding_model
-            message: Message = self.message
+    async def generate_embeddings(self) -> Data:
+        embedding_model: Embeddings = self.embedding_model
+        message: Message = self.message
 
-            # Validate embedding model
-            if not embedding_model:
-                msg = "Embedding model not provided"
-                raise ValueError(msg)
+        # Extract the text content from the message
+        text_content = message.text
 
-            # Extract the text content from the message
-            text_content = message.text if message and message.text else ""
-            if not text_content:
-                msg = "No text content found in message"
-                raise ValueError(msg)
+        batch_message: Message = self.batch_message
+        text_content_batch = batch_message.text
 
-            # Check if the embedding model has the required attributes
-            if not hasattr(embedding_model, "client") or not embedding_model.client:
-                msg = "Embedding model client not properly initialized"
-                raise ValueError(msg)
+        if text_content != '' and text_content_batch != '':
+            raise ValueError("不要同时传入单条文本和批量文本")
 
-            # Ensure the base URL has proper protocol
-            if hasattr(embedding_model.client, "base_url"):
-                base_url = embedding_model.client.base_url
-                if not base_url.startswith(("http://", "https://")):
-                    embedding_model.client.base_url = f"https://{base_url}"
+        if text_content:
+            # Generate embeddings using the provided embedding model
+            embeddings = await embedding_model.aembed_documents([text_content])
+
+            # Assuming the embedding model returns a list of embeddings, we take the first one
+            embedding_vector = embeddings[0] if embeddings else []
+
+            # Create a Data object to encapsulate the results
+            result_data = Data(data={"text": text_content, "embeddings": embedding_vector})
+
+            self.status = {"text": text_content, "embeddings": embedding_vector}
+        elif text_content_batch:
+            text_content_batch = json.loads(text_content_batch)
 
             # Generate embeddings using the provided embedding model
-            embeddings = embedding_model.embed_documents([text_content])
+            embeddings = await embedding_model.aembed_documents(text_content_batch)
 
-            # Validate embeddings output
-            if not embeddings or not isinstance(embeddings, list):
-                msg = "Invalid embeddings generated"
-                raise ValueError(msg)
+            # Assuming the embedding model returns a list of embeddings, we take the first one
+            embedding_vector = embeddings if embeddings else [[]]
 
-            embedding_vector = embeddings[0]
+            # Create a Data object to encapsulate the results
+            result_data = [Data(data={"text": t, "embeddings": e}) for t, e in zip(text_content_batch, embedding_vector)]
 
-        except Exception as e:
-            logging.exception("Error generating embeddings")
-            # Return empty data with error status
-            error_data = Data(data={"text": "", "embeddings": [], "error": str(e)})
-            self.status = {"error": str(e)}
-            return error_data
-
-        # Create a Data object to encapsulate the results
-        result_data = Data(data={"text": text_content, "embeddings": embedding_vector})
-        self.status = {"text": text_content, "embeddings": embedding_vector}
+            self.status = result_data
+        else:
+            raise ValueError("必须传入单条文本或批量文本")
         return result_data

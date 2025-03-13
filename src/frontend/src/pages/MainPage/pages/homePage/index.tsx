@@ -26,8 +26,8 @@ const HomePage = ({ type }) => {
   const [pageIndex, setPageIndex] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [search, setSearch] = useState("");
-  const handleFileDrop = useFileDrop("flows");
-  const [flowType, setFlowType] = useState<"flows" | "components">(type);
+  const handleFileDrop = useFileDrop("工作流");
+  const [flowType, setFlowType] = useState<"工作流" | "组件">(type);
   const myCollectionId = useFolderStore((state) => state.myCollectionId);
   const folders = useFolderStore((state) => state.folders);
   const folderName =
@@ -40,8 +40,8 @@ const HomePage = ({ type }) => {
     id: folderId ?? myCollectionId!,
     page: pageIndex,
     size: pageSize,
-    is_component: flowType === "components",
-    is_flow: flowType === "flows",
+    is_component: flowType === "组件",
+    is_flow: flowType === "工作流",
     search,
   });
 
@@ -87,31 +87,11 @@ const HomePage = ({ type }) => {
         data-testid="cards-wrapper"
       >
         <div className="flex h-full w-full flex-col xl:container">
-          {/* TODO: Move to Datastax LF and update Icon */}
-          {/* <div className="mx-4 mt-10 flex flex-row items-center rounded-lg border border-purple-300 bg-purple-50 p-4 dark:border-purple-700 dark:bg-purple-950">
-          <ForwardedIconComponent
-            name="info"
-            className="mr-4 h-5 w-5 text-purple-500 dark:text-purple-400"
-          />
-          <div className="text-sm">
-            DataStax Langflow is in public preview and is not suitable for
-            production. By continuing to use DataStax Langflow, you agree to the{" "}
-            <a
-              href="https://docs.shortlang.com/getting-started/preview-terms"
-              target="_blank"
-              rel="noreferrer"
-              className="underline"
-            >
-              DataStax preview terms
-            </a>
-            .
-          </div>
-        </div> */}
           {ENABLE_DATASTAX_LANGFLOW && <CustomBanner />}
 
           {/* mt-10 to mt-8 for Datastax LF */}
           <div className="flex flex-1 flex-col justify-start px-5 pt-10">
-            <div className="flex flex-col justify-start">
+            <div className="flex h-full flex-col justify-start">
               <HeaderComponent
                 folderName={folderName}
                 flowType={flowType}
@@ -152,29 +132,29 @@ const HomePage = ({ type }) => {
                         ))}
                       </div>
                     )
-                  ) : flowType === "flows" ? (
+                  ) : flowType === "工作流" ? (
                     <div className="pt-2 text-center text-sm text-secondary-foreground">
-                      No flows in this folder.{" "}
+                      这个文件夹中没有工作流。{" "}
                       <a
                         onClick={() => setNewProjectModal(true)}
                         className="cursor-pointer underline"
                       >
-                        Create a new flow
+                        创建一个新的工作流。
                       </a>
-                      , or browse the store.
+                      {/*, or browse the store.*/}
                     </div>
                   ) : (
                     <div className="pt-2 text-center text-sm text-secondary-foreground">
-                      No saved or custom components. Learn more about{" "}
-                      <a
-                        href="https://docs.langflow.org/components-custom-components"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="underline"
-                      >
-                        creating custom components
-                      </a>
-                      , or browse the store.
+                      没有保存的或自定义的组件。{/* Learn more about{" "}*/}
+                      {/*<a*/}
+                      {/*  href="https://docs.langflow.org/components-custom-components"*/}
+                      {/*  target="_blank"*/}
+                      {/*  rel="noreferrer"*/}
+                      {/*  className="underline"*/}
+                      {/*>*/}
+                      {/*  creating custom components*/}
+                      {/*</a>*/}
+                      {/*, or browse the store.*/}
                     </div>
                   )}
                 </div>
@@ -191,7 +171,7 @@ const HomePage = ({ type }) => {
                 totalRowsCount={data.pagination.total}
                 paginate={handlePageChange}
                 pages={data.pagination.pages}
-                isComponent={flowType === "components"}
+                isComponent={flowType === "组件"}
               />
             </div>
           )}

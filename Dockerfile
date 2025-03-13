@@ -26,8 +26,8 @@ RUN apt-get update \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-RUN mkdir -p /root/.pip && \
-    echo "[global]\nindex-url = https://pypi.tuna.tsinghua.edu.cn/simple" > /root/.pip/pip.conf
+#RUN mkdir -p /root/.pip && \
+#    echo "[global]\nindex-url = https://pypi.tuna.tsinghua.edu.cn/simple" > /root/.pip/pip.conf
 
 COPY pyproject.toml uv.lock README.md /app/
 RUN mkdir ./src
@@ -39,6 +39,7 @@ RUN uv pip install "PyJWT==2.8.0"
 RUN uv pip install "casdoor>=1.2.0"
 RUN uv pip install "itsdangerous>=2.0.0"
 RUN uv pip install "python-cas>=1.5.0"
+RUN uv pip install "apscheduler"
 
 RUN mv ./src/backend/base/langflow ./
 RUN mv ./src/backend/langflow/version ./langflow/
@@ -51,6 +52,7 @@ ENV LANGFLOW_PORT=80
 #ENV LANGFLOW_PROMETHEUS_PORT=9090
 ENV DO_NOT_TRACK=True
 ENV LANGFLOW_DB_LIMIT=10
+ENV LANGFLOW_DEACTIVATE_TRACING=True
 
 EXPOSE 80
 EXPOSE 9090
@@ -65,8 +67,8 @@ ENV LANGFLOW_FRONTEND_PATH=/app/langflow/frontend/
 ENV LANGFLOW_LOG_LEVEL=info
 ENV UVICORN_WORKERS=3
 ENV LANGFLOW_WORKER_TIMEOUT=3600
+ENV LANGFLOW_ACCESS_TOKEN_EXPIRE_SECONDS=86400
 ENV LANGFLOW_COMPONENTS_PATH=langflow/components_dhgate
-ENV LANGFLOW_CACHE_TYPE="memory"
 ENV SENTRY_DSN="https://a72c2a7c7806a8f3c08d922f2eef4627@sentry.dhgate.com/3047"
 
 RUN mkdir doc_web_index

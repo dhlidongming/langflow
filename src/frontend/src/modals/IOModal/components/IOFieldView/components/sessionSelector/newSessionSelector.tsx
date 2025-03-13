@@ -158,13 +158,13 @@ export default function SessionSelector({
                     : "truncate-muted dark:truncate-canvas",
                 )}
               >
-                {session === currentFlowId ? "Default Session" : session}
+                {session === currentFlowId ? "默认会话" : session}
               </div>
             </ShadTooltip>
           )}
         </div>
         <Select value={""} onValueChange={handleSelectChange}>
-          <ShadTooltip styleClasses="z-50" side="right" content="Options">
+          <ShadTooltip styleClasses="z-50" side="right" content="选项">
             <SelectTrigger
               onClick={(e) => {
                 e.stopPropagation();
@@ -188,7 +188,7 @@ export default function SessionSelector({
             >
               <div className="flex items-center">
                 <IconComponent name="SquarePen" className="mr-2 h-4 w-4" />
-                Rename
+                重命名
               </div>
             </SelectItem>
             <SelectItem
@@ -198,7 +198,7 @@ export default function SessionSelector({
               <div className="flex w-full items-center justify-between">
                 <div className="flex items-center">
                   <IconComponent name="Scroll" className="mr-2 h-4 w-4" />
-                  Message logs
+                  消息日志
                 </div>
               </div>
             </SelectItem>
@@ -208,7 +208,7 @@ export default function SessionSelector({
             >
               <div className="flex items-center text-status-red hover:text-status-red">
                 <IconComponent name="Trash2" className="mr-2 h-4 w-4" />
-                Delete
+                删除
               </div>
             </SelectItem>
           </SelectContent>

@@ -4,6 +4,7 @@ import ast
 import asyncio
 import inspect
 import os
+import time
 import traceback
 import types
 from collections.abc import AsyncIterator, Callable, Iterator, Mapping
@@ -490,7 +491,8 @@ class Vertex:
             )
         else:
             custom_component = self.custom_component
-            self.custom_component.set_event_manager(event_manager)
+            if hasattr(self.custom_component, "set_event_manager"):
+                self.custom_component.set_event_manager(event_manager)
             custom_params = initialize.loading.get_params(self.params)
 
         await self._build_results(
@@ -543,7 +545,7 @@ class Vertex:
 
         return messages
 
-    def finalize_build(self) -> None:
+    def finalize_build(self, timedelta=None) -> None:
         result_dict = self.get_built_result()
         # We need to set the artifacts to pass information
         # to the frontend
@@ -558,6 +560,7 @@ class Vertex:
             messages=messages,
             component_display_name=self.display_name,
             component_id=self.id,
+            timedelta=timedelta,
         )
         self.set_result(result_dict)
 
@@ -781,6 +784,8 @@ class Vertex:
         **kwargs,
     ) -> Any:
         async with self._lock:
+            start_time = time.perf_counter()
+
             if self.state == VertexStates.INACTIVE:
                 # If the vertex is inactive, return None
                 self.build_inactive()
@@ -818,7 +823,8 @@ class Vertex:
                     await step(user_id=user_id, event_manager=event_manager, **kwargs)
                     self.steps_ran.append(step)
 
-            self.finalize_build()
+            timedelta = time.perf_counter() - start_time
+            self.finalize_build(timedelta=timedelta)
 
         return await self.get_requester_result(requester)
 

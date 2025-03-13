@@ -33,12 +33,12 @@ const InputSearchComponent = ({
 
   return (
     <>
-      <div className={`${divClasses ? divClasses : "relative h-12 w-[60%]"}`}>
+      <div className={`${divClasses ? divClasses : "relative h-8 w-[40%]"} rounded-full`}>
         <Input
           data-testid="search-store-input"
           disabled={loading}
           placeholder={getSearchPlaceholder()}
-          className="absolute h-12 pl-5 pr-12"
+          className="absolute h-10 rounded-full pl-5 pr-8 outline-none text-indigo-400	"
           onChange={onChange}
           onKeyDown={onKeyDown}
           value={value}
@@ -46,7 +46,7 @@ const InputSearchComponent = ({
         <button
           onClick={onClick}
           disabled={loading}
-          className="absolute bottom-0 right-4 top-0 my-auto h-6 cursor-pointer stroke-1 text-muted-foreground"
+          className="absolute bottom-0 right-4 top-0 my-auto h-4 cursor-pointer stroke-1 text-indigo-400"
           data-testid="search-store-button"
         >
           <ForwardedIconComponent

@@ -14,6 +14,13 @@ import ForwardedIconComponent from "../genericIconComponent";
 import InputComponent from "../inputComponent";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
 import { Textarea } from "../ui/textarea";
 import sortByName from "./utils/sort-by-name";
 
@@ -155,18 +162,29 @@ export default function GlobalVariableModal({
             placeholder="为变量插入一个名称..."
           ></Input>
           <Label>类型 (可选)</Label>
-          <InputComponent
-            disabled={initialData?.type !== undefined}
-            setSelectedOption={(e) => {
-              setType(e);
-            }}
-            selectedOption={type}
-            password={false}
-            options={["通用", "凭证"]}
-            placeholder="选择变量的类型..."
-            id={"type-global-variables"}
-          ></InputComponent>
-          <Label>值</Label>
+
+          <Select
+            disabled={disabled}
+            onValueChange={setType}
+            value={type}
+            defaultValue={type}
+          >
+            <SelectTrigger
+              className="h-full w-full"
+              data-testid="select-type-global-variables"
+            >
+              <SelectValue placeholder="选择变量的类型..." />
+            </SelectTrigger>
+            <SelectContent id="type-global-variables">
+              {["通用", "凭证"].map((option) => (
+                <SelectItem key={option} value={option}>
+                  {option}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <Label>Value</Label>
           {type === "凭证" ? (
             <InputComponent
               password

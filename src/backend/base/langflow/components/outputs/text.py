@@ -5,7 +5,7 @@ from langflow.schema.message import Message
 
 class TextOutputComponent(TextComponent):
     display_name = "文本输出"
-    description = "在测试场中显示文本输出。"
+    description = "在测试区中显示文本输出。"
     icon = "type"
     name = "TextOutput"
 

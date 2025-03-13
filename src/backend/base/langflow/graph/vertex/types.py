@@ -181,7 +181,7 @@ class ComponentVertex(Vertex):
                 )
         return messages
 
-    def finalize_build(self) -> None:
+    def finalize_build(self, timedelta=None) -> None:
         result_dict = self.get_built_result()
         # We need to set the artifacts to pass information
         # to the frontend
@@ -194,6 +194,7 @@ class ComponentVertex(Vertex):
             messages=messages,
             component_display_name=self.display_name,
             component_id=self.id,
+            timedelta=timedelta,
         )
         self.set_result(result_dict)
 

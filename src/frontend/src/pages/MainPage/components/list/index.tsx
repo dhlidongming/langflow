@@ -14,7 +14,7 @@ import useAlertStore from "@/stores/alertStore";
 import useFlowsManagerStore from "@/stores/flowsManagerStore";
 import { FlowType } from "@/types/flow";
 import { swatchColors } from "@/utils/styleUtils";
-import { cn } from "@/utils/utils";
+import { cn, getNumberFromString } from "@/utils/utils";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import useDescriptionModal from "../../oldComponents/componentsComponent/hooks/use-description-modal";
@@ -83,13 +83,13 @@ const ListComponent = ({ flowData }: { flowData: FlowType }) => {
     deleteFlow({ id: [flowData.id] })
       .then(() => {
         setSuccessData({
-          title: "Selected items deleted successfully",
+          title: "所选项目已成功删除",
         });
       })
       .catch(() => {
         setErrorData({
-          title: "Error deleting items",
-          list: ["Please try again"],
+          title: "删除项目时出错",
+          list: ["请再试一次"],
         });
       });
   };
@@ -99,9 +99,9 @@ const ListComponent = ({ flowData }: { flowData: FlowType }) => {
   const descriptionModal = useDescriptionModal([flowData?.id], "flow");
 
   const swatchIndex =
-    (flowData.gradient && parseInt(flowData.gradient)
+    (flowData.gradient && !isNaN(parseInt(flowData.gradient))
       ? parseInt(flowData.gradient)
-      : (flowData.gradient?.length ?? flowData.name.length)) %
+      : getNumberFromString(flowData.gradient ?? flowData.id)) %
     swatchColors.length;
 
   return (
@@ -114,6 +114,7 @@ const ListComponent = ({ flowData }: { flowData: FlowType }) => {
         className={`my-2 flex flex-row bg-background ${
           isComponent ? "cursor-default" : "cursor-pointer"
         } group justify-between rounded-lg border border-border p-4 hover:border-placeholder-foreground hover:shadow-sm`}
+        data-testid="list-card"
       >
         {/* left side */}
         <div
@@ -141,7 +142,7 @@ const ListComponent = ({ flowData }: { flowData: FlowType }) => {
                 <span className="truncate">{flowData.name}</span>
               </div>
               <div className="item-baseline flex text-xs text-muted-foreground">
-                Edited {timeElapsed(flowData.updated_at)} ago
+                编辑于 {timeElapsed(flowData.updated_at)} 前
               </div>
             </div>
             <div className="overflow-hidden text-sm text-primary">

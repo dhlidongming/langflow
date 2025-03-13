@@ -14,7 +14,7 @@ from sqlalchemy.engine.reflection import Inspector
 
 # revision identifiers, used by Alembic.
 revision: str = '1eab2c3eb45e'
-down_revision: Union[str, None] = 'eb5e72293a8e'
+down_revision: Union[str, None] = '48a25318da75'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

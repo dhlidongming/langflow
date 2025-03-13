@@ -7,8 +7,9 @@ from loguru import logger
 from typing_extensions import override
 
 from langflow.base.flow_processing.utils import build_data_from_result_data, format_flow_output_data
-from langflow.graph.graph.base import Graph  # cannot be a part of TYPE_CHECKING   # noqa: TCH001
+from langflow.graph.graph.fast_graph import FastGraph  # cannot be a part of TYPE_CHECKING   # noqa: TCH001
 from langflow.graph.vertex.base import Vertex  # cannot be a part of TYPE_CHECKING  # noqa: TCH001
+from langflow.helpers.fast_flow import fast_run_flow
 from langflow.helpers.flow import build_schema_from_inputs, get_arg_names, get_flow_inputs, run_flow
 from langflow.utils.async_helpers import run_until_complete
 
@@ -20,7 +21,7 @@ if TYPE_CHECKING:
 class FlowTool(BaseTool):
     name: str
     description: str
-    graph: Graph | None = None
+    graph: FastGraph | None = None
     flow_id: str | None = None
     user_id: str | None = None
     session_id: str | None = None
@@ -56,11 +57,12 @@ class FlowTool(BaseTool):
         elif len(args_names) != len(args) and len(args) != 0:
             msg = "Number of arguments does not match the number of inputs. Pass keyword arguments instead."
             raise ToolException(msg)
-        tweaks = {arg["component_name"]: kwargs[arg["arg_name"]] for arg in args_names}
+
+        # dhgate fix: 支持function calling的参数为非必需
+        tweaks = {arg["component_name"]: kwargs[arg["arg_name"]] for arg in args_names if arg["arg_name"] in kwargs}
 
         run_outputs = run_until_complete(
-            run_flow(
-                graph=self.graph,
+            fast_run_flow(
                 tweaks={key: {"input_value": value} for key, value in tweaks.items()},
                 flow_id=self.flow_id,
                 user_id=self.user_id,
@@ -111,7 +113,7 @@ class FlowTool(BaseTool):
         except Exception:  # noqa: BLE001
             logger.opt(exception=True).warning("Failed to set run_id")
             run_id = None
-        run_outputs = await run_flow(
+        run_outputs = await fast_run_flow(
             tweaks={key: {"input_value": value} for key, value in tweaks.items()},
             flow_id=self.flow_id,
             user_id=self.user_id,

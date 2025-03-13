@@ -134,6 +134,7 @@ export function FlowSidebarComponent() {
     const options = {
       keys: ["display_name", "description", "type", "category"],
       threshold: 0.2,
+      includeScore: true,
     };
 
     const fuseData = Object.entries(data).flatMap(([category, items]) =>
@@ -169,8 +170,14 @@ export function FlowSidebarComponent() {
       let combinedResults = {};
 
       if (fuse) {
-        const fuseResults = fuse.search(search);
-        setSortedCategories(fuseResults.map((result) => result.item.category));
+        const fuseResults = fuse.search(search).map((result) => ({
+          ...result,
+          item: { ...result.item, score: result.score },
+        }));
+        const fuseCategories = fuseResults.map(
+          (result) => result.item.category,
+        );
+        setSortedCategories(fuseCategories);
         combinedResults = combinedResultsFn(fuseResults, data);
 
         const traditionalResults = traditionalSearchMetadata(data, searchTerm);
@@ -182,9 +189,16 @@ export function FlowSidebarComponent() {
         );
 
         setSortedCategories(
-          Object.keys(filteredData).filter(
-            (category) => Object.keys(filteredData[category]).length > 0,
-          ),
+          Object.keys(filteredData)
+            .filter(
+              (category) => Object.keys(filteredData[category]).length > 0,
+            )
+            .toSorted(
+              (a, b) =>
+                fuseCategories.findIndex((value) => value === a) ??
+                0 - fuseCategories.findIndex((value) => value === b) ??
+                0,
+            ),
         );
       }
     }
@@ -284,10 +298,10 @@ export function FlowSidebarComponent() {
             <SidebarTrigger className="text-muted-foreground">
               <ForwardedIconComponent name="PanelLeftClose" />
             </SidebarTrigger>
-            <h3 className="flex-1 text-sm font-semibold">Components</h3>
+            <h3 className="flex-1 text-sm font-semibold">组件列表</h3>
             <DisclosureTrigger>
               <div>
-                <ShadTooltip content="Component settings" styleClasses="z-50">
+                <ShadTooltip content="组件设置" styleClasses="z-50">
                   <Button
                     variant={showConfig ? "ghostActive" : "ghost"}
                     size="iconMd"
@@ -329,7 +343,7 @@ export function FlowSidebarComponent() {
           />
           {!isInputFocused && search === "" && (
             <div className="pointer-events-none absolute inset-y-0 left-8 top-1/2 flex w-4/5 -translate-y-1/2 items-center justify-between gap-2 text-sm text-muted-foreground">
-              Search{" "}
+              搜索{" "}
               <span>
                 <ShortcutDisplay sidebar shortcut="/" />
               </span>
@@ -431,7 +445,7 @@ export function FlowSidebarComponent() {
             )}
             {hasBundleItems && (
               <SidebarGroup className="p-3">
-                <SidebarGroupLabel>Bundles</SidebarGroupLabel>
+                <SidebarGroupLabel>捆绑包</SidebarGroupLabel>
                 <SidebarGroupContent>
                   <SidebarMenu>
                     {BUNDLES.toSorted(

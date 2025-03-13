@@ -5,8 +5,9 @@ from typing_extensions import override
 
 from langflow.base.langchain_utilities.model import LCToolComponent
 from langflow.base.tools.flow_tool import FlowTool
+from langflow.base.tools.dhgate_flow_tool import DhgateFlowTool
 from langflow.field_typing import Tool
-from langflow.graph.graph.base import Graph
+from langflow.graph.graph.fast_graph import FastGraph
 from langflow.helpers.flow import get_flow_inputs
 from langflow.io import BoolInput, DropdownInput, Output, StrInput
 from langflow.schema import Data
@@ -83,13 +84,16 @@ class FlowToolComponent(LCToolComponent):
         if not flow_data:
             msg = "Flow not found."
             raise ValueError(msg)
-        graph = Graph.from_payload(flow_data.data["data"])
+        graph = FastGraph.from_payload(flow_data.data["data"])
         try:
             graph.set_run_id(self.graph.run_id)
         except Exception:  # noqa: BLE001
             logger.opt(exception=True).warning("Failed to set run_id")
+        session_id = self.graph.session_id
+        graph.session_id = session_id
         inputs = get_flow_inputs(graph)
-        tool = FlowTool(
+
+        tool = DhgateFlowTool(
             name=self.tool_name,
             description=self.tool_description,
             graph=graph,
@@ -97,6 +101,7 @@ class FlowToolComponent(LCToolComponent):
             inputs=inputs,
             flow_id=str(flow_data.id),
             user_id=str(self.user_id),
+            session_id=str(session_id)
         )
         description_repr = repr(tool.description).strip("'")
         args_str = "\n".join([f"- {arg_name}: {arg_data['description']}" for arg_name, arg_data in tool.args.items()])

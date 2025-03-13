@@ -42,7 +42,7 @@ def create_app():
     settings_service.set('sentry_dsn', sentry_dsn)
     settings_service.settings.update_settings(components_path=components_path)
 
-    lifespan = get_lifespan(version=__version__)
+    lifespan = get_lifespan(version=__version__, fix_migration=False)
     app = FastAPI(lifespan=lifespan, title="Langflow", version=__version__)
     setup_sentry(app)
     origins = ["*"]

@@ -134,7 +134,7 @@ const Footer: React.FC<{
       )}
       {close && (
         <DialogClose asChild>
-          <Button type="button">Close</Button>
+          <Button type="button">关闭</Button>
         </DialogClose>
       )}
     </div>

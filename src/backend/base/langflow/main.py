@@ -30,6 +30,12 @@ from langflow.interface.utils import setup_llm_caching
 from langflow.logging.logger import configure
 from langflow.services.deps import get_settings_service, get_telemetry_service
 from langflow.services.utils import initialize_services, teardown_services
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from apscheduler.triggers.interval import IntervalTrigger
+from langflow.api.sso.router import refresh_expired_token
+import redis
+
+scheduler = AsyncIOScheduler()
 
 # Ignore Pydantic deprecation warnings from Langchain
 warnings.filterwarnings("ignore", category=PydanticDeprecatedSince20)
@@ -89,11 +95,6 @@ class JavaScriptMIMETypeMiddleware(BaseHTTPMiddleware):
 def get_lifespan(*, fix_migration=False, version=None):
     telemetry_service = get_telemetry_service()
 
-    def _initialize():
-        initialize_services(fix_migration=fix_migration)
-        setup_llm_caching()
-        initialize_super_user_if_needed()
-
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         configure(async_file=True)
@@ -104,12 +105,42 @@ def get_lifespan(*, fix_migration=False, version=None):
         else:
             rprint("[bold green]Starting Langflow...[/bold green]")
         try:
-            await asyncio.to_thread(_initialize)
+            await initialize_services(fix_migration=fix_migration)
+            await asyncio.to_thread(setup_llm_caching)
+            await initialize_super_user_if_needed()
             all_types_dict = await get_and_cache_all_types_dict(get_settings_service())
             await asyncio.to_thread(create_or_update_starter_projects, all_types_dict)
             telemetry_service.start()
-            await asyncio.to_thread(load_flows_from_directory)
+            await load_flows_from_directory()
 
+            # TODO 手动创建的redis_client修改为RedisCache中client
+            if 'SENTRY_ENVIRONMENT' not in os.environ:
+                redis_client = redis.StrictRedis(host='localhost', port=6379, db=0)
+            elif os.environ['SENTRY_ENVIRONMENT'] == 'qa':
+                redis_client = redis.StrictRedis(host='172.22.40.226', port=6106, db=0)
+            elif os.environ['SENTRY_ENVIRONMENT'] == 'prod-jxq-multilang':
+                redis_client = redis.StrictRedis(host='172.19.40.98', port=6002, db=0)
+            else:
+                redis_client = None
+
+            async def refresh_feishu_task():
+                key = "refresh_feishu_lock"
+                lock = redis_client.lock(key, timeout=60 * 10)
+                if lock.acquire(blocking=False):
+                    try:
+                        await refresh_expired_token(settings_service=get_settings_service())
+                    except Exception as e:
+                        logger.error(f"An error occurred in refresh_feishu_task: {e}")
+                    finally:
+                        lock.release()
+
+            scheduler.add_job(
+                refresh_feishu_task,
+                trigger=IntervalTrigger(minutes=10),
+                id="refresh_feishu_token",
+                replace_existing=True
+            )
+            scheduler.start()
             yield
 
         except Exception as exc:
@@ -119,6 +150,8 @@ def get_lifespan(*, fix_migration=False, version=None):
         finally:
             # Clean shutdown
             logger.info("Cleaning up resources...")
+            scheduler.shutdown(wait=True)
+            logger.info("scheduler shutdown complete.")
             await teardown_services()
             await logger.complete()
             # Final message

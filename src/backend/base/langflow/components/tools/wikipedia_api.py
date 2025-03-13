@@ -13,6 +13,7 @@ class WikipediaAPIComponent(LCToolComponent):
     display_name = "维基百科 API"
     description = "调用维基百科 API。"
     name = "WikipediaAPI"
+    icon = "Wikipedia"
 
     inputs = [
         MultilineInput(
