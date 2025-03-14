@@ -32,6 +32,7 @@ class RecursiveCharacterTextSplitterComponent(LCTextSplitterComponent):
             display_name="输入",
             info="要分割的文本。",
             input_types=["Document", "Data数据"],
+            required=True,
         ),
         MessageTextInput(
             name="separators",

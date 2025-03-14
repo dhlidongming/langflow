@@ -21,6 +21,7 @@ class IDGeneratorComponent(Component):
             display_name="值",
             info="生成的唯一 ID。",
             refresh_button=True,
+            tool_mode=True,
         ),
     ]
 

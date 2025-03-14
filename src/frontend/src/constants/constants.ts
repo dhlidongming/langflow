@@ -738,6 +738,10 @@ export const BUNDLES_SIDEBAR_FOLDER_NAMES = [
   "Notion",
   "AssemblyAI",
   "assemblyai",
+  "LangWatch",
+  "langwatch",
+  "Youtube",
+  "youtube",
 ];
 
 export const AUTHORIZED_DUPLICATE_REQUESTS = [
@@ -758,104 +762,144 @@ export const IS_MAC = navigator.userAgent.toUpperCase().includes("MAC");
 
 export const defaultShortcuts = [
   {
-    name: "高级设置",
-    shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + Shift + A`,
+    display_name: "高级设置",
+    name: "Advanced Settings",
+    shortcut: "mod+shift+a",
   },
   {
-    name: "最小化",
-    shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + Q`,
+    display_name: "Search Components on Sidebar",
+    name: "Search Components Sidebar",
+    shortcut: "/",
   },
   {
-    name: "代码",
-    shortcut: `Space`,
+    display_name: "最小化",
+    name: "Minimize",
+    shortcut: "mod+.",
   },
   {
-    name: "复制",
-    shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + C`,
+    display_name: "代码",
+    name: "Code",
+    shortcut: "space",
   },
   {
-    name: "复制副本",
-    shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + D`,
+    display_name: "复制",
+    name: "Copy",
+    shortcut: "mod+c",
   },
   {
-    name: "共享组件",
-    shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + Shift + S`,
+    display_name: "复制副本",
+    name: "Duplicate",
+    shortcut: "mod+d",
   },
   {
-    name: "文档",
-    shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + Shift + D`,
+    display_name: "共享组件",
+    name: "Component Share",
+    shortcut: "mod+shift+s",
   },
   {
-    name: "保存更改",
-    shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + S`,
+    display_name: "文档",
+    name: "Docs",
+    shortcut: "mod+shift+d",
   },
   {
-    name: "保存组件",
-    shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + Alt + S`,
+    display_name: "保存更改",
+    name: "Changes Save",
+    shortcut: "mod+s",
   },
   {
-    name: "删除",
-    shortcut: "Backspace",
+    display_name: "保存组件",
+    name: "Save Component",
+    shortcut: "mod+alt+s",
   },
   {
-    name: "打开沙盒",
-    shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + K`,
+    display_name: "删除",
+    name: "Delete",
+    shortcut: "backspace",
   },
   {
-    name: "撤销",
-    shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + Z`,
+    display_name: "打开沙盒",
+    name: "Open playground",
+    shortcut: "mod+k",
   },
   {
-    name: "重做",
-    shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + Y`,
+    display_name: "撤销",
+    name: "Undo",
+    shortcut: "mod+z",
   },
   {
-    name: "组合",
-    shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + G`,
+    display_name: "重做",
+    name: "Redo",
+    shortcut: "mod+y",
   },
   {
-    name: "剪切",
-    shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + X`,
+    display_name: "重做",
+    name: "Redo Alt",
+    shortcut: "mod+shift+z",
   },
   {
-    name: "粘贴",
-    shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + V`,
+    display_name: "组合",
+    name: "Group",
+    shortcut: "mod+g",
   },
   {
+    display_name: "剪切",
+    name: "Cut",
+    shortcut: "mod+x",
+  },
+  {
+    display_name: "粘贴",
+    name: "Paste",
+    shortcut: "mod+v",
+  },
+  {
+    display_name: "API",
     name: "API",
-    shortcut: `R`,
+    shortcut: "r",
   },
   {
-    name: "下载",
-    shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + J`,
+    display_name: "下载",
+    name: "Download",
+    shortcut: "mod+j",
   },
   {
-    name: "更新",
-    shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + U`,
+    display_name: "更新",
+    name: "Update",
+    shortcut: "mod+u",
   },
   {
-    name: "冻结",
-    shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + F`,
+    display_name: "冻结",
+    name: "Freeze",
+    shortcut: "mod+f",
   },
   {
-    name: "冻结路径",
-    shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + Shift + F`,
+    display_name: "冻结路径",
+    name: "Freeze Path",
+    shortcut: "mod+shift+f",
   },
   {
-    name: "共享工作流",
-    shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + B`,
+    display_name: "共享工作流",
+    name: "Flow Share",
+    shortcut: "mod+shift+b",
   },
   {
-    name: "执行",
-    shortcut: `P`,
+    display_name: "执行",
+    name: "Play",
+    shortcut: "p",
   },
   {
-    name: "输出检查",
-    shortcut: `O`,
+    display_name: "输出检查",
+    name: "Output Inspection",
+    shortcut: "o",
   },
   {
-    name: "工具模式",
-    shortcut: `${IS_MAC ? "Cmd" : "Ctrl"} + Shift + M`,
+    display_name: "工具模式",
+    name: "Tool Mode",
+    shortcut: "mod+shift+m",
+  },
+  {
+    display_name: "Toggle Sidebar",
+    name: "Toggle Sidebar",
+    shortcut: "mod+b",
   },
 ];
 
@@ -913,7 +957,7 @@ export const TEXT_FIELD_TYPES: string[] = ["str", "SecretStr"];
 export const NODE_WIDTH = 384;
 export const NODE_HEIGHT = NODE_WIDTH * 3;
 
-export const SHORTCUT_KEYS = ["cmd", "ctrl", "alt", "shift"];
+export const SHORTCUT_KEYS = ["cmd", "ctrl", "mod", "alt", "shift"];
 
 export const SERVER_HEALTH_INTERVAL = 10000;
 export const REFETCH_SERVER_HEALTH_INTERVAL = 20000;
@@ -940,13 +984,13 @@ export const maxSizeFilesInBytes = 10 * 1024 * 1024; // 10MB in bytes
 export const MAX_TEXT_LENGTH = 99999;
 
 export const SEARCH_TABS = ["全部", "工作流", "组件"];
-export const PAGINATION_SIZE = 10;
+export const PAGINATION_SIZE = 12;
 export const PAGINATION_PAGE = 1;
 
 export const STORE_PAGINATION_SIZE = 12;
 export const STORE_PAGINATION_PAGE = 1;
 
-export const PAGINATION_ROWS_COUNT = [10, 20, 50, 100];
+export const PAGINATION_ROWS_COUNT = [12, 24, 48, 96];
 export const STORE_PAGINATION_ROWS_COUNT = [12, 24, 48, 96];
 
 export const GRADIENT_CLASS =
@@ -954,7 +998,7 @@ export const GRADIENT_CLASS =
 
 export const RECEIVING_INPUT_VALUE = "接收输入";
 
-export const ICON_STROKE_WIDTH = 1.25;
+export const ICON_STROKE_WIDTH = 1.5;
 
 export const DEFAULT_PLACEHOLDER = "请输入内容...";
 

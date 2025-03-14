@@ -1,12 +1,12 @@
+import IconComponent from "@/components/common/genericIconComponent";
+import PaginatorComponent from "@/components/common/paginatorComponent";
+import TableComponent from "@/components/core/parameterRenderComponent/components/tableComponent";
 import { useGetTransactionsQuery } from "@/controllers/API/queries/transactions";
+import useFlowsManagerStore from "@/stores/flowsManagerStore";
+import { FlowSettingsPropsType } from "@/types/components";
 import { ColDef, ColGroupDef } from "ag-grid-community";
 import { useCallback, useEffect, useState } from "react";
-import IconComponent from "../../components/genericIconComponent";
-import TableComponent from "../../components/tableComponent";
-import useFlowsManagerStore from "../../stores/flowsManagerStore";
-import { FlowSettingsPropsType } from "../../types/components";
 import BaseModal from "../baseModal";
-import PaginatorComponent from "@/components/paginatorComponent";
 
 export default function FlowLogsModal({
   open,
@@ -15,7 +15,7 @@ export default function FlowLogsModal({
   const currentFlowId = useFlowsManagerStore((state) => state.currentFlowId);
 
   const [pageIndex, setPageIndex] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(20);
   const [columns, setColumns] = useState<Array<ColDef | ColGroupDef>>([]);
   const [rows, setRows] = useState<any>([]);
 

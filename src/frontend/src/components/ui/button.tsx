@@ -2,7 +2,7 @@ import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
 import { cn } from "../../utils/utils";
-import ForwardedIconComponent from "../genericIconComponent";
+import ForwardedIconComponent from "../common/genericIconComponent";
 
 const buttonVariants = cva(
   "noflow nowheel nopan nodelete nodrag  inline-flex items-center gap-2 justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none  ring-offset-background",
@@ -45,6 +45,7 @@ export interface ButtonProps
   asChild?: boolean;
   loading?: boolean;
   unstyled?: boolean;
+  ignoreTitleCase?: boolean;
 }
 
 function toTitleCase(text: string) {
@@ -66,6 +67,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       disabled,
       asChild = false,
       children,
+      ignoreTitleCase = false,
       ...props
     },
     ref,
@@ -73,7 +75,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const Comp = asChild ? Slot : "button";
     let newChildren = children;
     if (typeof children === "string") {
-      newChildren = toTitleCase(children);
+      newChildren = ignoreTitleCase ? children : toTitleCase(children);
     }
     return (
       <>
@@ -81,7 +83,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           className={
             !unstyled
               ? buttonVariants({ variant, size, className })
-              : cn(className, "noflow nowheel nopan nodelete nodrag")
+              : cn(className)
           }
           disabled={loading || disabled}
           {...(asChild ? {} : { type: type || "button" })}

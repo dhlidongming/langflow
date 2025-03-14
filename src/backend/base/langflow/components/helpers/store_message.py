@@ -1,7 +1,7 @@
 from langflow.custom import Component
-from langflow.inputs import HandleInput, MessageInput
+from langflow.inputs import HandleInput
 from langflow.inputs.inputs import MessageTextInput
-from langflow.memory import get_messages, store_message
+from langflow.memory import aget_messages, astore_message
 from langflow.schema.message import Message
 from langflow.template import Output
 from langflow.utils.constants import MESSAGE_SENDER_AI, MESSAGE_SENDER_NAME_AI
@@ -10,15 +10,17 @@ from langflow.utils.constants import MESSAGE_SENDER_AI, MESSAGE_SENDER_NAME_AI
 class StoreMessageComponent(Component):
     display_name = "存储消息"
     description = "将聊天消息或文本存储到表或外部内存中。"
-    icon = "save"
+    icon = "message-square-text"
     name = "StoreMessage"
 
     inputs = [
-        MessageInput(name="message", display_name="消息", info="要存储的聊天消息。", required=True),
+        MessageTextInput(
+            name="message", display_name="消息", info="要存储的聊天消息。", required=True, tool_mode=True
+        ),
         HandleInput(
             name="memory",
             display_name="外部内存",
-            input_types=["BaseChatMessageHistory"],
+            input_types=["Memory"],
             info="存储消息的外部内存。如果为空，将使用表。",
         ),
         MessageTextInput(
@@ -43,11 +45,11 @@ class StoreMessageComponent(Component):
     ]
 
     outputs = [
-        Output(display_name="存储的消息", name="stored_messages", method="store_message"),
+        Output(display_name="存储的消息", name="stored_messages", method="store_message", hidden=True),
     ]
 
-    def store_message(self) -> Message:
-        message = self.message
+    async def store_message(self) -> Message:
+        message = Message(text=self.message) if isinstance(self.message, str) else self.message
 
         message.session_id = self.session_id or message.session_id
         message.sender = self.sender or message.sender or MESSAGE_SENDER_AI
@@ -57,13 +59,20 @@ class StoreMessageComponent(Component):
             # override session_id
             self.memory.session_id = message.session_id
             lc_message = message.to_lc_message()
-            self.memory.add_messages([lc_message])
-            stored = self.memory.messages
-            stored = [Message.from_lc_message(m) for m in stored]
+            await self.memory.aadd_messages([lc_message])
+            stored_message = await self.memory.aget_messages()
+            stored_message = [Message.from_lc_message(m) for m in stored_message]
             if message.sender:
-                stored = [m for m in stored if m.sender == message.sender]
+                stored_message = [m for m in stored_message if m.sender == message.sender]
         else:
-            store_message(message, flow_id=self.graph.flow_id)
-            stored = get_messages(session_id=message.session_id, sender_name=message.sender_name, sender=message.sender)
-        self.status = stored
-        return stored
+            await astore_message(message, flow_id=self.graph.flow_id)
+            stored_messages = await aget_messages(
+                session_id=message.session_id, sender_name=message.sender_name, sender=message.sender
+            )
+        if not stored_messages:
+            msg = "No messages were stored. Please ensure that the session ID and sender are properly set."
+            raise ValueError(msg)
+        stored_message = stored_messages[0]
+
+        self.status = stored_message
+        return stored_message

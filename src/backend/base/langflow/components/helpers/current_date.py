@@ -1,5 +1,5 @@
 from datetime import datetime
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, available_timezones
 
 from loguru import logger
 
@@ -12,48 +12,13 @@ class CurrentDateComponent(Component):
     display_name = "当前日期"
     description = "返回选择的时区中的当前日期和时间。"
     icon = "clock"
-    beta = True
     name = "CurrentDate"
 
     inputs = [
         DropdownInput(
             name="timezone",
             display_name="时区",
-            options=[
-                "UTC",
-                "US/Eastern",
-                "US/Central",
-                "US/Mountain",
-                "US/Pacific",
-                "Europe/London",
-                "Europe/Paris",
-                "Europe/Berlin",
-                "Europe/Moscow",
-                "Asia/Tokyo",
-                "Asia/Shanghai",
-                "Asia/Singapore",
-                "Asia/Dubai",
-                "Australia/Sydney",
-                "Australia/Melbourne",
-                "Pacific/Auckland",
-                "America/Sao_Paulo",
-                "America/Mexico_City",
-                "America/Toronto",
-                "America/Vancouver",
-                "Africa/Cairo",
-                "Africa/Johannesburg",
-                "Atlantic/Reykjavik",
-                "Indian/Maldives",
-                "America/Bogota",
-                "America/Lima",
-                "America/Santiago",
-                "America/Buenos_Aires",
-                "America/Caracas",
-                "America/La_Paz",
-                "America/Montevideo",
-                "America/Asuncion",
-                "America/Cuiaba",
-            ],
+            options=list(available_timezones()),
             value="UTC",
             info="选择当前日期和时间的时区。",
             tool_mode=True,

@@ -21,11 +21,13 @@ class TextEmbedderComponent(Component):
             display_name="嵌入模型",
             info="用于生成嵌入的嵌入模型。",
             input_types=["Embeddings"],
+            required=True,
         ),
         MessageInput(
             name="message",
             display_name="消息",
             info="要生成嵌入的消息。",
+            required=True,
         ),
         MessageInput(
             name="batch_message",

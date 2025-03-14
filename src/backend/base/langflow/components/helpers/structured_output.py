@@ -1,13 +1,15 @@
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 from pydantic import BaseModel, Field, create_model
 
 from langflow.base.models.chat_result import get_chat_result
 from langflow.custom import Component
-from langflow.field_typing.constants import LanguageModel
 from langflow.helpers.base_model import build_model_from_schema
 from langflow.io import BoolInput, HandleInput, MessageTextInput, Output, StrInput, TableInput
 from langflow.schema.data import Data
+
+if TYPE_CHECKING:
+    from langflow.field_typing.constants import LanguageModel
 
 
 class StructuredOutputComponent(Component):
@@ -15,6 +17,7 @@ class StructuredOutputComponent(Component):
     description = (
         "将LLM响应转换为**结构化数据格式**。最适合提取特定信息或创建一致的输出。"
     )
+    name = "StructuredOutput"
     icon = "braces"
 
     inputs = [
@@ -23,29 +26,40 @@ class StructuredOutputComponent(Component):
             display_name="语言模型",
             info="用于生成结构化输出的语言模型。",
             input_types=["LanguageModel"],
+            required=True,
         ),
-        MessageTextInput(name="input_value", display_name="输入消息"),
+        MessageTextInput(
+            name="input_value",
+            display_name="输入消息",
+            info="The input message to the language model.",
+            tool_mode=True,
+            required=True,
+        ),
         StrInput(
             name="schema_name",
             display_name="模式名称",
             info="提供输出数据模式的名称。",
+            advanced=True,
         ),
         TableInput(
             name="output_schema",
             display_name="输出模式",
             info="定义模型输出的结构和数据类型。",
+            required=True,
             table_schema=[
                 {
                     "name": "name",
                     "display_name": "名称",
                     "type": "str",
                     "description": "指定输出字段的名称。",
+                    "default": "field",
                 },
                 {
                     "name": "description",
                     "display_name": "描述",
                     "type": "str",
                     "description": "描述输出字段的用途。",
+                    "default": "description of field",
                 },
                 {
                     "name": "type",
@@ -64,9 +78,11 @@ class StructuredOutputComponent(Component):
                     "default": "False",
                 },
             ],
+            value=[{"name": "field", "description": "description of field", "type": "text", "multiple": "False"}],
         ),
         BoolInput(
             name="multiple",
+            advanced=True,
             display_name="生成多项",
             info="如果模型应生成输出列表而不是单个输出，请设置为True。",
         ),
@@ -77,6 +93,8 @@ class StructuredOutputComponent(Component):
     ]
 
     def build_structured_output(self) -> Data:
+        schema_name = self.schema_name or "OutputModel"
+
         if not hasattr(self.llm, "with_structured_output"):
             msg = "Language model does not support structured output."
             raise TypeError(msg)
@@ -84,16 +102,16 @@ class StructuredOutputComponent(Component):
             msg = "Output schema cannot be empty"
             raise ValueError(msg)
 
-        _output_model = build_model_from_schema(self.output_schema)
+        output_model_ = build_model_from_schema(self.output_schema)
         if self.multiple:
             output_model = create_model(
-                self.schema_name,
-                objects=(list[_output_model], Field(description=f"A list of {self.schema_name}.")),  # type: ignore[valid-type]
+                schema_name,
+                objects=(list[output_model_], Field(description=f"A list of {schema_name}.")),  # type: ignore[valid-type]
             )
         else:
-            output_model = _output_model
+            output_model = output_model_
         try:
-            llm_with_structured_output = cast(LanguageModel, self.llm).with_structured_output(schema=output_model)  # type: ignore[valid-type, attr-defined]
+            llm_with_structured_output = cast("LanguageModel", self.llm).with_structured_output(schema=output_model)  # type: ignore[valid-type, attr-defined]
 
         except NotImplementedError as exc:
             msg = f"{self.llm.__class__.__name__} does not support structured output."

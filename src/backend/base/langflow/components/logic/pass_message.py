@@ -15,6 +15,7 @@ class PassMessageComponent(Component):
             name="input_message",
             display_name="输入消息",
             info="要转发的消息。",
+            required=True,
         ),
         MessageInput(
             name="ignored_message",

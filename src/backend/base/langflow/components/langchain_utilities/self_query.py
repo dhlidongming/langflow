@@ -20,7 +20,7 @@ class SelfQueryRetrieverComponent(Component):
             name="query",
             display_name="查询",
             info="作为输入传递的查询。",
-            input_types=["Message", "Text"],
+            input_types=["Message"],
         ),
         HandleInput(
             name="vectorstore",

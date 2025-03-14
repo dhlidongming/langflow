@@ -1,5 +1,7 @@
 // ERROR
 export const MISSED_ERROR_ALERT = "哎呀！看起来你遗漏了一些东西";
+export const INCOMPLETE_LOOP_ERROR_ALERT =
+  "The flow has an incomplete loop. Check your connections and try again.";
 export const INVALID_FILE_ALERT =
   "请选择一个有效的文件。仅允许这些文件类型：";
 export const CONSOLE_ERROR_MSG = "上传文件时发生错误";

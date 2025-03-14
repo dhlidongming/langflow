@@ -9,6 +9,7 @@ class WebhookComponent(Component):
     display_name = "Webhook 输入"
     description = "为工作流定义一个 webhook 输入。"
     name = "Webhook"
+    icon = "webhook"
 
     inputs = [
         MultilineInput(

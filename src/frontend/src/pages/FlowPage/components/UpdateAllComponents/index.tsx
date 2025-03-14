@@ -1,4 +1,4 @@
-import { ForwardedIconComponent } from "@/components/genericIconComponent";
+import ForwardedIconComponent from "@/components/common/genericIconComponent";
 import { Button } from "@/components/ui/button";
 import { usePostValidateComponentCode } from "@/controllers/API/queries/nodes/use-post-validate-component-code";
 import { processNodeAdvancedFields } from "@/CustomNodes/helpers/process-node-advanced-fields";
@@ -10,8 +10,8 @@ import useFlowsManagerStore from "@/stores/flowsManagerStore";
 import useFlowStore from "@/stores/flowStore";
 import { useTypesStore } from "@/stores/typesStore";
 import { cn } from "@/utils/utils";
+import { useUpdateNodeInternals } from "@xyflow/react";
 import { useState } from "react";
-import { useUpdateNodeInternals } from "reactflow";
 
 export default function UpdateAllComponents() {
   const { componentsToUpdate, nodes, edges, setNodes } = useFlowStore();
@@ -36,7 +36,7 @@ export default function UpdateAllComponents() {
 
     const updatePromises = componentsToUpdate.map((nodeId) => {
       const node = nodes.find((n) => n.id === nodeId);
-      if (!node) return Promise.resolve();
+      if (!node || node.type !== "genericNode") return Promise.resolve();
 
       const thisNodeTemplate = templates[node.data.type]?.template;
       if (!thisNodeTemplate?.code) return Promise.resolve();
@@ -46,7 +46,7 @@ export default function UpdateAllComponents() {
       return new Promise((resolve) => {
         validateComponentCode({
           code: currentCode,
-          frontend_node: node.data.node,
+          frontend_node: node.data.node!,
         })
           .then(({ data: resData, type }) => {
             if (resData && type) {
@@ -136,6 +136,7 @@ export default function UpdateAllComponents() {
           className="shrink-0"
           onClick={handleUpdateAllComponents}
           loading={loadingUpdate}
+          data-testid="update-all-button"
         >
           更新全部
         </Button>

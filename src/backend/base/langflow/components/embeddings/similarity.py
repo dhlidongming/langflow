@@ -16,6 +16,7 @@ class EmbeddingSimilarityComponent(Component):
             display_name="嵌入向量",
             info="包含恰好两个数据对象的列表，其中包含要比较的嵌入向量。",
             is_list=True,
+            required=True,
         ),
         DropdownInput(
             name="similarity_metric",
