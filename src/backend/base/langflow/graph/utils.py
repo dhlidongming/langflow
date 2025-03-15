@@ -6,6 +6,7 @@ from enum import Enum
 from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
+from langchain_core.documents import Document
 from loguru import logger
 
 from langflow.interface.utils import extract_input_variables_from_prompt

@@ -3,7 +3,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, cast
 from uuid import UUID
 
-from langflow.graph.schema import RunOutputs
 from langflow.helpers.flow import load_flow, find_flow
 from langflow.schema.schema import INPUT_FIELD_NAME
 from langflow.services.cache.utils import CACHE_MISS
@@ -11,6 +10,7 @@ from langflow.services.database.models import Flow
 from langflow.services.deps import get_settings_service, session_scope, get_cache_service
 
 if TYPE_CHECKING:
+    from langflow.graph.schema import RunOutputs
     from langflow.graph.graph.fast_graph import FastGraph
 
 

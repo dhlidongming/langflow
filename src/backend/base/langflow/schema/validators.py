@@ -22,6 +22,7 @@ def timestamp_to_str(timestamp: datetime | str) -> str:
         formats = [
             "%Y-%m-%dT%H:%M:%S",  # ISO format
             "%Y-%m-%d %H:%M:%S %Z",  # Standard with timezone
+            "%Y-%m-%d %H:%M:%S.%f %Z", # 毫秒
             "%Y-%m-%d %H:%M:%S",  # Without timezone
             "%Y-%m-%dT%H:%M:%S.%f",  # ISO with microseconds
             "%Y-%m-%dT%H:%M:%S%z",  # ISO with numeric timezone
@@ -30,7 +31,7 @@ def timestamp_to_str(timestamp: datetime | str) -> str:
         for fmt in formats:
             try:
                 parsed = datetime.strptime(timestamp.strip(), fmt).replace(tzinfo=timezone.utc)
-                return parsed.strftime("%Y-%m-%d %H:%M:%S %Z")
+                return parsed.strftime("%Y-%m-%d %H:%M:%S.%f %Z")
             except ValueError:
                 continue
 
@@ -40,7 +41,7 @@ def timestamp_to_str(timestamp: datetime | str) -> str:
     # Handle datetime object
     if timestamp.tzinfo is None:
         timestamp = timestamp.replace(tzinfo=timezone.utc)
-    return timestamp.strftime("%Y-%m-%d %H:%M:%S %Z")
+    return timestamp.strftime("%Y-%m-%d %H:%M:%S.%f %Z")
 
 
 def str_to_timestamp(timestamp: str | datetime) -> datetime:

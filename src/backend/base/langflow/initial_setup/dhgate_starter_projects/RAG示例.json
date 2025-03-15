@@ -280,11 +280,13 @@
             "output_types": [],
             "outputs": [
               {
+                "allows_loop": false,
                 "cache": true,
                 "display_name": "数据",
                 "method": "load_file",
                 "name": "data",
                 "selected": "Data",
+                "tool_mode": true,
                 "types": [
                   "Data"
                 ],
@@ -408,13 +410,28 @@
             "output_types": [],
             "outputs": [
               {
+                "allows_loop": false,
                 "cache": true,
                 "display_name": "文本块",
                 "method": "split_text",
                 "name": "chunks",
                 "selected": "Data",
+                "tool_mode": true,
                 "types": [
                   "Data"
+                ],
+                "value": "__UNDEFINED__"
+              },
+              {
+                "allows_loop": false,
+                "cache": true,
+                "display_name": "DataFrame",
+                "method": "as_dataframe",
+                "name": "dataframe",
+                "selected": "DataFrame",
+                "tool_mode": true,
+                "types": [
+                  "DataFrame"
                 ],
                 "value": "__UNDEFINED__"
               }
@@ -470,7 +487,7 @@
                 "show": true,
                 "title_case": false,
                 "type": "code",
-                "value": "from langchain_text_splitters import CharacterTextSplitter\n\nfrom langflow.custom import Component\nfrom langflow.io import HandleInput, IntInput, MessageTextInput, Output\nfrom langflow.schema import Data\nfrom langflow.utils.util import unescape_string\n\n\nclass SplitTextComponent(Component):\n    display_name: str = \"分割文本\"\n    description: str = \"根据指定标准将文本分割为块。\"\n    icon = \"scissors-line-dashed\"\n    name = \"SplitText\"\n\n    inputs = [\n        HandleInput(\n            name=\"data_inputs\",\n            display_name=\"数据输入\",\n            info=\"要拆分的数据。\",\n            input_types=[\"Data\"],\n            is_list=True,\n        ),\n        IntInput(\n            name=\"chunk_overlap\",\n            display_name=\"块重叠\",\n            info=\"块之间重叠的字符数。\",\n            value=200,\n        ),\n        IntInput(\n            name=\"chunk_size\",\n            display_name=\"块大小\",\n            info=\"每个块中的最大字符数。\",\n            value=1000,\n        ),\n        MessageTextInput(\n            name=\"separator\",\n            display_name=\"分隔符\",\n            info=\"要拆分的字符。默认为换行。\",\n            value=\"\\n\",\n        ),\n    ]\n\n    outputs = [\n        Output(display_name=\"文本块\", name=\"chunks\", method=\"split_text\"),\n    ]\n\n    def _docs_to_data(self, docs):\n        return [Data(text=doc.page_content, data=doc.metadata) for doc in docs]\n\n    def split_text(self) -> list[Data]:\n        separator = unescape_string(self.separator)\n\n        documents = [_input.to_lc_document() for _input in self.data_inputs if isinstance(_input, Data)]\n\n        splitter = CharacterTextSplitter(\n            chunk_overlap=self.chunk_overlap,\n            chunk_size=self.chunk_size,\n            separator=separator,\n        )\n        docs = splitter.split_documents(documents)\n        data = self._docs_to_data(docs)\n        self.status = data\n        return data\n"
+                "value": "from langchain_text_splitters import CharacterTextSplitter\n\nfrom langflow.custom import Component\nfrom langflow.io import HandleInput, IntInput, MessageTextInput, Output\nfrom langflow.schema import Data, DataFrame\nfrom langflow.utils.util import unescape_string\n\n\nclass SplitTextComponent(Component):\n    display_name: str = \"分割文本\"\n    description: str = \"根据指定标准将文本分割为块。\"\n    icon = \"scissors-line-dashed\"\n    name = \"SplitText\"\n\n    inputs = [\n        HandleInput(\n            name=\"data_inputs\",\n            display_name=\"数据输入\",\n            info=\"要拆分的数据。\",\n            input_types=[\"Data\"],\n            is_list=True,\n            required=True,\n        ),\n        IntInput(\n            name=\"chunk_overlap\",\n            display_name=\"块重叠\",\n            info=\"块之间重叠的字符数。\",\n            value=200,\n        ),\n        IntInput(\n            name=\"chunk_size\",\n            display_name=\"块大小\",\n            info=\"每个块中的最大字符数。\",\n            value=1000,\n        ),\n        MessageTextInput(\n            name=\"separator\",\n            display_name=\"分隔符\",\n            info=\"要拆分的字符。默认为换行。\",\n            value=\"\\n\",\n        ),\n    ]\n\n    outputs = [\n        Output(display_name=\"文本块\", name=\"chunks\", method=\"split_text\"),\n        Output(display_name=\"DataFrame\", name=\"dataframe\", method=\"as_dataframe\"),\n    ]\n\n    def _docs_to_data(self, docs):\n        return [Data(text=doc.page_content, data=doc.metadata) for doc in docs]\n\n    def split_text(self) -> list[Data]:\n        separator = unescape_string(self.separator)\n\n        documents = [_input.to_lc_document() for _input in self.data_inputs if isinstance(_input, Data)]\n\n        splitter = CharacterTextSplitter(\n            chunk_overlap=self.chunk_overlap,\n            chunk_size=self.chunk_size,\n            separator=separator,\n        )\n        docs = splitter.split_documents(documents)\n        data = self._docs_to_data(docs)\n        self.status = data\n        return data\n\n    def as_dataframe(self) -> DataFrame:\n        return DataFrame(self.split_text())\n"
               },
               "data_inputs": {
                 "_input_type": "HandleInput",
@@ -484,7 +501,7 @@
                 "list": true,
                 "name": "data_inputs",
                 "placeholder": "",
-                "required": false,
+                "required": true,
                 "show": true,
                 "title_case": false,
                 "trace_as_metadata": true,
@@ -574,35 +591,41 @@
             "output_types": [],
             "outputs": [
               {
-                "cache": true,
-                "display_name": "Retriever",
-                "method": "build_base_retriever",
-                "name": "base_retriever",
-                "required_inputs": [],
-                "selected": "Retriever",
-                "types": [
-                  "Retriever"
-                ],
-                "value": "__UNDEFINED__"
-              },
-              {
+                "allows_loop": false,
                 "cache": true,
                 "display_name": "Search Results",
                 "method": "search_documents",
                 "name": "search_results",
                 "required_inputs": [],
                 "selected": "Data",
+                "tool_mode": true,
                 "types": [
                   "Data"
                 ],
                 "value": "__UNDEFINED__"
               },
               {
+                "allows_loop": false,
+                "cache": true,
+                "display_name": "DataFrame",
+                "method": "as_dataframe",
+                "name": "dataframe",
+                "required_inputs": [],
+                "selected": "DataFrame",
+                "tool_mode": true,
+                "types": [
+                  "DataFrame"
+                ],
+                "value": "__UNDEFINED__"
+              },
+              {
+                "allows_loop": false,
                 "cache": true,
                 "display_name": "检查是否存在",
                 "method": "check_vector_store_exists",
                 "name": "check_exists",
                 "selected": "Message",
+                "tool_mode": true,
                 "types": [
                   "Message"
                 ],
@@ -983,11 +1006,13 @@
             "output_types": [],
             "outputs": [
               {
+                "allows_loop": false,
                 "cache": true,
                 "display_name": "Embeddings",
                 "method": "build_embeddings",
                 "name": "嵌入模型",
                 "selected": "Embeddings",
+                "tool_mode": true,
                 "types": [
                   "Embeddings"
                 ],
@@ -1145,35 +1170,41 @@
             "output_types": [],
             "outputs": [
               {
-                "cache": true,
-                "display_name": "Retriever",
-                "method": "build_base_retriever",
-                "name": "base_retriever",
-                "required_inputs": [],
-                "selected": "Retriever",
-                "types": [
-                  "Retriever"
-                ],
-                "value": "__UNDEFINED__"
-              },
-              {
+                "allows_loop": false,
                 "cache": true,
                 "display_name": "Search Results",
                 "method": "search_documents",
                 "name": "search_results",
                 "required_inputs": [],
                 "selected": "Data",
+                "tool_mode": true,
                 "types": [
                   "Data"
                 ],
                 "value": "__UNDEFINED__"
               },
               {
+                "allows_loop": false,
+                "cache": true,
+                "display_name": "DataFrame",
+                "method": "as_dataframe",
+                "name": "dataframe",
+                "required_inputs": [],
+                "selected": "DataFrame",
+                "tool_mode": true,
+                "types": [
+                  "DataFrame"
+                ],
+                "value": "__UNDEFINED__"
+              },
+              {
+                "allows_loop": false,
                 "cache": true,
                 "display_name": "检查是否存在",
                 "method": "check_vector_store_exists",
                 "name": "check_exists",
                 "selected": "Message",
+                "tool_mode": true,
                 "types": [
                   "Message"
                 ],
@@ -1556,11 +1587,13 @@
             "output_types": [],
             "outputs": [
               {
+                "allows_loop": false,
                 "cache": true,
                 "display_name": "消息",
                 "method": "message_response",
                 "name": "message",
                 "selected": "Message",
+                "tool_mode": true,
                 "types": [
                   "Message"
                 ],
@@ -1630,7 +1663,7 @@
                 "show": true,
                 "title_case": false,
                 "type": "code",
-                "value": "from langflow.base.data.utils import IMG_FILE_TYPES, TEXT_FILE_TYPES\nfrom langflow.base.io.chat import ChatComponent\nfrom langflow.inputs import BoolInput\nfrom langflow.io import DropdownInput, FileInput, MessageTextInput, MultilineInput, Output\nfrom langflow.schema.message import Message\nfrom langflow.utils.constants import MESSAGE_SENDER_AI, MESSAGE_SENDER_NAME_USER, MESSAGE_SENDER_USER\n\n\nclass ChatInput(ChatComponent):\n    display_name = \"聊天输入\"\n    description = \"从测试区获取聊天输入。\"\n    icon = \"MessagesSquare\"\n    name = \"ChatInput\"\n\n    inputs = [\n        MultilineInput(\n            name=\"input_value\",\n            display_name=\"文本\",\n            value=\"\",\n            info=\"要作为输入传递的消息。\",\n        ),\n        BoolInput(\n            name=\"should_store_message\",\n            display_name=\"存储消息\",\n            info=\"将消息存储在历史记录中。\",\n            value=True,\n            advanced=True,\n        ),\n        DropdownInput(\n            name=\"sender\",\n            display_name=\"发送者类型\",\n            options=[MESSAGE_SENDER_AI, MESSAGE_SENDER_USER],\n            value=MESSAGE_SENDER_USER,\n            info=\"发送者的类型。\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"sender_name\",\n            display_name=\"发送者姓名\",\n            info=\"发送者的姓名。\",\n            value=MESSAGE_SENDER_NAME_USER,\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"session_id\",\n            display_name=\"会话ID\",\n            info=\"聊天的会话ID。如果为空，将使用当前会话ID参数。\",\n            advanced=True,\n        ),\n        FileInput(\n            name=\"files\",\n            display_name=\"文件\",\n            file_types=TEXT_FILE_TYPES + IMG_FILE_TYPES,\n            info=\"随消息发送的文件。\",\n            advanced=True,\n            is_list=True,\n        ),\n        MessageTextInput(\n            name=\"background_color\",\n            display_name=\"Background Color\",\n            info=\"The background color of the icon.\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"chat_icon\",\n            display_name=\"Icon\",\n            info=\"The icon of the message.\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"text_color\",\n            display_name=\"Text Color\",\n            info=\"The text color of the name\",\n            advanced=True,\n        ),\n    ]\n    outputs = [\n        Output(display_name=\"消息\", name=\"message\", method=\"message_response\"),\n    ]\n\n    def message_response(self) -> Message:\n        _background_color = self.background_color\n        _text_color = self.text_color\n        _icon = self.chat_icon\n        message = Message(\n            text=self.input_value,\n            sender=self.sender,\n            sender_name=self.sender_name,\n            session_id=self.session_id,\n            files=self.files,\n            properties={\"background_color\": _background_color, \"text_color\": _text_color, \"icon\": _icon},\n        )\n        if self.session_id and isinstance(message, Message) and self.should_store_message:\n            stored_message = self.send_message(\n                message,\n            )\n            self.message.value = stored_message\n            message = stored_message\n\n        self.status = message\n        return message\n"
+                "value": "from langflow.base.data.utils import IMG_FILE_TYPES, TEXT_FILE_TYPES\nfrom langflow.base.io.chat import ChatComponent\nfrom langflow.inputs import BoolInput\nfrom langflow.io import (\n    DropdownInput,\n    FileInput,\n    MessageTextInput,\n    MultilineInput,\n    Output,\n)\nfrom langflow.schema.message import Message\nfrom langflow.utils.constants import (\n    MESSAGE_SENDER_AI,\n    MESSAGE_SENDER_NAME_USER,\n    MESSAGE_SENDER_USER,\n)\n\n\nclass ChatInput(ChatComponent):\n    display_name = \"聊天输入\"\n    description = \"从测试区获取聊天输入。\"\n    icon = \"MessagesSquare\"\n    name = \"ChatInput\"\n    minimized = True\n\n    inputs = [\n        MultilineInput(\n            name=\"input_value\",\n            display_name=\"文本\",\n            value=\"\",\n            info=\"要作为输入传递的消息。\",\n            input_types=[],\n        ),\n        BoolInput(\n            name=\"should_store_message\",\n            display_name=\"存储消息\",\n            info=\"将消息存储在历史记录中。\",\n            value=True,\n            advanced=True,\n        ),\n        DropdownInput(\n            name=\"sender\",\n            display_name=\"发送者类型\",\n            options=[MESSAGE_SENDER_AI, MESSAGE_SENDER_USER],\n            value=MESSAGE_SENDER_USER,\n            info=\"发送者的类型。\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"sender_name\",\n            display_name=\"发送者姓名\",\n            info=\"发送者的姓名。\",\n            value=MESSAGE_SENDER_NAME_USER,\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"session_id\",\n            display_name=\"会话ID\",\n            info=\"聊天的会话ID。如果为空，将使用当前会话ID参数。\",\n            advanced=True,\n        ),\n        FileInput(\n            name=\"files\",\n            display_name=\"文件\",\n            file_types=TEXT_FILE_TYPES + IMG_FILE_TYPES,\n            info=\"随消息发送的文件。\",\n            advanced=True,\n            is_list=True,\n        ),\n        MessageTextInput(\n            name=\"background_color\",\n            display_name=\"Background Color\",\n            info=\"The background color of the icon.\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"chat_icon\",\n            display_name=\"Icon\",\n            info=\"The icon of the message.\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"text_color\",\n            display_name=\"Text Color\",\n            info=\"The text color of the name\",\n            advanced=True,\n        ),\n    ]\n    outputs = [\n        Output(display_name=\"消息\", name=\"message\", method=\"message_response\"),\n    ]\n\n    async def message_response(self) -> Message:\n        background_color = self.background_color\n        text_color = self.text_color\n        icon = self.chat_icon\n\n        message = await Message.create(\n            text=self.input_value,\n            sender=self.sender,\n            sender_name=self.sender_name,\n            session_id=self.session_id,\n            files=self.files,\n            properties={\n                \"background_color\": background_color,\n                \"text_color\": text_color,\n                \"icon\": icon,\n            },\n        )\n        if self.session_id and isinstance(message, Message) and self.should_store_message:\n            stored_message = await self.send_message(\n                message,\n            )\n            self.message.value = stored_message\n            message = stored_message\n\n        self.status = message\n        return message\n"
               },
               "files": {
                 "_input_type": "FileInput",
@@ -1680,9 +1713,7 @@
                 "display_name": "文本",
                 "dynamic": false,
                 "info": "要作为输入传递的消息。",
-                "input_types": [
-                  "Message"
-                ],
+                "input_types": [],
                 "list": false,
                 "load_from_db": false,
                 "multiline": true,
@@ -1837,11 +1868,13 @@
             "output_types": [],
             "outputs": [
               {
+                "allows_loop": false,
                 "cache": true,
                 "display_name": "Embeddings",
                 "method": "build_embeddings",
                 "name": "嵌入模型",
                 "selected": "Embeddings",
+                "tool_mode": true,
                 "types": [
                   "Embeddings"
                 ],
@@ -1976,19 +2009,34 @@
               "sep"
             ],
             "frozen": false,
-            "icon": "braces",
+            "icon": "message-square",
             "legacy": false,
             "metadata": {},
             "output_types": [],
             "outputs": [
               {
+                "allows_loop": false,
                 "cache": true,
-                "display_name": "输出文本",
+                "display_name": "Message",
                 "method": "parse_data",
                 "name": "text",
                 "selected": "Message",
+                "tool_mode": true,
                 "types": [
                   "Message"
+                ],
+                "value": "__UNDEFINED__"
+              },
+              {
+                "allows_loop": false,
+                "cache": true,
+                "display_name": "Data List",
+                "method": "parse_data_as_list",
+                "name": "data_list",
+                "selected": "Data",
+                "tool_mode": true,
+                "types": [
+                  "Data"
                 ],
                 "value": "__UNDEFINED__"
               }
@@ -2012,7 +2060,7 @@
                 "show": true,
                 "title_case": false,
                 "type": "code",
-                "value": "from langflow.custom import Component\nfrom langflow.helpers.data import data_to_text\nfrom langflow.io import DataInput, MultilineInput, Output, StrInput\nfrom langflow.schema.message import Message\n\n\nclass ParseDataComponent(Component):\n    display_name = \"解析Data数据\"\n    description = \"根据指定模板将Data数据转换为纯文本。\"\n    icon = \"braces\"\n    name = \"ParseData\"\n\n    inputs = [\n        DataInput(name=\"data\", display_name=\"输入Data\", info=\"要转换为文本的数据。\"),\n        MultilineInput(\n            name=\"template\",\n            display_name=\"模板\",\n            info=\"用于格式化数据的模板。它可以包含 {text}, {data} 或数据中的任何其他键。\",\n            value=\"{text}\",\n        ),\n        StrInput(name=\"sep\", display_name=\"分隔符\", advanced=True, value=\"\\n\"),\n    ]\n\n    outputs = [\n        Output(display_name=\"输出文本\", name=\"text\", method=\"parse_data\"),\n    ]\n\n    def parse_data(self) -> Message:\n        data = self.data if isinstance(self.data, list) else [self.data]\n        template = self.template\n\n        result_string = data_to_text(template, data, sep=self.sep)\n        self.status = result_string\n        return Message(text=result_string)\n"
+                "value": "from langflow.custom import Component\nfrom langflow.helpers.data import data_to_text, data_to_text_list\nfrom langflow.io import DataInput, MultilineInput, Output, StrInput\nfrom langflow.schema import Data\nfrom langflow.schema.message import Message\n\n\nclass ParseDataComponent(Component):\n    display_name = \"解析Data数据\"\n    description = \"根据指定模板将Data数据转换为纯文本。\"\n    icon = \"message-square\"\n    name = \"ParseData\"\n\n    inputs = [\n        DataInput(name=\"data\", display_name=\"输入Data\", info=\"要转换为文本的数据。\", is_list=True, required=True),\n        MultilineInput(\n            name=\"template\",\n            display_name=\"模板\",\n            info=\"用于格式化数据的模板。它可以包含 {text}, {data} 或数据中的任何其他键。\",\n            value=\"{text}\",\n            required=True,\n        ),\n        StrInput(name=\"sep\", display_name=\"分隔符\", advanced=True, value=\"\\n\"),\n    ]\n\n    outputs = [\n        Output(\n            display_name=\"Message\",\n            name=\"text\",\n            info=\"Data as a single Message, with each input Data separated by Separator\",\n            method=\"parse_data\",\n        ),\n        Output(\n            display_name=\"Data List\",\n            name=\"data_list\",\n            info=\"Data as a list of new Data, each having `text` formatted by Template\",\n            method=\"parse_data_as_list\",\n        ),\n    ]\n\n    def _clean_args(self) -> tuple[list[Data], str, str]:\n        data = self.data if isinstance(self.data, list) else [self.data]\n        template = self.template\n        sep = self.sep\n        return data, template, sep\n\n    def parse_data(self) -> Message:\n        data, template, sep = self._clean_args()\n        result_string = data_to_text(template, data, sep)\n        self.status = result_string\n        return Message(text=result_string)\n\n    def parse_data_as_list(self) -> list[Data]:\n        data, template, _ = self._clean_args()\n        text_list, data_list = data_to_text_list(template, data)\n        for item, text in zip(data_list, text_list, strict=True):\n            item.set_text(text)\n        self.status = data_list\n        return data_list\n"
               },
               "data": {
                 "_input_type": "DataInput",
@@ -2023,10 +2071,10 @@
                 "input_types": [
                   "Data"
                 ],
-                "list": false,
+                "list": true,
                 "name": "data",
                 "placeholder": "",
-                "required": false,
+                "required": true,
                 "show": true,
                 "title_case": false,
                 "trace_as_input": true,
@@ -2065,7 +2113,7 @@
                 "multiline": true,
                 "name": "template",
                 "placeholder": "",
-                "required": false,
+                "required": true,
                 "show": true,
                 "title_case": false,
                 "trace_as_input": true,
@@ -2127,11 +2175,13 @@
             "output_types": [],
             "outputs": [
               {
+                "allows_loop": false,
                 "cache": true,
                 "display_name": "提示词",
                 "method": "build_prompt",
                 "name": "prompt",
                 "selected": "Message",
+                "tool_mode": true,
                 "types": [
                   "Message"
                 ],
@@ -2157,7 +2207,7 @@
                 "show": true,
                 "title_case": false,
                 "type": "code",
-                "value": "from langflow.base.prompts.api_utils import process_prompt_template\nfrom langflow.custom import Component\nfrom langflow.inputs.inputs import DefaultPromptField\nfrom langflow.io import Output, PromptInput\nfrom langflow.schema.message import Message\nfrom langflow.template.utils import update_template_values\n\n\nclass PromptComponent(Component):\n    display_name: str = \"提示词\"\n    description: str = \"使用动态变量创建一个提示模板。\"\n    icon = \"prompts\"\n    trace_type = \"prompt\"\n    name = \"Prompt\"\n\n    inputs = [\n        PromptInput(name=\"template\", display_name=\"提示词模板\"),\n    ]\n\n    outputs = [\n        Output(display_name=\"提示词\", name=\"prompt\", method=\"build_prompt\"),\n    ]\n\n    async def build_prompt(self) -> Message:\n        prompt = Message.from_template(**self._attributes)\n        self.status = prompt.text\n        return prompt\n\n    def _update_template(self, frontend_node: dict):\n        prompt_template = frontend_node[\"template\"][\"template\"][\"value\"]\n        custom_fields = frontend_node[\"custom_fields\"]\n        frontend_node_template = frontend_node[\"template\"]\n        _ = process_prompt_template(\n            template=prompt_template,\n            name=\"template\",\n            custom_fields=custom_fields,\n            frontend_node_template=frontend_node_template,\n        )\n        return frontend_node\n\n    def post_code_processing(self, new_frontend_node: dict, current_frontend_node: dict):\n        \"\"\"This function is called after the code validation is done.\"\"\"\n        frontend_node = super().post_code_processing(new_frontend_node, current_frontend_node)\n        template = frontend_node[\"template\"][\"template\"][\"value\"]\n        # Kept it duplicated for backwards compatibility\n        _ = process_prompt_template(\n            template=template,\n            name=\"template\",\n            custom_fields=frontend_node[\"custom_fields\"],\n            frontend_node_template=frontend_node[\"template\"],\n        )\n        # Now that template is updated, we need to grab any values that were set in the current_frontend_node\n        # and update the frontend_node with those values\n        update_template_values(new_template=frontend_node, previous_template=current_frontend_node[\"template\"])\n        return frontend_node\n\n    def _get_fallback_input(self, **kwargs):\n        return DefaultPromptField(**kwargs)\n"
+                "value": "from langflow.base.prompts.api_utils import process_prompt_template\nfrom langflow.custom import Component\nfrom langflow.inputs.inputs import DefaultPromptField\nfrom langflow.io import MessageTextInput, Output, PromptInput\nfrom langflow.schema.message import Message\nfrom langflow.template.utils import update_template_values\n\n\nclass PromptComponent(Component):\n    display_name: str = \"提示词\"\n    description: str = \"使用动态变量创建一个提示模板。\"\n    icon = \"prompts\"\n    trace_type = \"prompt\"\n    name = \"Prompt\"\n\n    inputs = [\n        PromptInput(name=\"template\", display_name=\"提示词模板\"),\n        MessageTextInput(\n            name=\"tool_placeholder\",\n            display_name=\"Tool Placeholder\",\n            tool_mode=True,\n            advanced=True,\n            info=\"A placeholder input for tool mode.\",\n        ),\n    ]\n\n    outputs = [\n        Output(display_name=\"提示词\", name=\"prompt\", method=\"build_prompt\"),\n    ]\n\n    async def build_prompt(self) -> Message:\n        prompt = Message.from_template(**self._attributes)\n        self.status = prompt.text\n        return prompt\n\n    def _update_template(self, frontend_node: dict):\n        prompt_template = frontend_node[\"template\"][\"template\"][\"value\"]\n        custom_fields = frontend_node[\"custom_fields\"]\n        frontend_node_template = frontend_node[\"template\"]\n        _ = process_prompt_template(\n            template=prompt_template,\n            name=\"template\",\n            custom_fields=custom_fields,\n            frontend_node_template=frontend_node_template,\n        )\n        return frontend_node\n\n    async def update_frontend_node(self, new_frontend_node: dict, current_frontend_node: dict):\n        \"\"\"This function is called after the code validation is done.\"\"\"\n        frontend_node = await super().update_frontend_node(new_frontend_node, current_frontend_node)\n        template = frontend_node[\"template\"][\"template\"][\"value\"]\n        # Kept it duplicated for backwards compatibility\n        _ = process_prompt_template(\n            template=template,\n            name=\"template\",\n            custom_fields=frontend_node[\"custom_fields\"],\n            frontend_node_template=frontend_node[\"template\"],\n        )\n        # Now that template is updated, we need to grab any values that were set in the current_frontend_node\n        # and update the frontend_node with those values\n        update_template_values(new_template=frontend_node, previous_template=current_frontend_node[\"template\"])\n        return frontend_node\n\n    def _get_fallback_input(self, **kwargs):\n        return DefaultPromptField(**kwargs)\n"
               },
               "template": {
                 "_input_type": "PromptInput",
@@ -2174,6 +2224,29 @@
                 "trace_as_input": true,
                 "type": "prompt",
                 "value": "{context}\n\n---\n\nGiven the context above, answer the question as best as possible.\n\nQuestion: {question}\n\nAnswer: "
+              },
+              "tool_placeholder": {
+                "_input_type": "MessageTextInput",
+                "advanced": true,
+                "display_name": "Tool Placeholder",
+                "dynamic": false,
+                "info": "A placeholder input for tool mode.",
+                "input_types": [
+                  "Message"
+                ],
+                "list": false,
+                "list_add_label": "Add More",
+                "load_from_db": false,
+                "name": "tool_placeholder",
+                "placeholder": "",
+                "required": false,
+                "show": true,
+                "title_case": false,
+                "tool_mode": true,
+                "trace_as_input": true,
+                "trace_as_metadata": true,
+                "type": "str",
+                "value": ""
               }
             }
           },
@@ -2218,11 +2291,13 @@
             "output_types": [],
             "outputs": [
               {
+                "allows_loop": false,
                 "cache": true,
                 "display_name": "消息",
                 "method": "message_response",
                 "name": "message",
                 "selected": "Message",
+                "tool_mode": true,
                 "types": [
                   "Message"
                 ],
@@ -2292,7 +2367,7 @@
                 "show": true,
                 "title_case": false,
                 "type": "code",
-                "value": "from langflow.base.io.chat import ChatComponent\nfrom langflow.inputs import BoolInput\nfrom langflow.io import DropdownInput, MessageInput, MessageTextInput, Output\nfrom langflow.schema.message import Message\nfrom langflow.schema.properties import Source\nfrom langflow.utils.constants import MESSAGE_SENDER_AI, MESSAGE_SENDER_NAME_AI, MESSAGE_SENDER_USER\n\n\nclass ChatOutput(ChatComponent):\n    display_name = \"聊天输出\"\n    description = \"在测试区中显示聊天消息。\"\n    icon = \"MessagesSquare\"\n    name = \"ChatOutput\"\n\n    inputs = [\n        MessageInput(\n            name=\"input_value\",\n            display_name=\"文本\",\n            info=\"要作为输出传递的消息。\",\n        ),\n        BoolInput(\n            name=\"should_store_message\",\n            display_name=\"存储消息\",\n            info=\"在历史记录中存储消息。\",\n            value=True,\n            advanced=True,\n        ),\n        DropdownInput(\n            name=\"sender\",\n            display_name=\"发送者类型\",\n            options=[MESSAGE_SENDER_AI, MESSAGE_SENDER_USER],\n            value=MESSAGE_SENDER_AI,\n            advanced=True,\n            info=\"发送者的类型。\",\n        ),\n        MessageTextInput(\n            name=\"sender_name\",\n            display_name=\"发送者姓名\",\n            info=\"发送者的姓名。\",\n            value=MESSAGE_SENDER_NAME_AI,\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"session_id\",\n            display_name=\"会话ID\",\n            info=\"聊天的会话ID。如果为空，将使用当前会话ID参数。\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"data_template\",\n            display_name=\"数据模板\",\n            value=\"{text}\",\n            advanced=True,\n            info=\"用于将Data数据转换为文本的模板。如果留空，将动态设置为Data数据的text键。\",\n        ),\n        MessageTextInput(\n            name=\"background_color\",\n            display_name=\"Background Color\",\n            info=\"The background color of the icon.\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"chat_icon\",\n            display_name=\"Icon\",\n            info=\"The icon of the message.\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"text_color\",\n            display_name=\"Text Color\",\n            info=\"The text color of the name\",\n            advanced=True,\n        ),\n    ]\n    outputs = [\n        Output(display_name=\"消息\", name=\"message\", method=\"message_response\"),\n    ]\n\n    def _build_source(self, _id: str | None, display_name: str | None, source: str | None) -> Source:\n        source_dict = {}\n        if _id:\n            source_dict[\"id\"] = _id\n        if display_name:\n            source_dict[\"display_name\"] = display_name\n        if source:\n            source_dict[\"source\"] = source\n        return Source(**source_dict)\n\n    def message_response(self) -> Message:\n        _source, _icon, _display_name, _source_id = self.get_properties_from_source_component()\n        _background_color = self.background_color\n        _text_color = self.text_color\n        if self.chat_icon:\n            _icon = self.chat_icon\n        message = self.input_value if isinstance(self.input_value, Message) else Message(text=self.input_value)\n        message.sender = self.sender\n        message.sender_name = self.sender_name\n        message.session_id = self.session_id\n        message.flow_id = self.graph.flow_id if hasattr(self, \"graph\") else None\n        message.properties.source = self._build_source(_source_id, _display_name, _source)\n        message.properties.icon = _icon\n        message.properties.background_color = _background_color\n        message.properties.text_color = _text_color\n        if self.session_id and isinstance(message, Message) and self.should_store_message:\n            stored_message = self.send_message(\n                message,\n            )\n            self.message.value = stored_message\n            message = stored_message\n\n        self.status = message\n        return message\n"
+                "value": "from langflow.base.io.chat import ChatComponent\nfrom langflow.inputs import BoolInput\nfrom langflow.io import DropdownInput, MessageInput, MessageTextInput, Output\nfrom langflow.schema.message import Message\nfrom langflow.schema.properties import Source\nfrom langflow.utils.constants import (\n    MESSAGE_SENDER_AI,\n    MESSAGE_SENDER_NAME_AI,\n    MESSAGE_SENDER_USER,\n)\n\n\nclass ChatOutput(ChatComponent):\n    display_name = \"聊天输出\"\n    description = \"在测试区中显示聊天消息。\"\n    icon = \"MessagesSquare\"\n    name = \"ChatOutput\"\n    minimized = True\n\n    inputs = [\n        MessageInput(\n            name=\"input_value\",\n            display_name=\"文本\",\n            info=\"要作为输出传递的消息。\",\n        ),\n        BoolInput(\n            name=\"should_store_message\",\n            display_name=\"存储消息\",\n            info=\"在历史记录中存储消息。\",\n            value=True,\n            advanced=True,\n        ),\n        DropdownInput(\n            name=\"sender\",\n            display_name=\"发送者类型\",\n            options=[MESSAGE_SENDER_AI, MESSAGE_SENDER_USER],\n            value=MESSAGE_SENDER_AI,\n            advanced=True,\n            info=\"发送者的类型。\",\n        ),\n        MessageTextInput(\n            name=\"sender_name\",\n            display_name=\"发送者姓名\",\n            info=\"发送者的姓名。\",\n            value=MESSAGE_SENDER_NAME_AI,\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"session_id\",\n            display_name=\"会话ID\",\n            info=\"聊天的会话ID。如果为空，将使用当前会话ID参数。\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"data_template\",\n            display_name=\"数据模板\",\n            value=\"{text}\",\n            advanced=True,\n            info=\"用于将Data数据转换为文本的模板。如果留空，将动态设置为Data数据的text键。\",\n        ),\n        MessageTextInput(\n            name=\"background_color\",\n            display_name=\"Background Color\",\n            info=\"The background color of the icon.\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"chat_icon\",\n            display_name=\"Icon\",\n            info=\"The icon of the message.\",\n            advanced=True,\n        ),\n        MessageTextInput(\n            name=\"text_color\",\n            display_name=\"Text Color\",\n            info=\"The text color of the name\",\n            advanced=True,\n        ),\n    ]\n    outputs = [\n        Output(display_name=\"消息\", name=\"message\", method=\"message_response\"),\n    ]\n\n    def _build_source(self, id_: str | None, display_name: str | None, source: str | None) -> Source:\n        source_dict = {}\n        if id_:\n            source_dict[\"id\"] = id_\n        if display_name:\n            source_dict[\"display_name\"] = display_name\n        if source:\n            source_dict[\"source\"] = source\n        return Source(**source_dict)\n\n    async def message_response(self) -> Message:\n        source, icon, display_name, source_id = self.get_properties_from_source_component()\n        background_color = self.background_color\n        text_color = self.text_color\n        if self.chat_icon:\n            icon = self.chat_icon\n        message = self.input_value if isinstance(self.input_value, Message) else Message(text=self.input_value)\n        message.sender = self.sender\n        message.sender_name = self.sender_name\n        message.session_id = self.session_id\n        message.flow_id = self.graph.flow_id if hasattr(self, \"graph\") else None\n        message.properties.source = self._build_source(source_id, display_name, source)\n        message.properties.icon = icon\n        message.properties.background_color = background_color\n        message.properties.text_color = text_color\n        if self.session_id and isinstance(message, Message) and self.should_store_message:\n            stored_message = await self.send_message(\n                message,\n            )\n            self.message.value = stored_message\n            message = stored_message\n\n        self.status = message\n        return message\n"
               },
               "data_template": {
                 "_input_type": "MessageTextInput",
@@ -2492,24 +2567,28 @@
             "output_types": [],
             "outputs": [
               {
+                "allows_loop": false,
                 "cache": true,
-                "display_name": "Text",
+                "display_name": "Message",
                 "method": "text_response",
                 "name": "text_output",
                 "required_inputs": [],
                 "selected": "Message",
+                "tool_mode": true,
                 "types": [
                   "Message"
                 ],
                 "value": "__UNDEFINED__"
               },
               {
+                "allows_loop": false,
                 "cache": true,
                 "display_name": "Language Model",
                 "method": "build_model",
                 "name": "model_output",
                 "required_inputs": [],
                 "selected": "LanguageModel",
+                "tool_mode": true,
                 "types": [
                   "LanguageModel"
                 ],
@@ -2595,7 +2674,7 @@
                 "show": true,
                 "title_case": false,
                 "type": "code",
-                "value": "import operator\nfrom functools import reduce\n\nfrom langchain_openai import ChatOpenAI\nfrom langchain_core.prompts import ChatPromptTemplate\nfrom langchain_core.messages import HumanMessage, AIMessage\nfrom pydantic.v1 import SecretStr\n\nfrom langflow.components.models.openai import OpenAIModelComponent\nfrom langflow.schema.message import Message\nfrom langflow.inputs import (\n    BoolInput,\n    DictInput,\n    DropdownInput,\n    FloatInput,\n    IntInput,\n    SecretStrInput,\n    StrInput,\n    DataInput,\n    MessageTextInput,\n)\n\n\nclass DHGateLLMModelComponent(OpenAIModelComponent):\n    display_name = \"大模型\"\n    description = \"基于大模型网关的大模型，生成文本\"\n    name = \"DHGateLLMModel\"\n\n    name_display_info = {\n        'input_value': {'display': '输入文本'},\n        'system_message': {'display': 'system提示词', 'info': '系统提示词，用于设置角色、背景等信息'},\n        'stream': {'display': '流式输出',\n                   'info': '将响应从模型中进行流式传输。流式传输仅在聊天中有效。'},\n        'text_output': {'display': '文本'},\n        'model_output': {'display': '语言模型'},\n        'model_kwargs': {'display_name': \"额外的模型参数\"},\n        'max_tokens': {'display': '最大生成长度',\n                       'info': '生成的最大 token 数量。设置为 0 表示不限制 token。'},\n        'json_mode': {'display': 'JSON 模式', 'info': '如果为True，则无论是否传递schema，它都将输出JSON。'},\n        'output_schema': {'display': 'Schema',\n                          'info': '模型输出的 Schema。在提示中传递关键词 JSON。如果留空，JSON 模式将被禁用。'},\n        'temperature': {'display': '温度', 'info': '控制生成文本的随机性。值越高，生成的文本越随机。'},\n        'seed': {'display': '种子', 'info': '种子控制着作业的可重复性。'}\n    }\n\n    inputs = []\n    for _input in OpenAIModelComponent.inputs:\n        if _input.name in ['openai_api_base', 'api_key']:\n            continue\n        if _input.name in name_display_info:\n            display_info = name_display_info[_input.name]\n            if 'display' in display_info:\n                _input.display_name = display_info['display']\n            if 'info' in display_info:\n                _input.info = display_info['info']\n        inputs.append(_input)\n\n    SUPPORT_MODEL_NAMES = [\n        \"dhgate-aiagent-model\",\n        \"deepseek-r1\",\n        \"deepseek-r1-no-think\",\n    ]\n\n    inputs += [DropdownInput(\n            name=\"model_name\",\n            display_name=\"模型名称\",\n            options=SUPPORT_MODEL_NAMES,\n            value=SUPPORT_MODEL_NAMES[0],\n        ), StrInput(\n            name=\"api_base\",\n            display_name=\"大模型网关Base URL\",\n            advanced=True,\n            value=\"https://llm.dhgateinternal.com\"\n        ), DataInput(\n            name=\"chat_history\",\n            display_name=\"聊天记录\",\n            is_list=True,\n            info=\"聊天记录，请从'聊天记忆'组件获取，或者手动拼接Data类型数据\",\n        ), MessageTextInput(\n            name=\"assistant_prefix\",\n            display_name=\"指定大模型回答的开头\",\n            info=\"提供大模型开头的消息，来让模型补全其余的消息。只有部分模型支持本参数。\"\n        )]\n\n    def text_response(self) -> Message:\n        input_value = self.input_value\n        chat_history = self.chat_history\n        assistant_prefix = self.assistant_prefix\n        if assistant_prefix:\n            input_value = [\n                HumanMessage(input_value.text),\n                AIMessage(assistant_prefix)\n            ]\n        if chat_history:\n            chat_history = [HumanMessage(i.text) if i.sender_name.lower() == 'user' else AIMessage(i.text) for i in\n                            chat_history]\n            messages = [\n                *chat_history\n            ]\n            if isinstance(input_value, Message):\n                messages.append(HumanMessage(input_value.text))\n            elif isinstance(input_value, list):\n                messages += input_value\n            else:\n                raise TypeError(f\"输入格式错误:{type(input_value)}\")\n            input_value = messages\n        if isinstance(input_value, list):\n            template = ChatPromptTemplate.from_messages(input_value)\n            template.messages = [i.to_json()['kwargs'] for i in template.messages]\n            input_value = Message.from_lc_prompt(template)\n        stream = self.stream\n        system_message = self.system_message\n        output = self.build_model()\n        result = self.get_chat_result(\n            runnable=output, stream=stream, input_value=input_value, system_message=system_message\n        )\n        self.status = result\n        return result\n\n    def build_model(self) -> LanguageModel:  # type: ignore[type-var]\n        # self.output_schema is a list of dictionaries\n        # let's convert it to a dictionary\n        output_schema_dict: dict[str, str] = reduce(operator.ior, self.output_schema or {}, {})\n        api_key = self.variables('dhgate-llm-api-key', '')\n        temperature = self.temperature\n        model_name: str = self.model_name\n        max_tokens = self.max_tokens\n        model_kwargs = self.model_kwargs or {}\n        api_base = self.api_base\n        json_mode = bool(output_schema_dict) or self.json_mode\n        seed = self.seed\n\n        output = ChatOpenAI(\n            max_tokens=max_tokens or None,\n            model_kwargs=model_kwargs,\n            model=model_name,\n            base_url=api_base,\n            api_key=api_key,\n            temperature=temperature if temperature is not None else 0.1,\n            seed=seed,\n        )\n        if json_mode:\n            if output_schema_dict:\n                output = output.with_structured_output(schema=output_schema_dict, method=\"json_mode\")  # type: ignore\n            else:\n                output = output.bind(response_format={\"type\": \"json_object\"})  # type: ignore\n\n        return output  # type: ignore\n"
+                "value": "import operator\nfrom functools import reduce\n\nfrom langchain_openai import ChatOpenAI\nfrom langchain_core.prompts import ChatPromptTemplate\nfrom langchain_core.messages import HumanMessage, AIMessage\nfrom pydantic.v1 import SecretStr\nfrom langflow.field_typing import LanguageModel\n\nfrom langflow.components.models.openai import OpenAIModelComponent\nfrom langflow.schema.message import Message\nfrom langflow.inputs import (\n    BoolInput,\n    DictInput,\n    DropdownInput,\n    FloatInput,\n    IntInput,\n    SecretStrInput,\n    StrInput,\n    DataInput,\n    MessageTextInput,\n)\n\n\nclass DHGateLLMModelComponent(OpenAIModelComponent):\n    display_name = \"大模型\"\n    description = \"基于大模型网关的大模型，生成文本\"\n    name = \"DHGateLLMModel\"\n\n    name_display_info = {\n        'input_value': {'display': '输入文本'},\n        'system_message': {'display': 'system提示词', 'info': '系统提示词，用于设置角色、背景等信息'},\n        'stream': {'display': '流式输出',\n                   'info': '将响应从模型中进行流式传输。流式传输仅在聊天中有效。'},\n        'text_output': {'display': '文本'},\n        'model_output': {'display': '语言模型'},\n        'model_kwargs': {'display_name': \"额外的模型参数\"},\n        'max_tokens': {'display': '最大生成长度',\n                       'info': '生成的最大 token 数量。设置为 0 表示不限制 token。'},\n        'json_mode': {'display': 'JSON 模式', 'info': '如果为True，则无论是否传递schema，它都将输出JSON。'},\n        'temperature': {'display': '温度', 'info': '控制生成文本的随机性。值越高，生成的文本越随机。'},\n        'seed': {'display': '种子', 'info': '种子控制着作业的可重复性。'}\n    }\n\n    inputs = []\n    for _input in OpenAIModelComponent.inputs:\n        if _input.name in ['openai_api_base', 'api_key']:\n            continue\n        if _input.name in name_display_info:\n            display_info = name_display_info[_input.name]\n            if 'display' in display_info:\n                _input.display_name = display_info['display']\n            if 'info' in display_info:\n                _input.info = display_info['info']\n        inputs.append(_input)\n\n    SUPPORT_MODEL_NAMES = [\n        \"dhgate-aiagent-model\",\n        \"deepseek-r1\",\n        \"deepseek-r1-no-think\",\n    ]\n\n    inputs += [DropdownInput(\n            name=\"model_name\",\n            display_name=\"模型名称\",\n            options=SUPPORT_MODEL_NAMES,\n            value=SUPPORT_MODEL_NAMES[0],\n        ), StrInput(\n            name=\"api_base\",\n            display_name=\"大模型网关Base URL\",\n            advanced=True,\n            value=\"https://llm.dhgateinternal.com\"\n        ), DataInput(\n            name=\"chat_history\",\n            display_name=\"聊天记录\",\n            is_list=True,\n            info=\"聊天记录，请从'聊天记忆'组件获取，或者手动拼接Data类型数据\",\n        ), MessageTextInput(\n            name=\"assistant_prefix\",\n            display_name=\"指定大模型回答的开头\",\n            info=\"提供大模型开头的消息，来让模型补全其余的消息。只有部分模型支持本参数。\"\n        )]\n\n    def text_response(self) -> Message:\n        input_value = self.input_value\n        chat_history = self.chat_history\n        assistant_prefix = self.assistant_prefix\n        if assistant_prefix:\n            input_value = [\n                HumanMessage(input_value.text),\n                AIMessage(assistant_prefix)\n            ]\n        if chat_history:\n            chat_history = [HumanMessage(i.text) if i.sender_name.lower() == 'user' else AIMessage(i.text) for i in\n                            chat_history]\n            messages = [\n                *chat_history\n            ]\n            if isinstance(input_value, Message):\n                messages.append(HumanMessage(input_value.text))\n            elif isinstance(input_value, list):\n                messages += input_value\n            else:\n                raise TypeError(f\"输入格式错误:{type(input_value)}\")\n            input_value = messages\n        if isinstance(input_value, list):\n            template = ChatPromptTemplate.from_messages(input_value)\n            template.messages = [i.to_json()['kwargs'] for i in template.messages]\n            input_value = Message.from_lc_prompt(template)\n        stream = self.stream\n        system_message = self.system_message\n        output = self.build_model()\n        result = self.get_chat_result(\n            runnable=output, stream=stream, input_value=input_value, system_message=system_message\n        )\n        self.status = result\n        return result\n\n    def build_model(self) -> LanguageModel:  # type: ignore[type-var]\n        # self.output_schema is a list of dictionaries\n        # let's convert it to a dictionary\n        api_key = self.variables('dhgate-llm-api-key', '')\n        temperature = self.temperature\n        model_name: str = self.model_name\n        max_tokens = self.max_tokens\n        model_kwargs = self.model_kwargs or {}\n        api_base = self.api_base\n        json_mode = self.json_mode\n        seed = self.seed\n\n        output = ChatOpenAI(\n            max_tokens=max_tokens or None,\n            model_kwargs=model_kwargs,\n            model=model_name,\n            base_url=api_base,\n            api_key=api_key,\n            temperature=temperature if temperature is not None else 0.1,\n            seed=seed,\n        )\n        if json_mode:\n            if output_schema_dict:\n                output = output.with_structured_output(schema=output_schema_dict, method=\"json_mode\")  # type: ignore\n            else:\n                output = output.bind(response_format={\"type\": \"json_object\"})  # type: ignore\n\n        return output  # type: ignore\n"
               },
               "input_value": {
                 "_input_type": "MessageInput",
@@ -2692,41 +2771,6 @@
                 "trace_as_metadata": true,
                 "type": "str",
                 "value": "dhgate-aiagent-model"
-              },
-              "output_parser": {
-                "_input_type": "HandleInput",
-                "advanced": true,
-                "display_name": "Output Parser",
-                "dynamic": false,
-                "info": "The parser to use to parse the output of the model",
-                "input_types": [
-                  "OutputParser"
-                ],
-                "list": false,
-                "name": "output_parser",
-                "placeholder": "",
-                "required": false,
-                "show": true,
-                "title_case": false,
-                "trace_as_metadata": true,
-                "type": "other",
-                "value": ""
-              },
-              "output_schema": {
-                "_input_type": "DictInput",
-                "advanced": true,
-                "display_name": "Schema",
-                "dynamic": false,
-                "info": "模型输出的 Schema。在提示中传递关键词 JSON。如果留空，JSON 模式将被禁用。",
-                "list": true,
-                "name": "output_schema",
-                "placeholder": "",
-                "required": false,
-                "show": true,
-                "title_case": false,
-                "trace_as_input": true,
-                "type": "dict",
-                "value": {}
               },
               "seed": {
                 "_input_type": "IntInput",

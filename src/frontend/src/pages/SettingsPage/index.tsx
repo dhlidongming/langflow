@@ -82,16 +82,6 @@ export default function SettingsPage(): JSX.Element {
           />
         ),
       },
-      {
-        title: "Langflow Store",
-        href: "/settings/store",
-        icon: (
-          <ForwardedIconComponent
-            name="Store"
-            className="w-4 flex-shrink-0 justify-start stroke-[1.5]"
-          />
-        ),
-      },
     ];
 
     sidebarNavItems.splice(2, 0, ...langflowItems);

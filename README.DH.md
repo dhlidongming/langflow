@@ -44,3 +44,4 @@
 5. 优化聊天记忆组件的顺序
 6. ToolCallingAgent支持required参数
 7. TextEmbedder组件支持异步和batch
+8. searxng组件使用私有部署url

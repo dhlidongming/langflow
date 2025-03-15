@@ -127,9 +127,16 @@ export default function IOModal({
     ),
   );
   const [sessionId, setSessionId] = useState<string>(currentFlowId);
+  const [pageIndex, setPageIndex] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
   const { isFetched: messagesFetched } = useGetMessagesQuery(
     {
       mode: "union",
+      params: {
+        page: pageIndex,
+        size: pageSize,
+        desc: true,
+      },
       id: currentFlowId,
     },
     { enabled: open },
@@ -289,7 +296,7 @@ export default function IOModal({
                     </Button>
                   </ShadTooltip>
                   {sidebarOpen && (
-                    <div className="font-semibold">Playground</div>
+                    <div className="font-semibold">测试区</div>
                   )}
                 </div>
                 {sidebarOpen && (

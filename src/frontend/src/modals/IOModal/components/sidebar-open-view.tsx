@@ -22,9 +22,9 @@ export const SidebarOpenView = ({
                 name="MessagesSquare"
                 className="h-[18px] w-[18px] text-ring"
               />
-              <div className="text-[13px] font-normal">Chat</div>
+              <div className="text-[13px] font-normal">聊天</div>
             </div>
-            <ShadTooltip styleClasses="z-50" content="New Chat">
+            <ShadTooltip styleClasses="z-50" content="新的聊天">
               <div>
                 <Button
                   data-testid="new-chat"

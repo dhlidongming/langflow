@@ -68,6 +68,10 @@ class EventManager:
             logger.debug(f"Error creating playground event: {e}")
         except Exception:
             raise
+        # 解决bug：回复消息在最上方，因为时间戳格式与message表读取的其他消息格式不一致（中间包含了一个T）
+        if 'timestamp' in data:
+            from langflow.schema.validators import  timestamp_to_str
+            data['timestamp'] = timestamp_to_str(data['timestamp'])
         jsonable_data = jsonable_encoder(data)
         json_data = {"event": event_type, "data": jsonable_data}
         event_id = f"{event_type}-{uuid.uuid4()}"

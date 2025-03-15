@@ -570,7 +570,7 @@ async def create_starter_folder(session):
     return (await session.exec(stmt)).first()
 
 
-def create_public_folder(session):
+async def create_public_folder(session):
     if not folder_exists(session, PUBLIC_FOLDER_NANE):
         import uuid
         public_user = create_super_user(db=session, username='public', password=str(uuid.uuid4()))
@@ -582,7 +582,7 @@ def create_public_folder(session):
         session.commit()
         session.refresh(db_folder)
         return db_folder
-    return session.exec(select(Folder).where(Folder.name == PUBLIC_FOLDER_NANE)).first()
+    return (await session.exec(select(Folder).where(Folder.name == PUBLIC_FOLDER_NANE))).first()
 
 
 def _is_valid_uuid(val):
@@ -777,7 +777,7 @@ async def create_or_update_starter_projects(all_types_dict: dict, *, do_create: 
         do_create (bool, optional): Whether to create new projects. Defaults to True.
     """
     async with session_scope() as session:
-        create_public_folder(session)
+        await create_public_folder(session)
         new_folder = await create_starter_folder(session)
         starter_projects = await load_starter_projects()
         await delete_start_projects(session, new_folder.id)

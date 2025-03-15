@@ -128,14 +128,14 @@ export const MenuBar = ({}: {}): JSX.Element => {
         id="menu_status_saved_flow_button"
         className="shrink-0 text-xs font-medium text-accent-emerald-foreground"
       >
-        Saved
+        已保存
       </div>
     );
   }
 
   const handleSave = () => {
     saveFlow().then(() => {
-      setSuccessData({ title: "Saved successfully" });
+      setSuccessData({ title: "保存成功" });
     });
   };
 
@@ -320,7 +320,7 @@ export const MenuBar = ({}: {}): JSX.Element => {
               />
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-44 bg-white dark:bg-background">
-              <DropdownMenuLabel>Options</DropdownMenuLabel>
+              <DropdownMenuLabel>选项</DropdownMenuLabel>
               <DropdownMenuItem
                 onClick={() => {
                   handleAddFlow();
@@ -330,7 +330,7 @@ export const MenuBar = ({}: {}): JSX.Element => {
                 id="menu_new_flow_button"
               >
                 <IconComponent name="Plus" className="header-menu-options" />
-                New
+                新建
               </DropdownMenuItem>
 
               <DropdownMenuItem
@@ -345,7 +345,7 @@ export const MenuBar = ({}: {}): JSX.Element => {
                   name="SquarePen"
                   className="header-menu-options"
                 />
-                Edit Details
+                设置
               </DropdownMenuItem>
               {!autoSaving && (
                 <DropdownMenuItem
@@ -378,7 +378,7 @@ export const MenuBar = ({}: {}): JSX.Element => {
                   name="ScrollText"
                   className="header-menu-options"
                 />
-                Logs
+                日志
               </DropdownMenuItem>
               <DropdownMenuItem
                 className="cursor-pointer"
@@ -400,7 +400,7 @@ export const MenuBar = ({}: {}): JSX.Element => {
                 id="menu_import_flow_button"
               >
                 <IconComponent name="FileUp" className="header-menu-options" />
-                Import
+                导入
               </DropdownMenuItem>
               <ExportModal>
                 <div className="header-menubar-item">
@@ -408,7 +408,7 @@ export const MenuBar = ({}: {}): JSX.Element => {
                     name="FileDown"
                     className="header-menu-options"
                   />
-                  Export
+                  导出
                 </div>
               </ExportModal>
               <DropdownMenuItem
@@ -420,7 +420,7 @@ export const MenuBar = ({}: {}): JSX.Element => {
                 id="menu_undo_flow_button"
               >
                 <ToolbarSelectItem
-                  value="Undo"
+                  value="撤销"
                   icon="Undo"
                   dataTestId=""
                   shortcut={
@@ -438,7 +438,7 @@ export const MenuBar = ({}: {}): JSX.Element => {
                 id="menu_redo_flow_button"
               >
                 <ToolbarSelectItem
-                  value="Redo"
+                  value="重做"
                   icon="Redo"
                   dataTestId=""
                   shortcut={
@@ -459,7 +459,7 @@ export const MenuBar = ({}: {}): JSX.Element => {
                   name="RefreshCcw"
                   className="header-menu-options"
                 />
-                Refresh All
+                刷新全部
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

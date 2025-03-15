@@ -29,8 +29,8 @@ def upgrade() -> None:
     existing_tables = inspector.get_table_names()
     if "ssotoken" not in existing_tables:
         op.create_table('ssotoken',
-        sa.Column('id', sqlmodel.sql.sqltypes.GUID(), nullable=False),
-        sa.Column('user_id', sqlmodel.sql.sqltypes.GUID(), nullable=True),
+        sa.Column('id', sqlmodel.sql.sqltypes.types.Uuid(), nullable=False),
+        sa.Column('user_id', sqlmodel.sql.sqltypes.types.Uuid(), nullable=True),
         sa.Column('access_token', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
         sa.Column('refresh_token', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
         sa.Column('expires_at', sa.DateTime(), nullable=True),

@@ -20,6 +20,6 @@ async def get_tenant_access_token(app_id, app_secret, timeout=5) -> str:
 
 
 async def get_user_access_token(user_id: UUID) -> str:
-    async with get_db_service().with_async_session() as db:
+    async with get_db_service().with_session() as db:
         user_access_token = await get_user_access_token_from_db(db, get_settings_service(), user_id)
     return user_access_token

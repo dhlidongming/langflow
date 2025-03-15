@@ -15,7 +15,7 @@ from cas import CASClient
 
 from sqlalchemy.exc import IntegrityError
 
-from langflow.api.utils import AsyncDbSession
+from langflow.api.utils import DbSession
 from langflow.services.auth.utils import (
     authenticate_user,
     create_refresh_token,
@@ -50,12 +50,12 @@ def get_api_key_from_username(username: str):
     return response['models'][0]['apiKey']
 
 
-async def update_dhgate_llm_api_key(userid: str, username: str, db: AsyncDbSession, variable_service: VariableService):
+async def update_dhgate_llm_api_key(userid: str, username: str, db: DbSession, variable_service: VariableService):
     global_variable_name = 'dhgate-llm-api-key'
     try:
         try:
-            with session_scope() as session:
-                dhgate_llm_api_key = variable_service.get_variable(field='', name=global_variable_name, session=session, user_id=userid)
+            async with session_scope() as session:
+                dhgate_llm_api_key = await variable_service.get_variable(field='', name=global_variable_name, session=session, user_id=userid)
             logger.info(f'dhgate_llm_api_key alreay exists: {dhgate_llm_api_key}')
         except ValueError as e:
             logger.info(f'dhgate_llm_api_key not exists, create it for user: {username}')
@@ -74,7 +74,7 @@ async def update_dhgate_llm_api_key(userid: str, username: str, db: AsyncDbSessi
         return None
 
 
-async def create_dhgate_default_folder_if_it_doesnt_exist(session: AsyncDbSession, user_id: UUID):
+async def create_dhgate_default_folder_if_it_doesnt_exist(session: DbSession, user_id: UUID):
     folder = (await session.exec(
         select(Folder).where(and_(Folder.user_id == user_id, Folder.name == DEFAULT_FOLDER_NAME)))).first()
     if not folder:
@@ -100,7 +100,7 @@ async def create_dhgate_default_folder_if_it_doesnt_exist(session: AsyncDbSessio
     return folder
 
 
-async def get_user_from_db(username: str, password: str, db: AsyncDbSession, variable_service: VariableService):
+async def get_user_from_db(username: str, password: str, db: DbSession, variable_service: VariableService):
     user = await get_user_by_username(db, username)
 
     if not user:
@@ -135,7 +135,7 @@ async def get_user_from_db(username: str, password: str, db: AsyncDbSession, var
     return user
 
 
-async def handle_successful_authentication(user, response: Response, db: AsyncDbSession,
+async def handle_successful_authentication(user, response: Response, db: DbSession,
                                            settings_service: SettingsService, variable_service: VariableService):
     auth_settings = settings_service.auth_settings
     tokens = await create_user_tokens(user_id=user.id, db=db, update_last_login=True)
@@ -175,7 +175,7 @@ async def handle_successful_authentication(user, response: Response, db: AsyncDb
 @router.post("/auth/cas/login", response_class=JSONResponse)
 async def login_via_cas(response: Response,
                         request: Request,
-                        db: AsyncDbSession,
+                        db: DbSession,
                         settings_service: SettingsService = Depends(get_settings_service),
                         variable_service: VariableService = Depends(get_variable_service)):
     ticket = request.query_params.get("ticket")
@@ -218,7 +218,7 @@ async def refresh_expired_token(settings_service: SettingsService):
     from datetime import datetime, timedelta
     token_url = "https://open.feishu.cn/open-apis/authen/v2/oauth/token"
 
-    async with get_db_service().with_async_session() as db:
+    async with get_db_service().with_session() as db:
         stmt = select(SSOToken)
         result = await db.exec(stmt)
         tokens = result.all()
@@ -251,7 +251,7 @@ async def refresh_expired_token(settings_service: SettingsService):
 @router.post("/auth/oauth2/login", response_class=JSONResponse)
 async def login_via_oauth2(response: Response,
                            request: Request,
-                           db: AsyncDbSession,
+                           db: DbSession,
                            settings_service: SettingsService = Depends(get_settings_service),
                            variable_service: VariableService = Depends(get_variable_service)):
     # 获取授权后的token

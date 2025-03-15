@@ -1,7 +1,7 @@
 import { track } from "@/customization/utils/analytics";
 import { useState } from "react";
 import { Control } from "react-hook-form";
-import IOModal from "@/modals/IOModal/newModal";
+import IOModal from "@/modals/IOModal/new-modal";
 import useAlertStore from "../../../stores/alertStore";
 import useFlowsManagerStore from "../../../stores/flowsManagerStore";
 import { FlowType } from "../../../types/flow";
@@ -19,6 +19,7 @@ import {
 } from "../../ui/card";
 import { Checkbox } from "../../ui/checkbox";
 import { FormControl, FormField } from "../../ui/form";
+import Loading from "../../ui/loading";
 import useDragStart from "./hooks/use-on-drag-start";
 import { convertTestName } from "./utils/convert-test-name";
 
@@ -180,9 +181,10 @@ export default function CollectionCardComponent({
       </Card>
       {openPlayground && (
         <IOModal
+          key={data.id}
+          cleanOnClose={true}
           open={openPlayground}
           setOpen={setOpenPlayground}
-          canvasOpen
         >
           <></>
         </IOModal>

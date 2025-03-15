@@ -215,6 +215,7 @@ class FlowHeader(BaseModel):
     endpoint_name: str | None = Field(None, description="The name of the endpoint associated with this flow")
     description: str | None = Field(None, description="A description of the flow")
     data: dict | None = Field(None, description="The data of the component, if is_component is True")
+    updated_at: datetime | None = Field(default_factory=lambda: datetime.now(timezone.utc), nullable=True)
 
     @field_validator("data", mode="before")
     @classmethod
@@ -223,6 +224,27 @@ class FlowHeader(BaseModel):
             return None
         return value
 
+    # updated_at can be serialized to JSON
+    @field_serializer("updated_at")
+    def serialize_datetime(self, value):
+        if isinstance(value, datetime):
+            # I'm getting 2024-05-29T17:57:17.631346
+            # and I want 2024-05-29T17:57:17-05:00
+            value = value.replace(microsecond=0)
+            if value.tzinfo is None:
+                value = value.replace(tzinfo=timezone.utc)
+            return value.isoformat()
+        return value
+
+    @field_validator("updated_at", mode="before")
+    @classmethod
+    def validate_dt(cls, v):
+        if v is None:
+            return v
+        if isinstance(v, datetime):
+            return v
+
+        return datetime.fromisoformat(v)
 
 class FlowUpdate(SQLModel):
     name: str | None = None

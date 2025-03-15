@@ -11,7 +11,7 @@ import TableComponent from "../../../components/core/parameterRenderComponent/co
 import useAlertStore from "../../../stores/alertStore";
 import { useMessagesStore } from "../../../stores/messagesStore";
 import { extractColumnsFromRows, messagesSorter } from "../../../utils/utils";
-import PaginatorComponent from "@/components/paginatorComponent";
+import PaginatorComponent from "@/components/common/paginatorComponent";
 
 
 export default function SessionView({
@@ -53,7 +53,7 @@ export default function SessionView({
       setPageIndex(newPageIndex);
       setPageSize(newPageSize);
     }
-  }, []);
+  }, [pageIndex, pageSize]); // 首次渲染和依赖项变化时会创建。如果依赖项为空，后续不会重新创建，因此内部的pageIndex/pageSize不会变化，导致无法翻回第1页
 
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
 
@@ -111,7 +111,9 @@ export default function SessionView({
     <div className="flex h-full w-full items-center justify-center align-middle">
       <Loading></Loading>
     </div>
-  ) : (<>
+  ) : (
+    <div className="flex h-full w-full flex-col">
+      <div className="flex-grow overflow-auto">
     <TableComponent
       key={"sessionView"}
       onDelete={handleRemoveMessages}
@@ -126,22 +128,22 @@ export default function SessionView({
       rowSelection="multiple"
       suppressRowClickSelection={true}
       pagination={false}
-      tableOptions={true}
       columnDefs={columns.sort(messagesSorter)}
       rowData={rows}
     />
-    {!isFetching && (data?.pagination.total ?? 0) >= 10 && (
-      <div className="flex justify-end px-3 py-4">
-        <PaginatorComponent
-          pageIndex={data?.pagination.page ?? 1}
-          pageSize={data?.pagination.size ?? 10}
-          rowsCount={[12, 24, 48, 96]}
-          totalRowsCount={data?.pagination.total ?? 0}
-          paginate={handlePageChange}
-          pages={data?.pagination.pages}
-        />
       </div>
-    )}
-    </>
+      {!isFetching && (data?.pagination.total ?? 0) >= 10 && (
+        <div className="flex-shrink-0 justify-end px-3 py-4">
+          <PaginatorComponent
+            pageIndex={data?.pagination.page ?? 1}
+            pageSize={data?.pagination.size ?? pageSize}
+            rowsCount={[12, 24, 48, 96]}
+            totalRowsCount={data?.pagination.total ?? 0}
+            paginate={handlePageChange}
+            pages={data?.pagination.pages}
+          />
+        </div>
+      )}
+    </div>
   );
 }

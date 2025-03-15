@@ -5,7 +5,7 @@ from langflow.events.event_manager import EventManager
 from langflow.graph import Vertex, InterfaceVertex, StateVertex, CustomComponentVertex
 from loguru import logger
 
-from langflow.graph.vertex.types import ComponentVertex
+from langflow.graph.vertex.vertex_types import ComponentVertex
 from langflow.interface import initialize
 
 
