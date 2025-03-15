@@ -57,8 +57,8 @@ class MCPSse(Component):
     client = MCPSseClient()
     tools = types.ListToolsResult
     tool_names = [str]
-    display_name = "MCP Tools (SSE)"
-    description = "Connects to an MCP server over SSE and exposes it's tools as langflow tools to be used by an Agent."
+    display_name = "MCP 工具 (SSE)"
+    description = "通过 SSE 连接到 MCP 服务器，并将其工具作为 langflow 工具向代理公开使用。"
     documentation: str = "http://docs.langflow.org/components/custom"
     icon = "code"
     name = "MCPSse"
@@ -67,14 +67,14 @@ class MCPSse(Component):
         MessageTextInput(
             name="url",
             display_name="mcp sse url",
-            info="sse url",
+            info="sse 地址",
             value="http://localhost:7860/api/v1/mcp/sse",
             tool_mode=True,
         ),
     ]
 
     outputs = [
-        Output(display_name="Tools", name="tools", method="build_output"),
+        Output(display_name="工具", name="tools", method="build_output"),
     ]
 
     async def build_output(self) -> list[Tool]:

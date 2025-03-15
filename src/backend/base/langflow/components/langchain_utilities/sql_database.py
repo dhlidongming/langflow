@@ -10,17 +10,17 @@ from langflow.io import (
 
 
 class SQLDatabaseComponent(Component):
-    display_name = "SQLDatabase"
-    description = "SQL Database"
+    display_name = "SQL数据库"
+    description = "SQL 数据库"
     name = "SQLDatabase"
     icon = "LangChain"
 
     inputs = [
-        StrInput(name="uri", display_name="URI", info="URI to the database.", required=True),
+        StrInput(name="uri", display_name="URI", info="数据库的 URI。", required=True),
     ]
 
     outputs = [
-        Output(display_name="SQLDatabase", name="SQLDatabase", method="build_sqldatabase"),
+        Output(display_name="SQL数据库", name="SQLDatabase", method="build_sqldatabase"),
     ]
 
     def clean_up_uri(self, uri: str) -> str:

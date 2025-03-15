@@ -10,50 +10,49 @@ from langflow.schema.message import Message
 
 
 class LLMRouterComponent(Component):
-    display_name = "LLM Router"
-    description = "Routes the input to the most appropriate LLM based on OpenRouter model specifications"
+    display_name = "LLM 路由器"
+    description = "根据 OpenRouter 模型规格将输入路由到最合适的 LLM"
     icon = "git-branch"
 
     inputs = [
         HandleInput(
             name="models",
-            display_name="Language Models",
+            display_name="语言模型",
             input_types=["LanguageModel"],
             required=True,
             is_list=True,
-            info="List of LLMs to route between",
+            info="要在其中进行路由的 LLM 列表",
         ),
         HandleInput(
             name="input_value",
-            display_name="Input",
+            display_name="输入",
             input_types=["Message"],
-            info="The input message to be routed",
+            info="要路由的输入消息",
         ),
         HandleInput(
             name="judge_llm",
-            display_name="Judge LLM",
+            display_name="评估 LLM",
             input_types=["LanguageModel"],
-            info="LLM that will evaluate and select the most appropriate model",
+            info="将评估并选择最合适模型的 LLM",
         ),
         DropdownInput(
             name="optimization",
-            display_name="Optimization",
+            display_name="优化",
             options=["quality", "speed", "cost", "balanced"],
             value="balanced",
-            info="Optimization preference for model selection",
+            info="模型选择的优化偏好",
         ),
     ]
 
     outputs = [
-        Output(display_name="Output", name="output", method="route_to_model"),
+        Output(display_name="输出", name="output", method="route_to_model"),
         Output(
-            display_name="Selected Model",
+            display_name="选择的模型",
             name="selected_model",
             method="get_selected_model",
             required_inputs=["output"],
         ),
     ]
-
     _selected_model_name: str | None = None
 
     def get_selected_model(self) -> str:

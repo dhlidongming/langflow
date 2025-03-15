@@ -10,8 +10,8 @@ from langflow.schema import Data
 
 
 class ToolCallingAgentComponent(LCToolsAgentComponent):
-    display_name: str = "Tool Calling Agent"
-    description: str = "An agent designed to utilize various tools seamlessly within workflows."
+    display_name: str = "工具调用智能体"
+    description: str = "一个设计用于在工作流中无缝利用各种工具的智能体。"
     icon = "LangChain"
     name = "ToolCallingAgent"
 
@@ -19,23 +19,23 @@ class ToolCallingAgentComponent(LCToolsAgentComponent):
         *LCToolsAgentComponent._base_inputs,
         HandleInput(
             name="llm",
-            display_name="Language Model",
+            display_name="语言模型",
             input_types=["LanguageModel"],
             required=True,
-            info="Language model that the agent utilizes to perform tasks effectively.",
+            info="智能体用于有效执行任务的语言模型。",
         ),
         MessageTextInput(
             name="system_prompt",
-            display_name="System Prompt",
-            info="System prompt to guide the agent's behavior.",
+            display_name="系统提示",
+            info="指导智能体行为的系统提示。",
             value="You are a helpful assistant that can use tools to answer questions and perform tasks.",
         ),
         DataInput(
             name="chat_history",
-            display_name="Chat Memory",
+            display_name="聊天记忆",
             is_list=True,
             advanced=True,
-            info="This input stores the chat history, allowing the agent to remember previous conversations.",
+            info="此输入存储聊天历史，使智能体能够记住以前的对话。",
         ),
     ]
 

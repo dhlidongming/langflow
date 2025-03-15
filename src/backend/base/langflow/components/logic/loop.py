@@ -4,23 +4,23 @@ from langflow.schema import Data
 
 
 class LoopComponent(Component):
-    display_name = "Loop"
+    display_name = "循环"
     description = (
-        "Iterates over a list of Data objects, outputting one item at a time and aggregating results from loop inputs."
+        "遍历Data对象列表，一次输出一个项目，并从循环输入中聚合结果。"
     )
     icon = "infinity"
 
     inputs = [
         DataInput(
             name="data",
-            display_name="Data",
-            info="The initial list of Data objects to iterate over.",
+            display_name="数据",
+            info="要迭代的Data对象的初始列表。",
         ),
     ]
 
     outputs = [
-        Output(display_name="Item", name="item", method="item_output", allows_loop=True),
-        Output(display_name="Done", name="done", method="done_output"),
+        Output(display_name="项目", name="item", method="item_output", allows_loop=True),
+        Output(display_name="完成", name="done", method="done_output"),
     ]
 
     def initialize_data(self) -> None:

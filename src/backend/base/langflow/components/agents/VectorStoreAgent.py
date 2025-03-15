@@ -9,6 +9,7 @@ class VectorStoreAgentComponent(LCAgentComponent):
     display_name = "向量存储Agent"
     description = "从向量存储构建一个Agent。"
     name = "VectorStoreAgent"
+    legacy = True
 
     inputs = [
         *LCAgentComponent._base_inputs,

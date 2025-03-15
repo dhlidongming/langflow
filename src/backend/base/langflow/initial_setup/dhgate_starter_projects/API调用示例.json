@@ -258,6 +258,7 @@
               "text_key_validator"
             ],
             "frozen": false,
+            "icon": "ListFilter",
             "legacy": false,
             "lf_version": "1.0.19",
             "metadata": {},
@@ -507,11 +508,13 @@
                 "dynamic": false,
                 "info": "如果为True，则会自动处理分页结果并返回所有数据。",
                 "list": false,
+                "list_add_label": "Add More",
                 "name": "is_paginated",
                 "placeholder": "",
                 "required": false,
                 "show": true,
                 "title_case": false,
+                "tool_mode": false,
                 "trace_as_metadata": true,
                 "type": "bool",
                 "value": false
@@ -523,11 +526,13 @@
                 "dynamic": false,
                 "info": "如果为False，则不会验证SSL证书。",
                 "list": false,
+                "list_add_label": "Add More",
                 "name": "is_verify",
                 "placeholder": "",
                 "required": false,
                 "show": true,
                 "title_case": false,
+                "tool_mode": false,
                 "trace_as_metadata": true,
                 "type": "bool",
                 "value": true
@@ -561,6 +566,7 @@
                 "dynamic": false,
                 "info": "Body包含字段的数量",
                 "list": false,
+                "list_add_label": "Add More",
                 "name": "number_of_body_fields",
                 "placeholder": "",
                 "range_spec": {
@@ -574,6 +580,7 @@
                 "required": false,
                 "show": true,
                 "title_case": false,
+                "tool_mode": false,
                 "trace_as_metadata": true,
                 "type": "int",
                 "value": 0
@@ -585,6 +592,7 @@
                 "dynamic": false,
                 "info": "Headers包含字段的数量",
                 "list": false,
+                "list_add_label": "Add More",
                 "name": "number_of_header_fields",
                 "placeholder": "",
                 "range_spec": {
@@ -598,6 +606,7 @@
                 "required": false,
                 "show": true,
                 "title_case": false,
+                "tool_mode": false,
                 "trace_as_metadata": true,
                 "type": "int",
                 "value": 0
@@ -609,6 +618,7 @@
                 "dynamic": false,
                 "info": "Query Parameters包含字段的数量",
                 "list": false,
+                "list_add_label": "Add More",
                 "name": "number_of_param_field",
                 "placeholder": "",
                 "range_spec": {
@@ -622,6 +632,7 @@
                 "required": false,
                 "show": true,
                 "title_case": false,
+                "tool_mode": false,
                 "trace_as_metadata": true,
                 "type": "int",
                 "value": 0
@@ -633,11 +644,13 @@
                 "dynamic": false,
                 "info": "选择要从输出json中提取的字段。如果留空，则返回整个响应。key为结果json的key, value为要返回的字段名称。",
                 "list": true,
+                "list_add_label": "Add More",
                 "name": "output_filter",
                 "placeholder": "",
                 "required": false,
                 "show": true,
                 "title_case": false,
+                "tool_mode": false,
                 "trace_as_input": true,
                 "type": "dict",
                 "value": {}
@@ -688,6 +701,7 @@
                   "Message"
                 ],
                 "list": false,
+                "list_add_label": "Add More",
                 "load_from_db": false,
                 "multiline": true,
                 "name": "url",

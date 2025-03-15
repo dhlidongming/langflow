@@ -10,23 +10,23 @@ from langflow.schema.message import Message
 
 
 class WikidataComponent(Component):
-    display_name = "Wikidata"
-    description = "Performs a search using the Wikidata API."
+    display_name = "维基数据"
+    description = "使用维基数据 API 进行搜索。"
     icon = "Wikipedia"
 
     inputs = [
         MultilineInput(
             name="query",
-            display_name="Query",
-            info="The text query for similarity search on Wikidata.",
+            display_name="查询",
+            info="在维基数据上进行相似性搜索的文本查询。",
             required=True,
             tool_mode=True,
         ),
     ]
 
     outputs = [
-        Output(display_name="Data", name="data", method="fetch_content"),
-        Output(display_name="Message", name="text", method="fetch_content_text"),
+        Output(display_name="Data数据", name="data", method="fetch_content"),
+        Output(display_name="消息", name="text", method="fetch_content_text"),
     ]
 
     def fetch_content(self) -> list[Data]:

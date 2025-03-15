@@ -10,23 +10,23 @@ from langflow.schema import Data
 class PythonREPLComponent(Component):
     display_name = "Python REPL"
     description = (
-        "A Python code executor that lets you run Python code with specific imported modules. "
-        "Remember to always use print() to see your results. Example: print(df.head())"
+        "一个Python代码执行器，允许您运行带有特定导入模块的Python代码。"
+        "请务必使用print()来查看结果。例如：print(df.head())"
     )
     icon = "Python"
 
     inputs = [
         StrInput(
             name="global_imports",
-            display_name="Global Imports",
-            info="A comma-separated list of modules to import globally, e.g. 'math,numpy,pandas'.",
+            display_name="全局导入",
+            info="一个以逗号分隔的全局导入模块列表，例如 'math,numpy,pandas'。",
             value="math,pandas",
             required=True,
         ),
         CodeInput(
             name="python_code",
-            display_name="Python Code",
-            info="The Python code to execute. Only modules specified in Global Imports can be used.",
+            display_name="Python代码",
+            info="要执行的Python代码。只能使用在全局导入中指定的模块。",
             value="print('Hello, World!')",
             tool_mode=True,
             required=True,
@@ -35,7 +35,7 @@ class PythonREPLComponent(Component):
 
     outputs = [
         Output(
-            display_name="Results",
+            display_name="结果",
             name="results",
             type_=Data,
             method="run_python_repl",

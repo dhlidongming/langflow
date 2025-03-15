@@ -3,8 +3,8 @@ from langflow.schema import Data
 
 
 class ListenComponent(CustomComponent):
-    display_name = "Listen"
-    description = "A component to listen for a notification."
+    display_name = "监听"
+    description = "用于监听通知的组件。"
     name = "Listen"
     beta: bool = True
     icon = "Radio"
@@ -12,8 +12,8 @@ class ListenComponent(CustomComponent):
     def build_config(self):
         return {
             "name": {
-                "display_name": "Name",
-                "info": "The name of the notification to listen for.",
+                "display_name": "名称",
+                "info": "要监听的通知的名称。",
             },
         }
 

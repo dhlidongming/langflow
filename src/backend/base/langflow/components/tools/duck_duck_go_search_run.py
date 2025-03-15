@@ -10,40 +10,40 @@ from langflow.schema.message import Message
 class DuckDuckGoSearchComponent(Component):
     """Component for performing web searches using DuckDuckGo."""
 
-    display_name = "DuckDuckGo Search"
-    description = "Search the web using DuckDuckGo with customizable result limits"
+    display_name = "DuckDuckGo 搜索"
+    description = "使用 DuckDuckGo 搜索网络，并可自定义结果限制"
     documentation = "https://python.langchain.com/docs/integrations/tools/ddg"
     icon = "DuckDuckGo"
 
     inputs = [
         MessageTextInput(
             name="input_value",
-            display_name="Search Query",
+            display_name="搜索查询",
             required=True,
-            info="The search query to execute with DuckDuckGo",
+            info="要用 DuckDuckGo 执行的搜索查询",
             tool_mode=True,
         ),
         IntInput(
             name="max_results",
-            display_name="Max Results",
+            display_name="最大结果数",
             value=5,
             required=False,
             advanced=True,
-            info="Maximum number of search results to return",
+            info="返回的最大搜索结果数",
         ),
         IntInput(
             name="max_snippet_length",
-            display_name="Max Snippet Length",
+            display_name="最大片段长度",
             value=100,
             required=False,
             advanced=True,
-            info="Maximum length of each result snippet",
+            info="每个结果片段的最大长度",
         ),
     ]
 
     outputs = [
-        Output(display_name="Data", name="data", method="fetch_content"),
-        Output(display_name="Text", name="text", method="fetch_content_text"),
+        Output(display_name="Data数据", name="data", method="fetch_content"),
+        Output(display_name="文本", name="text", method="fetch_content_text"),
     ]
 
     def _build_wrapper(self) -> DuckDuckGoSearchRun:

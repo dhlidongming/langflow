@@ -80,9 +80,9 @@ class MCPStdio(Component):
     client = MCPStdioClient()
     tools = types.ListToolsResult
     tool_names = [str]
-    display_name = "MCP Tools (stdio)"
+    display_name = "MCP 工具 (stdio)"
     description = (
-        "Connects to an MCP server over stdio and exposes it's tools as langflow tools to be used by an Agent."
+        "通过 stdio 连接到 MCP 服务器，并将其工具作为 langflow 工具公开给代理使用。"
     )
     documentation: str = "http://docs.langflow.org/components/custom"
     icon = "code"
@@ -91,15 +91,15 @@ class MCPStdio(Component):
     inputs = [
         MessageTextInput(
             name="command",
-            display_name="mcp command",
-            info="mcp command",
+            display_name="mcp 命令",
+            info="mcp 命令",
             value="uvx mcp-sse-shim@latest",
             tool_mode=True,
         ),
     ]
 
     outputs = [
-        Output(display_name="Tools", name="tools", method="build_output"),
+        Output(display_name="工具", name="tools", method="build_output"),
     ]
 
     async def build_output(self) -> list[Tool]:

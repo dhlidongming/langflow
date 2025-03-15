@@ -14,29 +14,29 @@ from langflow.schema.message import Message
 
 
 class GitExtractorComponent(Component):
-    display_name = "GitExtractor"
-    description = "Analyzes a Git repository and returns file contents and complete repository information"
+    display_name = "Git提取器"
+    description = "分析Git存储库并返回文件内容和完整的存储库信息"
     icon = "GitLoader"
 
     inputs = [
         MessageTextInput(
             name="repository_url",
-            display_name="Repository URL",
-            info="URL of the Git repository (e.g., https://github.com/username/repo)",
+            display_name="存储库URL",
+            info="Git存储库的URL (例如, https://github.com/username/repo)",
             value="",
         ),
     ]
 
     outputs = [
         Output(
-            display_name="Text-Based File Contents",
+            display_name="基于文本的文件内容",
             name="text_based_file_contents",
             method="get_text_based_file_contents",
         ),
-        Output(display_name="Directory Structure", name="directory_structure", method="get_directory_structure"),
-        Output(display_name="Repository Info", name="repository_info", method="get_repository_info"),
-        Output(display_name="Statistics", name="statistics", method="get_statistics"),
-        Output(display_name="Files Content", name="files_content", method="get_files_content"),
+        Output(display_name="目录结构", name="directory_structure", method="get_directory_structure"),
+        Output(display_name="存储库信息", name="repository_info", method="get_repository_info"),
+        Output(display_name="统计数据", name="statistics", method="get_statistics"),
+        Output(display_name="文件内容", name="files_content", method="get_files_content"),
     ]
 
     @asynccontextmanager

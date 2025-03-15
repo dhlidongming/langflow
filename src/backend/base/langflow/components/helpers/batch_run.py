@@ -11,11 +11,10 @@ if TYPE_CHECKING:
 
 
 class BatchRunComponent(Component):
-    display_name = "Batch Run"
+    display_name = "批量运行"
     description = (
-        "Runs a language model over each row of a DataFrame's text column and returns a new "
-        "DataFrame with two columns: 'text_input' (the original text) and 'model_response' "
-        "containing the model's response."
+        "对DataFrame的文本列的每一行运行语言模型，并返回一个新DataFrame，其中包含两个列："
+        "'text_input'（原始文本）和'model_response'（包含模型响应）。"
     )
     icon = "List"
     beta = True
@@ -23,35 +22,35 @@ class BatchRunComponent(Component):
     inputs = [
         HandleInput(
             name="model",
-            display_name="Language Model",
-            info="Connect the 'Language Model' output from your LLM component here.",
+            display_name="语言模型",
+            info="在此处连接您的LLM组件的 '语言模型' 输出。",
             input_types=["LanguageModel"],
         ),
         MultilineInput(
             name="system_message",
-            display_name="System Message",
-            info="Multi-line system instruction for all rows in the DataFrame.",
+            display_name="系统消息",
+            info="DataFrame所有行的多行系统指令。",
             required=False,
         ),
         DataFrameInput(
             name="df",
-            display_name="DataFrame",
-            info="The DataFrame whose column (specified by 'column_name') we'll treat as text messages.",
+            display_name="数据框",
+            info="我们将把'DataFrame'中指定的'column_name'列视为文本消息。",
         ),
         StrInput(
             name="column_name",
-            display_name="Column Name",
-            info="The name of the DataFrame column to treat as text messages. Default='text'.",
+            display_name="列名",
+            info="要视为文本消息的DataFrame列的名称。默认='text'。",
             value="text",
         ),
     ]
 
     outputs = [
         Output(
-            display_name="Batch Results",
+            display_name="批量结果",
             name="batch_results",
             method="run_batch",
-            info="A DataFrame with two columns: 'text_input' and 'model_response'.",
+            info="一个包含 'text_input' 和 'model_response' 两个列的DataFrame。",
         ),
     ]
 

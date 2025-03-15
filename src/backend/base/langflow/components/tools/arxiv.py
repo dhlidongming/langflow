@@ -11,33 +11,33 @@ from langflow.schema import Data
 
 class ArXivComponent(Component):
     display_name = "arXiv"
-    description = "Search and retrieve papers from arXiv.org"
+    description = "搜索并获取来自arXiv.org的论文"
     icon = "arXiv"
 
     inputs = [
         MessageTextInput(
             name="search_query",
-            display_name="Search Query",
-            info="The search query for arXiv papers (e.g., 'quantum computing')",
+            display_name="搜索查询",
+            info="arXiv论文的搜索查询（例如，'量子计算'）",
             tool_mode=True,
         ),
         DropdownInput(
             name="search_type",
-            display_name="Search Field",
-            info="The field to search in",
+            display_name="搜索字段",
+            info="要搜索的字段",
             options=["all", "title", "abstract", "author", "cat"],  # cat is for category
             value="all",
         ),
         IntInput(
             name="max_results",
-            display_name="Max Results",
-            info="Maximum number of results to return",
+            display_name="最大结果数",
+            info="要返回的最大结果数量",
             value=10,
         ),
     ]
 
     outputs = [
-        Output(display_name="Papers", name="papers", method="search_papers"),
+        Output(display_name="论文", name="papers", method="search_papers"),
     ]
 
     def build_query_url(self) -> str:

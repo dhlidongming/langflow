@@ -11,8 +11,8 @@ class FileComponent(BaseFileComponent):
     resolving paths, validating file types, and optionally using multithreading for processing.
     """
 
-    display_name = "File"
-    description = "Load a file to be used in your project."
+    display_name = "文件"
+    description = "加载一个文件供您的项目使用。"
     icon = "file-text"
     name = "File"
 
@@ -22,16 +22,16 @@ class FileComponent(BaseFileComponent):
         *BaseFileComponent._base_inputs,
         BoolInput(
             name="use_multithreading",
-            display_name="[Deprecated] Use Multithreading",
+            display_name="[已弃用] 使用多线程",
             advanced=True,
             value=True,
-            info="Set 'Processing Concurrency' greater than 1 to enable multithreading.",
+            info="将'处理并发性'设置为大于1以启用多线程。",
         ),
         IntInput(
             name="concurrency_multithreading",
-            display_name="Processing Concurrency",
+            display_name="处理并发性",
             advanced=True,
-            info="When multiple files are being processed, the number of files to process concurrently.",
+            info="当正在处理多个文件时，要同时处理的文件数。",
             value=1,
         ),
     ]

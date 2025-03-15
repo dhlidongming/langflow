@@ -3,19 +3,19 @@ from langflow.schema import Data
 
 
 class NotifyComponent(CustomComponent):
-    display_name = "Notify"
-    description = "A component to generate a notification to Get Notified component."
+    display_name = "通知"
+    description = "用于生成到通知组件的通知的组件。"
     icon = "Notify"
     name = "Notify"
     beta: bool = True
 
     def build_config(self):
         return {
-            "name": {"display_name": "Name", "info": "The name of the notification."},
-            "data": {"display_name": "Data", "info": "The data to store."},
+            "name": {"display_name": "名称", "info": "通知的名称。"},
+            "data": {"display_name": "数据", "info": "要存储的数据。"},
             "append": {
-                "display_name": "Append",
-                "info": "If True, the record will be appended to the notification.",
+                "display_name": "追加",
+                "info": "如果为 True，记录将被追加到通知中。",
             },
         }
 

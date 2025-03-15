@@ -5,37 +5,37 @@ from langflow.schema import Data
 
 
 class AlterMetadataComponent(Component):
-    display_name = "Alter Metadata"
-    description = "Adds/Removes Metadata Dictionary on inputs"
+    display_name = "修改元数据"
+    description = "在输入对象上添加或移除元数据字典"
     icon = "merge"
     name = "AlterMetadata"
 
     inputs = [
         HandleInput(
             name="input_value",
-            display_name="Input",
-            info="Object(s) to which Metadata should be added",
+            display_name="输入",
+            info="需要添加元数据的对象",
             required=False,
             input_types=["Message", "Data"],
             is_list=True,
         ),
         StrInput(
             name="text_in",
-            display_name="User Text",
-            info="Text input; value will be in 'text' attribute of Data object. Empty text entries are ignored.",
+            display_name="用户文本",
+            info="文本输入；值将作为Data对象的'text'属性处理。空文本条目将被忽略。",
             required=False,
         ),
         NestedDictInput(
             name="metadata",
-            display_name="Metadata",
-            info="Metadata to add to each object",
+            display_name="元数据",
+            info="要添加到每个对象的元数据",
             input_types=["Data"],
             required=True,
         ),
         MessageTextInput(
             name="remove_fields",
-            display_name="Fields to Remove",
-            info="Metadata Fields to Remove",
+            display_name="要移除的字段",
+            info="要移除的元数据字段",
             required=False,
             is_list=True,
         ),
@@ -44,8 +44,8 @@ class AlterMetadataComponent(Component):
     outputs = [
         Output(
             name="data",
-            display_name="Data",
-            info="List of Input objects each with added Metadata",
+            display_name="Data数据",
+            info="每个具有添加的元数据的输入对象列表",
             method="process_output",
         ),
     ]

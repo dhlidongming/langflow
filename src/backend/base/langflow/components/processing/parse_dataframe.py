@@ -4,39 +4,39 @@ from langflow.schema.message import Message
 
 
 class ParseDataFrameComponent(Component):
-    display_name = "Parse DataFrame"
+    display_name = "解析数据框"
     description = (
-        "Convert a DataFrame into plain text following a specified template. "
-        "Each column in the DataFrame is treated as a possible template key, e.g. {col_name}."
+        "将数据框转换为遵循指定模板的纯文本。"
+        "数据框中的每一列都被视为可能的模板键，例如 {col_name}。"
     )
     icon = "braces"
     name = "ParseDataFrame"
 
     inputs = [
-        DataFrameInput(name="df", display_name="DataFrame", info="The DataFrame to convert to text rows."),
+        DataFrameInput(name="df", display_name="数据框", info="要转换为文本行的数据框."),
         MultilineInput(
             name="template",
-            display_name="Template",
+            display_name="模板",
             info=(
-                "The template for formatting each row. "
-                "Use placeholders matching column names in the DataFrame, for example '{col1}', '{col2}'."
+                "格式化每行的模板。"
+                "使用与数据框列名匹配的占位符，例如 '{col1}', '{col2}'。"
             ),
             value="{text}",
         ),
         StrInput(
             name="sep",
-            display_name="Separator",
+            display_name="分隔符",
             advanced=True,
             value="\n",
-            info="String that joins all row texts when building the single Text output.",
+            info="在构建单个文本输出时，用于连接所有行文本的字符串。",
         ),
     ]
 
     outputs = [
         Output(
-            display_name="Text",
+            display_name="文本",
             name="text",
-            info="All rows combined into a single text, each row formatted by the template and separated by `sep`.",
+            info="所有行组合成一个单一文本，每行由模板格式化并由 `sep` 分隔。",
             method="parse_data",
         ),
     ]

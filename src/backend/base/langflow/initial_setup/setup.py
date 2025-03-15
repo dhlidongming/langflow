@@ -571,7 +571,7 @@ async def create_starter_folder(session):
 
 
 async def create_public_folder(session):
-    if not folder_exists(session, PUBLIC_FOLDER_NANE):
+    if not await folder_exists(session, PUBLIC_FOLDER_NANE):
         import uuid
         public_user = create_super_user(db=session, username='public', password=str(uuid.uuid4()))
         public_user_id = public_user.id if public_user else None

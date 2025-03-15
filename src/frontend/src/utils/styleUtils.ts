@@ -493,7 +493,7 @@ export const SIDEBAR_CATEGORIES = [
   { display_name: "已保存的组件", name: "saved_components", icon: "GradientSave" },
   { display_name: "输入", name: "inputs", icon: "Download" },
   { display_name: "输出", name: "outputs", icon: "Upload" },
-  { display_name: "提示", name: "prompts", icon: "TerminalSquare" },
+  { display_name: "提示词", name: "prompts", icon: "TerminalSquare" },
   { display_name: "数据", name: "data", icon: "Database" },
   { display_name: "飞书", name: "feishu", icon: "Network" },
   { display_name: "数据处理", name: "processing", icon: "ListFilter" },

@@ -6,16 +6,16 @@ from langflow.io import IntInput
 
 
 class FakeEmbeddingsComponent(LCEmbeddingsModel):
-    display_name = "Fake Embeddings"
-    description = "Generate fake embeddings, useful for initial testing and connecting components."
+    display_name = "假嵌入"
+    description = "生成假的嵌入，对初步测试和连接组件很有用。"
     icon = "LangChain"
     name = "LangChainFakeEmbeddings"
 
     inputs = [
         IntInput(
             name="dimensions",
-            display_name="Dimensions",
-            info="The number of dimensions the resulting output embeddings should have.",
+            display_name="维度",
+            info="结果输出嵌入应具备的维度数量。",
             value=5,
         ),
     ]

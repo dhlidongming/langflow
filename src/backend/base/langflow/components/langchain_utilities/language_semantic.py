@@ -16,9 +16,9 @@ from langflow.schema import Data
 class SemanticTextSplitterComponent(LCTextSplitterComponent):
     """Split text into semantically meaningful chunks using semantic similarity."""
 
-    display_name: str = "Semantic Text Splitter"
+    display_name: str = "语义文本拆分器"
     name: str = "SemanticTextSplitter"
-    description: str = "Split text into semantically meaningful chunks using semantic similarity."
+    description: str = "使用语义相似性将文本拆分为语义上有意义的块。"
     documentation = "https://python.langchain.com/docs/how_to/semantic-chunker/"
     beta = True  # this component is beta because it is imported from langchain_experimental
     icon = "LangChain"
@@ -26,60 +26,60 @@ class SemanticTextSplitterComponent(LCTextSplitterComponent):
     inputs = [
         HandleInput(
             name="data_inputs",
-            display_name="Data Inputs",
-            info="List of Data objects containing text and metadata to split.",
+            display_name="数据输入",
+            info="包含要拆分的文本和元数据的数据对象列表。",
             input_types=["Data"],
             is_list=True,
             required=True,
         ),
         HandleInput(
             name="embeddings",
-            display_name="Embeddings",
-            info="Embeddings model to use for semantic similarity. Required.",
+            display_name="嵌入",
+            info="用于语义相似性的嵌入模型。必需。",
             input_types=["Embeddings"],
             is_list=False,
             required=True,
         ),
         DropdownInput(
             name="breakpoint_threshold_type",
-            display_name="Breakpoint Threshold Type",
+            display_name="断点阈值类型",
             info=(
-                "Method to determine breakpoints. Options: 'percentile', "
-                "'standard_deviation', 'interquartile'. Defaults to 'percentile'."
+                "确定断点的方法。选项: 'percentile'，"
+                "'standard_deviation'，'interquartile'。默认为 'percentile'。"
             ),
             value="percentile",
             options=["percentile", "standard_deviation", "interquartile"],
         ),
         FloatInput(
             name="breakpoint_threshold_amount",
-            display_name="Breakpoint Threshold Amount",
-            info="Numerical amount for the breakpoint threshold.",
+            display_name="断点阈值量",
+            info="断点阈值的数值。",
             value=0.5,
         ),
         IntInput(
             name="number_of_chunks",
-            display_name="Number of Chunks",
-            info="Number of chunks to split the text into.",
+            display_name="块数量",
+            info="将文本拆分为的块数量。",
             value=5,
         ),
         MessageTextInput(
             name="sentence_split_regex",
-            display_name="Sentence Split Regex",
-            info="Regular expression to split sentences. Optional.",
+            display_name="句子拆分正则表达式",
+            info="用于拆分句子的正则表达式。可选。",
             value="",
             advanced=True,
         ),
         IntInput(
             name="buffer_size",
-            display_name="Buffer Size",
-            info="Size of the buffer.",
+            display_name="缓冲区大小",
+            info="缓冲区的大小。",
             value=0,
             advanced=True,
         ),
     ]
 
     outputs = [
-        Output(display_name="Chunks", name="chunks", method="split_text"),
+        Output(display_name="块", name="chunks", method="split_text"),
     ]
 
     def _docs_to_data(self, docs: list[Document]) -> list[Data]:
