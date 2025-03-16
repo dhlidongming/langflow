@@ -28,6 +28,10 @@ def upgrade() -> None:
     with op.batch_alter_table('flow', schema=None) as batch_op:
         batch_op.drop_column('fs_path')
 
+    with op.batch_alter_table('message', schema=None) as batch_op:
+        batch_op.alter_column('timestamp',
+               existing_type=sa.DATETIME(),
+               nullable=False)
     # ### end Alembic commands ###
 
 
@@ -50,4 +54,9 @@ def downgrade() -> None:
     sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('name')
     )
+
+    with op.batch_alter_table('message', schema=None) as batch_op:
+        batch_op.alter_column('timestamp',
+               existing_type=sa.DATETIME(),
+               nullable=True)
     # ### end Alembic commands ###
