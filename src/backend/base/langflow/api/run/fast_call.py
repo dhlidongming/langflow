@@ -1,18 +1,23 @@
 from __future__ import annotations
 
+import asyncio
 import time
 from typing import TYPE_CHECKING, Annotated
 
 import sqlalchemy as sa
 from fastapi import APIRouter, BackgroundTasks, Body, Depends, HTTPException, Request, UploadFile, status
+from fastapi.responses import StreamingResponse
+from loguru import logger
 
-from langflow.api.v1.endpoints import validate_input_and_tweaks
+from langflow.api.v1.endpoints import validate_input_and_tweaks, consume_and_yield, run_flow_generator
 from langflow.api.v1.schemas import (
     InputValueRequest,
     RunResponse,
     SimplifiedAPIRequest,
 )
+from langflow.events.event_manager import create_stream_tokens_event_manager
 from langflow.exceptions.api import APIException, InvalidChatInputError
+from langflow.exceptions.serialization import SerializationError
 from langflow.graph.graph.fast_graph import FastGraph
 from langflow.graph.schema import RunOutputs, InterfaceComponentTypes
 from langflow.helpers.flow import get_flow_by_id_or_endpoint_name
@@ -28,6 +33,8 @@ from langflow.services.deps import (
 from langflow.services.telemetry.schema import RunPayload
 from langflow.services.telemetry.service import TelemetryService
 
+if TYPE_CHECKING:
+    from langflow.services.event_manager import EventManager
 
 fast_call_router = APIRouter(tags=["Fast"])
 
@@ -38,6 +45,7 @@ async def simple_run_flow(
         *,
         stream: bool = False,
         api_key_user: User | None = None,
+        event_manager: EventManager | None = None,
 ):
     if input_request.input_value is not None and input_request.tweaks is not None:
         validate_input_and_tweaks(input_request)
@@ -45,13 +53,21 @@ async def simple_run_flow(
         task_result: list[RunOutputs] = []
         user_id = api_key_user.id if api_key_user else None
         flow_id_str = str(flow.id)
-
+        if flow.data is None:
+            msg = f"Flow {flow_id_str} has no data"
+            raise ValueError(msg)
         graph_data = flow.data.copy()
         graph_data = process_tweaks(graph_data, input_request.tweaks or {}, stream=stream)
         graph = FastGraph.from_payload(graph_data, flow_id=flow_id_str, user_id=str(user_id), flow_name=flow.name)
-        inputs = [
-            InputValueRequest(components=[], input_value=input_request.input_value, type=input_request.input_type)
-        ]
+        inputs = None
+        if input_request.input_value is not None:
+            inputs = [
+                InputValueRequest(
+                    components=[],
+                    input_value=input_request.input_value,
+                    type=input_request.input_type,
+                )
+            ]
         if input_request.output_component:
             outputs = [input_request.output_component]
         else:
@@ -73,6 +89,7 @@ async def simple_run_flow(
             inputs=inputs,
             outputs=outputs,
             stream=stream,
+            event_manager=event_manager,
         )
 
         # dhgate fix: 简化接口输出格式
@@ -88,6 +105,54 @@ async def simple_run_flow(
 
     except sa.exc.StatementError as exc:
         raise ValueError(str(exc)) from exc
+
+
+async def run_flow_generator(
+    flow: Flow,
+    input_request: SimplifiedAPIRequest,
+    api_key_user: User | None,
+    event_manager: EventManager,
+    client_consumed_queue: asyncio.Queue,
+) -> None:
+    """Executes a flow asynchronously and manages event streaming to the client.
+
+    This coroutine runs a flow with streaming enabled and handles the event lifecycle,
+    including success completion and error scenarios.
+
+    Args:
+        flow (Flow): The flow to execute
+        input_request (SimplifiedAPIRequest): The input parameters for the flow
+        api_key_user (User | None): Optional authenticated user running the flow
+        event_manager (EventManager): Manages the streaming of events to the client
+        client_consumed_queue (asyncio.Queue): Tracks client consumption of events
+
+    Events Generated:
+        - "add_message": Sent when new messages are added during flow execution
+        - "token": Sent for each token generated during streaming
+        - "end": Sent when flow execution completes, includes final result
+        - "error": Sent if an error occurs during execution
+
+    Notes:
+        - Runs the flow with streaming enabled via simple_run_flow()
+        - On success, sends the final result via event_manager.on_end()
+        - On error, logs the error and sends it via event_manager.on_error()
+        - Always sends a final None event to signal completion
+    """
+    try:
+        result = await simple_run_flow(
+            flow=flow,
+            input_request=input_request,
+            stream=True,
+            api_key_user=api_key_user,
+            event_manager=event_manager,
+        )
+        event_manager.on_end(data={"result": result.model_dump()})
+        await client_consumed_queue.get()
+    except (ValueError, InvalidChatInputError, SerializationError) as e:
+        logger.error(f"Error running flow: {e}")
+        event_manager.on_error(data={"error": str(e)})
+    finally:
+        await event_manager.queue.put((None, None, time.time))
 
 
 @fast_call_router.post("/fast_run/{flow_id_or_name}", response_model=RunResponse,
@@ -170,6 +235,31 @@ async def simplified_run_flow(
     if flow is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Flow not found")
     start_time = time.perf_counter()
+
+    if stream:
+        asyncio_queue: asyncio.Queue = asyncio.Queue()
+        asyncio_queue_client_consumed: asyncio.Queue = asyncio.Queue()
+        event_manager = create_stream_tokens_event_manager(queue=asyncio_queue)
+        main_task = asyncio.create_task(
+            run_flow_generator(
+                flow=flow,
+                input_request=input_request,
+                api_key_user=api_key_user,
+                event_manager=event_manager,
+                client_consumed_queue=asyncio_queue_client_consumed,
+            )
+        )
+
+        async def on_disconnect() -> None:
+            logger.debug("Client disconnected, closing tasks")
+            main_task.cancel()
+
+        return StreamingResponse(
+            consume_and_yield(asyncio_queue, asyncio_queue_client_consumed),
+            background=on_disconnect,
+            media_type="text/event-stream",
+        )
+
     try:
         result = await simple_run_flow(
             flow=flow,

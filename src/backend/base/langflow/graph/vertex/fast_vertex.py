@@ -26,9 +26,15 @@ class FastVertex(Vertex):
             base_type=self.base_type,
         )
 
-    def _log_transaction_async(
+    async def _log_transaction_async(
             self, flow_id: str | UUID, source: Vertex, status, target: Vertex | None = None, error=None
     ) -> None:
+        # if self.log_transaction_tasks:
+        #     # Safely await and remove completed tasks
+        #     task = self.log_transaction_tasks.pop()
+        #     await task
+        #
+        #     # Create and track new task
         # task = asyncio.create_task(log_transaction(flow_id, source, status, target, error))
         # self.log_transaction_tasks.add(task)
         # task.add_done_callback(self.log_transaction_tasks.discard)
