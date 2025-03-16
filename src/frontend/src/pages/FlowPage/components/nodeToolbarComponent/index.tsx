@@ -492,7 +492,7 @@ const NodeToolbarComponent = memo(
               content={
                 <ShortcutDisplay
                   {...shortcuts.find(
-                    ({ name }) => name.toLowerCase() === "工具模式",
+                    ({ name }) => name.toLowerCase() === "tool mode",
                   )!}
                 />
               }
@@ -589,7 +589,7 @@ const NodeToolbarComponent = memo(
                       shortcut={
                         shortcuts.find((obj) => obj.name === "Code")?.shortcut!
                       }
-                      value={"Code"}
+                      value={shortcuts.find((obj) => obj.name === "Code")?.display_name!}
                       icon={"Code"}
                       dataTestId="code-button-modal"
                     />
@@ -605,7 +605,11 @@ const NodeToolbarComponent = memo(
                           (obj) => obj.name === "Advanced Settings",
                         )?.shortcut!
                       }
-                      value={"Controls"}
+                      value={
+                        shortcuts.find(
+                          (obj) => obj.name === "Advanced Settings",
+                        )?.display_name!
+                      }
                       icon={"SlidersHorizontal"}
                       dataTestId="advanced-button-modal"
                     />
@@ -617,7 +621,10 @@ const NodeToolbarComponent = memo(
                       shortcuts.find((obj) => obj.name === "Save Component")
                         ?.shortcut!
                     }
-                    value={"Save"}
+                    value={
+                      shortcuts.find((obj) => obj.name === "Save Component")
+                        ?.display_name!
+                    }
                     icon={"SaveAll"}
                     dataTestId="save-button-modal"
                   />
@@ -628,7 +635,10 @@ const NodeToolbarComponent = memo(
                       shortcuts.find((obj) => obj.name === "Duplicate")
                         ?.shortcut!
                     }
-                    value={"Duplicate"}
+                    value={
+                      shortcuts.find((obj) => obj.name === "Duplicate")
+                        ?.display_name!
+                    }
                     icon={"Copy"}
                     dataTestId="copy-button-modal"
                   />
@@ -638,7 +648,9 @@ const NodeToolbarComponent = memo(
                     shortcut={
                       shortcuts.find((obj) => obj.name === "Copy")?.shortcut!
                     }
-                    value={"Copy"}
+                    value={
+                      shortcuts.find((obj) => obj.name === "Copy")?.display_name!
+                    }
                     icon={"Clipboard"}
                     dataTestId="copy-button-modal"
                   />
@@ -650,7 +662,10 @@ const NodeToolbarComponent = memo(
                         shortcuts.find((obj) => obj.name === "Update")
                           ?.shortcut!
                       }
-                      value={"Restore"}
+                      value={
+                        shortcuts.find((obj) => obj.name === "Update")
+                          ?.display_name!
+                      }
                       icon={"RefreshCcwDot"}
                       dataTestId="update-button-modal"
                     />
@@ -666,7 +681,10 @@ const NodeToolbarComponent = memo(
                         shortcuts.find((obj) => obj.name === "Component Share")
                           ?.shortcut!
                       }
-                      value={"Share"}
+                      value={
+                        shortcuts.find((obj) => obj.name === "Component Share")
+                          ?.display_name!
+                      }
                       icon={"Share3"}
                       dataTestId="share-button-modal"
                     />
@@ -681,7 +699,9 @@ const NodeToolbarComponent = memo(
                     shortcut={
                       shortcuts.find((obj) => obj.name === "Docs")?.shortcut!
                     }
-                    value={"Docs"}
+                    value={
+                      shortcuts.find((obj) => obj.name === "Docs")?.display_name!
+                    }
                     icon={"FileText"}
                     dataTestId="docs-button-modal"
                   />
@@ -696,7 +716,7 @@ const NodeToolbarComponent = memo(
                         shortcuts.find((obj) => obj.name === "Minimize")
                           ?.shortcut!
                       }
-                      value={showNode ? "Minimize" : "Expand"}
+                      value={showNode ? "最小化" : "最大化"}
                       icon={showNode ? "Minimize2" : "Maximize2"}
                     />
                   </SelectItem>
@@ -707,7 +727,7 @@ const NodeToolbarComponent = memo(
                       shortcut={
                         shortcuts.find((obj) => obj.name === "Group")?.shortcut!
                       }
-                      value={"Ungroup"}
+                      value={"取消合并"}
                       icon={"Ungroup"}
                       dataTestId="group-button-modal"
                     />
@@ -718,7 +738,9 @@ const NodeToolbarComponent = memo(
                     shortcut={
                       shortcuts.find((obj) => obj.name === "Freeze")?.shortcut!
                     }
-                    value={"Freeze"}
+                    value={
+                      shortcuts.find((obj) => obj.name === "Freeze")?.display_name!
+                    }
                     icon={"Snowflake"}
                     dataTestId="freeze-button"
                     style={`${frozen ? " text-ice" : ""} transition-all`}
@@ -730,7 +752,10 @@ const NodeToolbarComponent = memo(
                       shortcuts.find((obj) => obj.name === "Freeze Path")
                         ?.shortcut!
                     }
-                    value={"Freeze Path"}
+                    value={
+                      shortcuts.find((obj) => obj.name === "Freeze Path")
+                        ?.display_name!
+                    }
                     icon={"FreezeAll"}
                     dataTestId="freeze-path-button"
                     style={`${frozen ? " text-ice" : ""} transition-all`}
@@ -742,7 +767,10 @@ const NodeToolbarComponent = memo(
                       shortcuts.find((obj) => obj.name === "Download")
                         ?.shortcut!
                     }
-                    value={"Download"}
+                    value={
+                      shortcuts.find((obj) => obj.name === "Download")
+                        ?.display_name!
+                    }
                     icon={"Download"}
                     dataTestId="download-button-modal"
                   />
@@ -771,7 +799,10 @@ const NodeToolbarComponent = memo(
                         shortcuts.find((obj) => obj.name === "Tool Mode")
                           ?.shortcut!
                       }
-                      value={"Tool Mode"}
+                      value={
+                        shortcuts.find((obj) => obj.name === "Tool Mode")
+                          ?.display_name!
+                      }
                       icon={"Hammer"}
                       dataTestId="tool-mode-button"
                       style={`${toolMode ? "text-primary" : ""} transition-all`}
