@@ -9,8 +9,8 @@ from langflow.schema.dotdict import dotdict
 
 
 class CreateDataComponent(Component):
-    display_name: str = "Create Data"
-    description: str = "Dynamically create a Data with a specified number of fields."
+    display_name: str = "创建Data"
+    description: str = "动态创建一个指定字段数量的Data。"
     name: str = "CreateData"
     MAX_FIELDS = 15  # Define a constant for maximum number of fields
     legacy = True
@@ -19,28 +19,28 @@ class CreateDataComponent(Component):
     inputs = [
         IntInput(
             name="number_of_fields",
-            display_name="Number of Fields",
-            info="Number of fields to be added to the record.",
+            display_name="字段数量",
+            info="要添加到记录中的字段数量。",
             real_time_refresh=True,
             value=1,
             range_spec=RangeSpec(min=1, max=MAX_FIELDS, step=1, step_type="int"),
         ),
         MessageTextInput(
             name="text_key",
-            display_name="Text Key",
-            info="Key that identifies the field to be used as the text content.",
+            display_name="文本键",
+            info="用于标识要作为文本内容的字段的键。",
             advanced=True,
         ),
         BoolInput(
             name="text_key_validator",
-            display_name="Text Key Validator",
+            display_name="文本键验证器",
             advanced=True,
-            info="If enabled, checks if the given 'Text Key' is present in the given 'Data'.",
+            info="如果启用，则检查给定的“文本键”是否存在于给定的“数据”中。",
         ),
     ]
 
     outputs = [
-        Output(display_name="Data", name="data", method="build_data"),
+        Output(display_name="输出Data", name="data", method="build_data"),
     ]
 
     def update_build_config(self, build_config: dotdict, field_value: Any, field_name: str | None = None):

@@ -71,7 +71,7 @@ class DirectoryReader:
             'notdiamond': ['*'],
             'Notion': ['*'],
             'nvidia': ['*'],
-            'processing': ['merge_data.py', 'update_data.py', 'create_data.py'],
+            'processing': ['merge_data.py', 'update_data.py'],
             'prompts': [],
             'prototypes': [],
             'retrievers': ['amazon_kendra.py', 'metal.py', 'multi_query.py'],

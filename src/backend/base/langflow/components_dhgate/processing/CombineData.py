@@ -12,7 +12,7 @@ class CombineDataComponent(Component):
     name = "CombineDataComponent"
 
     inputs = [
-        DataInput(name="data列表", info="输入Data列表，可以将多个Data连接到此节点", is_list=True, display_name="输入Data"),
+        DataInput(name="data", info="输入Data列表，可以将多个Data连接到此节点", is_list=True, display_name="输入Data"),
         StrInput(name='key', display_name='主键')
     ]
 
