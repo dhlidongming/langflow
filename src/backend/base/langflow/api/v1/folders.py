@@ -31,6 +31,8 @@ from langflow.services.database.models.folder.model import (
     FolderUpdate,
 )
 from langflow.services.database.models.folder.pagination_model import FolderWithPaginatedFlows
+from langflow.services.database.models.flow_share.model import FlowShare
+from langflow.services.database.models.flow_share.crud import get_shared_folder_ids_by_user_id
 
 router = APIRouter(prefix="/folders", tags=["Folders"])
 
@@ -143,6 +145,34 @@ async def read_folders(
                 folder['name'] = f"{folder['user']}/{folder['name']}"
                 new_folders.append(FolderRead.model_validate(folder, from_attributes=True))
             return sorted(new_folders, key=lambda x: x.name.split('/')[0])
+        else:
+            # # 查询分享给当前用户的Flow所在的文件夹
+            shared_folder_ids = await get_shared_folder_ids_by_user_id(session, current_user.id)
+            if shared_folder_ids:
+                shared_folders_stmt = (
+                    select(Folder)
+                    .options(joinedload(Folder.user))
+                    .where(Folder.id.in_(shared_folder_ids))
+                )
+                shared_folders = (await session.exec(shared_folders_stmt)).all()
+                folders.extend(shared_folders)
+                # 为分享的文件夹添加所有者前缀
+                folder_list = []
+                for folder in folders:
+                    if folder.user_id and folder.user_id != current_user.id:
+                        # 这是一个分享的文件夹
+                        folder_dict = {
+                            "id": folder.id,
+                            "name": f"{folder.user.username}分享/{folder.name}" if folder.user else folder.name,
+                            "description": folder.description,
+                            "is_public": folder.is_public,
+                            "parent_id": folder.parent_id
+                        }
+                        folder_list.append(FolderRead.model_validate(folder_dict, from_attributes=True))
+                    else:
+                        folder_list.append(folder)
+
+                return sorted(folder_list, key=lambda x: x.name != DEFAULT_FOLDER_NAME)
         return sorted(folders, key=lambda x: x.name != DEFAULT_FOLDER_NAME)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)) from e
@@ -183,6 +213,18 @@ async def read_folder(
                     .where(Folder.id == folder_id)
                 )
             ).first()
+        is_shared_folder = False
+        if folder is None:
+            shared_folder_ids = await get_shared_folder_ids_by_user_id(session, current_user.id)
+            if folder_id in shared_folder_ids:
+                folder = (
+                    await session.exec(
+                        select(Folder)
+                        .options(selectinload(Folder.flows))
+                        .where(Folder.id == folder_id)
+                    )
+                ).first()
+                is_shared_folder = True
     except Exception as e:
         if "No result found" in str(e):
             raise HTTPException(status_code=404, detail="Folder not found") from e
@@ -194,6 +236,12 @@ async def read_folder(
     try:
         if params and params.page and params.size:
             stmt = select(Flow).where(Flow.folder_id == folder_id)
+            if is_shared_folder:
+                stmt = (
+                    select(Flow)
+                    .join(FlowShare, Flow.id == FlowShare.flow_id)
+                    .where(FlowShare.user_id == current_user.id)
+                )
 
             if Flow.updated_at is not None:
                 stmt = stmt.order_by(Flow.updated_at.desc())  # type: ignore[attr-defined]

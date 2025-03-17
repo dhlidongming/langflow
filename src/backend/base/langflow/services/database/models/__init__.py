@@ -6,5 +6,6 @@ from .message import MessageTable
 from .transactions import TransactionTable
 from .user import User
 from .variable import Variable
+from .flow_share import FlowShare
 
-__all__ = ["ApiKey", "SSOToken", "Flow", "Folder", "MessageTable", "TransactionTable", "User", "Variable"]
+__all__ = ["ApiKey", "SSOToken", "Flow", "Folder", "MessageTable", "TransactionTable", "User", "Variable", "FlowShare"]

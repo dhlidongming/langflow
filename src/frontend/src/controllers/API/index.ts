@@ -284,3 +284,47 @@ export async function postBuildVertex(
     data,
   );
 }
+
+// 获取工作流的分享记录
+export async function getFlowShares(flowId: string) {
+  try {
+    const res = await api.get(`${BASE_URL_API}flow_share/flow/${flowId}`);
+    if (res.status === 200) {
+      return res.data;
+    }
+    return { shares: [] };
+  } catch (error) {
+    console.error("Error getting flow shares:", error);
+    return { shares: [] };
+  }
+}
+
+// 分享工作流给用户
+export async function shareFlowWithUser(flowId: string, userId: string, permission: "read" | "edit") {
+  try {
+    const res = await api.post(`${BASE_URL_API}flow_share/${flowId}`, {
+      user_id: userId,
+      permission: permission
+    });
+    if (res.status === 200) {
+      return res.data;
+    }
+  } catch (error) {
+    console.error("Error sharing flow with user:", error);
+    throw error;
+  }
+}
+
+
+// 删除工作流分享记录
+export async function deleteFlowShare(shareId: string) {
+  try {
+    const res = await api.delete(`${BASE_URL_API}flow_share/${shareId}`);
+    if (res.status === 200) {
+      return res.data;
+    }
+  } catch (error) {
+    console.error("Error deleting flow share:", error);
+    throw error;
+  }
+}

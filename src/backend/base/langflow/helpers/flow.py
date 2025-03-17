@@ -12,6 +12,7 @@ from langflow.schema.schema import INPUT_FIELD_NAME
 from langflow.services.database.models.flow import Flow
 from langflow.services.database.models.flow.model import FlowRead
 from langflow.services.deps import get_settings_service, session_scope
+from langflow.services.database.models import FlowShare
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
@@ -36,6 +37,16 @@ async def list_flows(*, user_id: str | None = None) -> list[Data]:
         async with session_scope() as session:
             uuid_user_id = UUID(user_id) if isinstance(user_id, str) else user_id
             stmt = select(Flow).where(Flow.user_id == uuid_user_id).where(Flow.is_component == False)  # noqa: E712
+            stmt = stmt.with_only_columns(Flow.id)
+            shared_flows_stmt = (
+                select(Flow)
+                .join(FlowShare, Flow.id == FlowShare.flow_id)
+                .where(FlowShare.user_id == uuid_user_id)
+                .where(Flow.is_component == False)
+                .with_only_columns(Flow.id)
+            )
+            union_stmt = stmt.union(shared_flows_stmt).subquery()
+            stmt = select(Flow).where(Flow.id.in_(select(union_stmt.c.id)))
             flows = (await session.exec(stmt)).all()
 
             return [flow.to_data() for flow in flows]
@@ -73,6 +84,16 @@ async def find_flow(flow_name: str, user_id: str) -> str | None:
     async with session_scope() as session:
         uuid_user_id = UUID(user_id) if isinstance(user_id, str) else user_id
         stmt = select(Flow).where(Flow.name == flow_name).where(Flow.user_id == uuid_user_id)
+        stmt = stmt.with_only_columns(Flow.id)
+        shared_flows_stmt = (
+            select(Flow)
+            .join(FlowShare, Flow.id == FlowShare.flow_id)
+            .where(Flow.name == flow_name)
+            .where(FlowShare.user_id == uuid_user_id)
+            .with_only_columns(Flow.id)
+        )
+        union_stmt = stmt.union(shared_flows_stmt).subquery()
+        stmt = select(Flow).where(Flow.id.in_(select(union_stmt.c.id)))
         flow = (await session.exec(stmt)).first()
         return flow.id if flow else None
 

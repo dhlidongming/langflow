@@ -29,6 +29,8 @@ from langflow.services.database.models.folder.model import Folder
 from langflow.services.database.models.user.model import User
 from langflow.services.deps import get_settings_service
 from langflow.services.settings.service import SettingsService
+from langflow.services.database.models.flow_share import FlowShare, FlowSharePermission, \
+    get_shared_folder_ids_by_user_id, get_shared_flow_by_flow_user_id
 
 # build router
 router = APIRouter(prefix="/flows", tags=["Flows"])
@@ -258,6 +260,7 @@ async def read_flows(
             stmt = select(Flow).where(Flow.user_id == current_user.id)
 
         if current_user.is_superuser:
+            # TODO 后续取消公共文件夹分享的方式，或者优化文件夹分享方式
             public_user_id = (await session.exec(select(User).where(User.username == 'public'))).first()
             public_user_id = public_user_id.id if public_user_id else None
             stmt = select(Flow).where((Flow.user_id == current_user.id) | (Flow.user_id == public_user_id))
@@ -270,6 +273,22 @@ async def read_flows(
 
         if components_only:
             stmt = stmt.where(Flow.is_component == True)  # noqa: E712
+
+        shared_folder_ids = await get_shared_folder_ids_by_user_id(session, current_user.id)
+
+        # 创建共享流查询
+        shared_flows_stmt = (
+            select(Flow)
+            .join(FlowShare, Flow.id == FlowShare.flow_id)
+            .where(FlowShare.user_id == current_user.id)
+        )
+
+        if get_all:
+            # 使用UNION合并原始查询和共享流查询
+            stmt = stmt.union(shared_flows_stmt)
+        else:
+            if folder_id in shared_folder_ids:
+                stmt = shared_flows_stmt
 
         if get_all:
             flows = (await session.exec(stmt)).all()
@@ -371,6 +390,10 @@ async def update_flow(
         if current_user.username == 'admin':
             # admin可以查看所有用户的flow，因此不允许修改。
             return db_flow
+        if db_flow.user_id != current_user.id:
+            shared_flow = await get_shared_flow_by_flow_user_id(session, db_flow.id, current_user.id)
+            if shared_flow is None or shared_flow.permission != FlowSharePermission.EDIT:
+                return db_flow
 
         session.add(db_flow)
         await session.commit()

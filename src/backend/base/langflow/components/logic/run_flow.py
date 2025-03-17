@@ -57,15 +57,13 @@ class RunFlowComponent(RunFlowBaseComponent):
                         tweaks[node] = {}
                     tweaks[node][name] = self._attributes[field]
 
-        # TODO 验证新版本是否可用
         return await self.fast_run_flow(
-        # return await run_flow(
             inputs=None,
             output_type="all",
             flow_id=None,
             flow_name=flow_name_selected,
             tweaks=tweaks,
-            user_id=str(self.user_id),
+            # user_id=str(self.user_id),
             # run_id=self.graph.run_id,
             session_id=self.graph.session_id or self.session_id,
         )

@@ -1,5 +1,6 @@
 import ShadTooltip from "@/components/common/shadTooltipComponent";
 import PlaygroundButton from "@/components/core/flowToolbarComponent/components/playground-button";
+import ShareWithUsersButton from "@/components/core/flowToolbarComponent/components/share-with-users-button";
 import {
   ENABLE_API,
   ENABLE_LANGFLOW_STORE,
@@ -21,6 +22,8 @@ export default function FlowToolbar(): JSX.Element {
   const [open, setOpen] = useState<boolean>(false);
   const [openCodeModal, setOpenCodeModal] = useState<boolean>(false);
   const [openShareModal, setOpenShareModal] = useState<boolean>(false);
+  const [openShareWithUsersModal, setOpenShareWithUsersModal] = useState<boolean>(false);
+  
   function handleAPIWShortcut(e: KeyboardEvent) {
     if (isThereModal() && !openCodeModal) return;
     setOpenCodeModal((oldOpen) => !oldOpen);
@@ -124,12 +127,16 @@ export default function FlowToolbar(): JSX.Element {
           }
         >
           <div className="flex gap-1.5">
-            <div className="flex h-full w-full gap-1.5 rounded-sm transition-all">
+            <div className="flex h-full gap-1.5 rounded-sm transition-all">
               <PlaygroundButton
                 hasIO={hasIO}
                 open={open}
                 setOpen={setOpen}
                 canvasOpen
+              />
+              <ShareWithUsersButton
+                open={openShareWithUsersModal}
+                setOpen={setOpenShareWithUsersModal}
               />
             </div>
             {ENABLE_API && (

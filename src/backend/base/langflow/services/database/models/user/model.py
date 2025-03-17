@@ -12,6 +12,7 @@ if TYPE_CHECKING:
     from langflow.services.database.models.folder import Folder
     from langflow.services.database.models.variable import Variable
     from langflow.services.database.models.sso_token import SSOToken
+    from langflow.services.database.models.flow_share import FlowShare
 
 
 class User(SQLModel, table=True):  # type: ignore[call-arg]
@@ -30,6 +31,10 @@ class User(SQLModel, table=True):  # type: ignore[call-arg]
     )
     store_api_key: str | None = Field(default=None, nullable=True)
     flows: list["Flow"] = Relationship(back_populates="user")
+    shared_flows: list["FlowShare"] = Relationship(
+        back_populates="user",
+        sa_relationship_kwargs={"cascade": "delete"},
+    )
     variables: list["Variable"] = Relationship(
         back_populates="user",
         sa_relationship_kwargs={"cascade": "delete"},

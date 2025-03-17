@@ -23,6 +23,8 @@ from langflow.services.database.models.vertex_builds.crud import (
 )
 from langflow.services.database.models.vertex_builds.model import VertexBuildMapModel
 from langflow.services.deps import get_settings_service
+from langflow.services.database.models.flow_share import FlowShare
+from sqlalchemy import and_
 
 router = APIRouter(prefix="/monitor", tags=["Monitor"])
 
@@ -75,7 +77,19 @@ async def get_messages(
                 col = col.desc()
             stmt = stmt.order_by(col)
         if current_user.username != 'admin':
-            stmt = stmt.join(MessageTable.flow).join(Flow.user).where(User.username == current_user.username)
+            if flow_id:
+                # TODO 所有共享用户，都可以查看该工作流所有消息；后续改为只能看到自己消息（需要message表中增加user字段）
+                stmt = (
+                    stmt.join(Flow, MessageTable.flow_id == Flow.id)
+                    .join(User, Flow.user_id == User.id)
+                    .outerjoin(FlowShare, and_(Flow.id == FlowShare.flow_id, FlowShare.user_id == current_user.id))
+                    .filter(
+                        (User.id == current_user.id) |
+                        (FlowShare.user_id == current_user.id)
+                    )
+                )
+            else:
+                stmt = stmt.join(MessageTable.flow).join(Flow.user).where(User.username == current_user.username)
         return await paginate(session, stmt, params=params, transformer=transform_message_table)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)) from e

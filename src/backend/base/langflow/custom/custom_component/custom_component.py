@@ -528,6 +528,7 @@ class CustomComponent(BaseComponent):
         flow_name: str | None = None,
         output_type: str | None = "chat",
         tweaks: dict | None = None,
+        session_id: str | None = None,
     ) -> Any:
         return await fast_run_flow(
             graph=graph,
@@ -538,6 +539,7 @@ class CustomComponent(BaseComponent):
             tweaks=tweaks,
             user_id=str(self.user_id),
             run_id=self.graph.run_id,
+            session_id=session_id,
         )
 
     def list_flows(self) -> list[Data]:

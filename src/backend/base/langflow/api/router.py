@@ -15,6 +15,7 @@ from langflow.api.v1 import (
     users_router,
     validate_router,
     variables_router,
+    flow_share_router,
 )
 from langflow.api.sso import (sso_router)
 from langflow.api.run import (fast_call_router)
@@ -37,3 +38,4 @@ router.include_router(folders_router)
 router.include_router(starter_projects_router)
 router.include_router(sso_router)
 router.include_router(fast_call_router)
+router.include_router(flow_share_router)
