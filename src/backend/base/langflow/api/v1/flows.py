@@ -285,7 +285,12 @@ async def read_flows(
 
         if get_all:
             # 使用UNION合并原始查询和共享流查询
-            stmt = stmt.union(shared_flows_stmt)
+            union_stmt = (
+                stmt
+                .with_only_columns(Flow.id)
+                .union(shared_flows_stmt.with_only_columns(Flow.id)).subquery()
+            )
+            stmt = select(Flow).where(Flow.id.in_(select(union_stmt.c.id)))
         else:
             if folder_id in shared_folder_ids:
                 stmt = shared_flows_stmt
