@@ -36,7 +36,11 @@ def upgrade() -> None:
             sa.ForeignKeyConstraint(['flow_id'], ['flow.id'], ),
             sa.ForeignKeyConstraint(['user_id'], ['user.id'], ),
             sa.PrimaryKeyConstraint('id'),
+            sa.UniqueConstraint('id')
         )
+        with op.batch_alter_table('flow_share', schema=None) as batch_op:
+            batch_op.create_index('ix_flow_share_user_id', ['user_id'], unique=False)
+            batch_op.create_index('ix_flow_share_flow_id', ['flow_id'], unique=False)
     # ### end Alembic commands ###
 
 
@@ -46,5 +50,8 @@ def downgrade() -> None:
     tables = inspector.get_table_names()
 
     if 'flow_share' in tables:
+        with op.batch_alter_table('flow_share', schema=None) as batch_op:
+            batch_op.drop_index('ix_flow_share_flow_id')
+            batch_op.drop_index('ix_flow_share_user_id')
         op.drop_table('flow_share')
     # ### end Alembic commands ###
