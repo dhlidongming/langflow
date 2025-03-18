@@ -19,26 +19,26 @@ class IterationFlowComponent(Component):
     name = "IterationFlow"
     icon = "RefreshCcw"
 
-    def get_flow_names(self) -> list[str]:
-        flow_data = self.list_flows()
+    async def get_flow_names(self) -> list[str]:
+        flow_data = await self.alist_flows()
         return [flow_data.data["name"] for flow_data in flow_data]
 
-    def get_flow(self, flow_name: str) -> Data | None:
-        flow_datas = self.list_flows()
+    async def get_flow(self, flow_name: str) -> Data | None:
+        flow_datas = await self.alist_flows()
         for flow_data in flow_datas:
             if flow_data.data["name"] == flow_name:
                 return flow_data
         return None
 
-    def update_build_config(self, build_config: dotdict, field_value: Any, field_name: str | None = None):
+    async def update_build_config(self, build_config: dotdict, field_value: Any, field_name: str | None = None):
         if field_name == "flow_name":
-            build_config["flow_name"]["options"] = self.get_flow_names()
+            build_config["flow_name"]["options"] = await self.get_flow_names()
 
         for key in list(build_config.keys()):
             if key not in [x.name for x in self.inputs] + ["code", "_type", "get_final_results_only"]:
                 del build_config[key]
         if field_value is not None and field_value != "" and field_name == "flow_name":
-            build_config["input_data"]['info'] = f"包含字段：{list(self.get_inputs(self.get_graph(field_value)).keys())}"
+            build_config["input_data"]['info'] = f"包含字段：{list(self.get_inputs(await self.get_graph(field_value)).keys())}"
 
         return build_config
 
@@ -62,9 +62,9 @@ class IterationFlowComponent(Component):
             logger.error(f"Error getting flow {graph.flow_name}: {str(e)}")
             raise e
 
-    def get_graph(self, flow_name: str) -> Graph:
+    async def get_graph(self, flow_name: str) -> Graph:
         try:
-            flow_data = self.get_flow(flow_name)
+            flow_data = await self.get_flow(flow_name)
             if not flow_data:
                 raise ValueError(f"Flow {flow_name} not found.")
             graph = FastGraph.from_payload(flow_data.data["data"], flow_id=flow_data.data["id"], user_id=self.user_id)
@@ -100,7 +100,7 @@ class IterationFlowComponent(Component):
 
     async def generate_results_async(self) -> list[Data]:
         flow_name = self._attributes.get("flow_name")
-        graph = self.get_graph(flow_name)
+        graph = await self.get_graph(flow_name)
         flow_inputs = self.get_inputs(graph)
         result_data = []
 
@@ -142,7 +142,7 @@ class IterationFlowComponent(Component):
 
     async def generate_results_sync(self) -> list[Data]:
         flow_name = self._attributes.get("flow_name")
-        graph = self.get_graph(flow_name)
+        graph = await self.get_graph(flow_name)
         flow_inputs = self.get_inputs(graph)
         result_data = []
         for i in range(len(self.input_data)):
