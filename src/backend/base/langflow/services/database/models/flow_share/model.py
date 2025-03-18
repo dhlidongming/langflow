@@ -25,7 +25,7 @@ class FlowShare(FlowShareBase, table=True):  # type: ignore[call-arg]
 
     __tablename__ = "flow_share"
 
-    id: UUID = Field(default_factory=uuid4, primary_key=True, unique=True)
+    id: UUID = Field(default_factory=uuid4, primary_key=True)
     flow_id: UUID = Field(foreign_key="flow.id", nullable=False, index=True)
     user_id: UUID = Field(foreign_key="user.id", nullable=False, index=True)
     permission: FlowSharePermission = Field(sa_column=Column(Enum(FlowSharePermission), nullable=False))
