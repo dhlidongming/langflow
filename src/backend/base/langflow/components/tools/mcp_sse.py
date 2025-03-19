@@ -58,7 +58,7 @@ class MCPSse(Component):
     tools = types.ListToolsResult
     tool_names = [str]
     display_name = "MCP 工具 (SSE)"
-    description = "通过 SSE 连接到 MCP 服务器，并将其工具作为 langflow 工具向代理公开使用。"
+    description = "通过 SSE 连接到 MCP 服务器，并将其工具作为向Agent公开使用。"
     documentation: str = "http://docs.langflow.org/components/custom"
     icon = "code"
     name = "MCPSse"

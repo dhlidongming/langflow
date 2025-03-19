@@ -82,7 +82,7 @@ class MCPStdio(Component):
     tool_names = [str]
     display_name = "MCP 工具 (stdio)"
     description = (
-        "通过 stdio 连接到 MCP 服务器，并将其工具作为 langflow 工具公开给代理使用。"
+        "通过 stdio 连接到 MCP 服务器，并将其工具公开给Agent使用。"
     )
     documentation: str = "http://docs.langflow.org/components/custom"
     icon = "code"
