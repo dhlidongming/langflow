@@ -36,16 +36,7 @@ async def health():
 
 @health_check_router.get("/health_check_pool")
 async def health_check_pool():
-    engine = get_db_service().engine
-    pool = engine.pool
-    # 以下属性可能因连接池实现不同而异
-    pool_status = {
-        'checkedout': pool.checkedout(),
-        'overflow': pool.overflow(),
-        'status': pool.status()
-    }
-
-    async_engine = get_db_service().async_engine
+    async_engine = get_db_service().engine
     async_pool = async_engine.pool
     # 以下属性可能因连接池实现不同而异
     async_pool_status = {
@@ -53,7 +44,7 @@ async def health_check_pool():
         'overflow': async_pool.overflow(),
         'status': async_pool.status()
     }
-    return {'pool': pool_status, 'async_pool': async_pool_status}
+    return {'async_pool': async_pool_status}
 
 
 # /health_check evaluates key services
