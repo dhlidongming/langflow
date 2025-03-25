@@ -65,7 +65,7 @@ async def update_dhgate_llm_api_key(userid: str, username: str, db: DbSession, v
                 name=global_variable_name,
                 value=dhgate_llm_api_key,
                 default_fields=[],
-                _type=CREDENTIAL_TYPE,
+                type_=CREDENTIAL_TYPE,
                 session=db,
             )
         return True

@@ -53,7 +53,8 @@ async def read_current_user(
     return current_user
 
 
-@router.get("/", dependencies=[Depends(get_current_active_superuser)])
+# @router.get("/", dependencies=[Depends(get_current_active_superuser)])
+@router.get("/") # 分享给其他用户，需要先获取用户列表
 async def read_all_users(
     *,
     skip: int = 0,
