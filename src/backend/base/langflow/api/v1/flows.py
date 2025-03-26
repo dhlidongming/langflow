@@ -403,6 +403,20 @@ async def update_flow(
         if not db_flow:
             raise HTTPException(status_code=404, detail="Flow not found")
 
+        if db_flow.user_id != current_user.id:
+            shared_flow = await get_shared_flow_by_flow_user_id(session, db_flow.id, current_user.id)
+            if shared_flow is None or shared_flow.permission != FlowSharePermission.EDIT:
+                raise PermissionError('没有编辑权限！')
+            if db_flow.folder_id != flow.folder_id:
+                # 不允许移动共享工作流的位置
+                raise PermissionError('不允许移动到共享工作流')
+
+        if db_flow.folder_id != flow.folder_id:
+            check_folder = (await session.exec(select(Folder).where(Folder.id == flow.folder_id, or_(Folder.user_id == current_user.id, Folder.is_public == True)))).first()
+            if check_folder is None:
+                # 不允许移动到共享文件夹中
+                raise PermissionError('不允许移动到共享文件夹中')
+
         update_data = flow.model_dump(exclude_unset=True, exclude_none=True)
 
         if settings_service.settings.remove_api_keys:
@@ -416,6 +430,7 @@ async def update_flow(
         db_flow.updated_at = datetime.now(timezone.utc)
 
         if db_flow.folder_id is None:
+            # FIXME 这里没有限制查自己的文件夹，会更新到别人的文件夹下
             default_folder = (await session.exec(select(Folder).where(Folder.name == DEFAULT_FOLDER_NAME))).first()
             if default_folder:
                 db_flow.folder_id = default_folder.id
@@ -433,10 +448,6 @@ async def update_flow(
         if current_user.username == 'admin':
             # admin可以查看所有用户的flow，因此不允许修改。
             return db_flow
-        if db_flow.user_id != current_user.id:
-            shared_flow = await get_shared_flow_by_flow_user_id(session, db_flow.id, current_user.id)
-            if shared_flow is None or shared_flow.permission != FlowSharePermission.EDIT:
-                return db_flow
 
         session.add(db_flow)
         await session.commit()
