@@ -14,7 +14,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import StreamingResponse
 from fastapi_pagination import Page, Params
 from fastapi_pagination.ext.sqlalchemy import paginate
-from sqlmodel import and_, col, select
+from sqlmodel import and_, col, select, or_
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from langflow.api.utils import CurrentActiveUser, DbSession, cascade_delete_flow, remove_api_keys, validate_is_component
@@ -103,6 +103,37 @@ async def _new_flow(
 
             return db_flow
 
+        # 名称需要保证唯一，不与当前用户的工作流名称重复，也不与共享给当前用户的其他用户的工作流名称重复
+        if (await session.exec(select(Flow).outerjoin(FlowShare, Flow.id == FlowShare.flow_id).where(Flow.name == flow.name).where(or_(Flow.user_id == user_id, FlowShare.user_id == user_id)))).first():
+            flows = (
+                await session.exec(
+                    select(Flow).outerjoin(FlowShare, Flow.id == FlowShare.flow_id).where(Flow.name.like(f"{flow.name} (%")).where(or_(Flow.user_id == user_id, FlowShare.user_id == user_id))  # type: ignore[attr-defined]
+                )
+            ).all()
+            if flows:
+                extract_number = re.compile(r"\((\d+)\)$")
+                numbers = []
+                for _flow in flows:
+                    result = extract_number.search(_flow.name)
+                    if result:
+                        numbers.append(int(result.groups(1)[0]))
+                if numbers:
+                    flow.name = f"{flow.name} ({max(numbers) + 1})"
+            else:
+                flow.name = f"{flow.name} (1)"
+        # endpoint_name需要保证唯一，不与当前用户的工作流名称重复，也不与共享给当前用户的其他用户的工作流名称重复
+        if (flow.endpoint_name and (await session.exec(select(Flow).outerjoin(FlowShare, Flow.id == FlowShare.flow_id).where(Flow.endpoint_name == flow.endpoint_name).where(or_(Flow.user_id == user_id, FlowShare.user_id == user_id)))).first()):
+            flows = (
+                await session.exec(
+                    select(Flow).outerjoin(FlowShare, Flow.id == FlowShare.flow_id).where(Flow.endpoint_name.like(f"{flow.endpoint_name}-%")).where(or_(Flow.user_id == user_id, FlowShare.user_id == user_id))  # type: ignore[attr-defined]
+                )
+            ).all()
+            if flows:
+                numbers = [int(flow.endpoint_name.split("-")[-1]) for flow in flows]
+                flow.endpoint_name = f"{flow.endpoint_name}-{max(numbers) + 1}"
+            else:
+                flow.endpoint_name = f"{flow.endpoint_name}-1"
+
         # First check if the flow.name is unique
         # there might be flows with name like: "MyFlow", "MyFlow (1)", "MyFlow (2)"
         # so we need to check if the name is unique with `like` operator
@@ -152,6 +183,13 @@ async def _new_flow(
 
         db_flow = Flow.model_validate(flow, from_attributes=True)
         db_flow.updated_at = datetime.now(timezone.utc)
+
+        # 共享工作流复制时，不能写入到非当前用户的folder中
+        if db_flow.folder_id is not None:
+            check_folder = (await session.exec(
+                select(Folder).where(Folder.id == db_flow.folder_id, Folder.user_id == user_id))).first()
+            if check_folder is None:
+                db_flow.folder_id = None
 
         if db_flow.folder_id is None:
             # Make sure flows always have a folder

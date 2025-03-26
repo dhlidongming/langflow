@@ -239,6 +239,7 @@ async def read_folder(
             if is_shared_folder:
                 stmt = (
                     select(Flow)
+                    .where(Flow.folder_id == folder_id)
                     .join(FlowShare, Flow.id == FlowShare.flow_id)
                     .where(FlowShare.user_id == current_user.id)
                 )
