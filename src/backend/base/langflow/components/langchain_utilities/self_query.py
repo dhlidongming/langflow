@@ -32,7 +32,7 @@ class SelfQueryRetrieverComponent(Component):
             name="attribute_infos",
             display_name="元数据字段信息",
             info="作为输入传递的元数据字段信息。",
-            input_types=["Data数据"],
+            input_types=["Data"],
             is_list=True,
         ),
         MessageTextInput(

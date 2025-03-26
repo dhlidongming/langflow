@@ -32,7 +32,7 @@ class NaturalLanguageTextSplitterComponent(LCTextSplitterComponent):
             name="data_input",
             display_name="输入",
             info="需要分割的文本数据。",
-            input_types=["Document", "Data数据"],
+            input_types=["Document", "Data"],
             required=True,
         ),
         MessageTextInput(

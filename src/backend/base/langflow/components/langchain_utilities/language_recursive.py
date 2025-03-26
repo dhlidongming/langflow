@@ -30,7 +30,7 @@ class LanguageRecursiveTextSplitterComponent(LCTextSplitterComponent):
             name="data_input",
             display_name="输入",
             info="要拆分的文本。",
-            input_types=["Document", "Data数据"],
+            input_types=["Document", "Data"],
             required=True,
         ),
         DropdownInput(

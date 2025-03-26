@@ -21,7 +21,7 @@ class HtmlLinkExtractorComponent(LCDocumentTransformerComponent):
             name="data_input",
             display_name="输入",
             info="要从中提取链接的文本。",
-            input_types=["Document", "Data数据"],
+            input_types=["Document", "Data"],
             required=True,
         ),
     ]
