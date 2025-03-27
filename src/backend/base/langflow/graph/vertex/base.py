@@ -455,6 +455,8 @@ class Vertex:
         Raises:
             ValueError: If any key in new_params is not found in self.raw_params.
         """
+        # dhgate-fix 解决ChatInput组件的工作流无法作为工具调用的bug：先构建params，否则会在后续build_params阶段，因为updated_raw_params参数改变而跳过
+        self.build_params()
         # First check if the input_value in raw_params is not a vertex
         if not new_params:
             return

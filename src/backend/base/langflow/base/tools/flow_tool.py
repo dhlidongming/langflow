@@ -97,6 +97,14 @@ class FlowTool(BaseTool):
         return kwargs
 
     def build_tweaks_dict(self, args, kwargs):
+        # dhgate-fix 解决ChatInput组件的工作流无法作为工具调用的bug：
+        inputs_dict = {i.display_name: i for i in self.inputs}
+        tweaks = {}
+        for key, value in kwargs.items():
+            vertex = inputs_dict[key]
+            tweaks[vertex.id] = {'input_value': value}
+        return tweaks
+
         args_names = get_arg_names(self.inputs)
         kwargs = self.validate_inputs(args_names=args_names, args=args, kwargs=kwargs)
         return {arg["component_name"]: kwargs[arg["arg_name"]] for arg in args_names}
@@ -114,7 +122,8 @@ class FlowTool(BaseTool):
             logger.opt(exception=True).warning("Failed to set run_id")
             run_id = None
         run_outputs = await fast_run_flow(
-            tweaks={key: {"input_value": value} for key, value in tweaks.items()},
+            tweaks=tweaks, # dhgate-fix 解决ChatInput组件的工作流无法作为工具调用的bug：
+            # tweaks={key: {"input_value": value} for key, value in tweaks.items()},
             flow_id=self.flow_id,
             user_id=self.user_id,
             run_id=run_id,
