@@ -186,6 +186,8 @@ class PythonScriptComponent(Component):
                 _value = json.dumps([data.data for data in _input])
             elif isinstance(_input[0], dict) and 'role' in _input[0] and 'content' in _input[0]:
                 _value = _input[0]['content']
+            else:
+                _value = _input
         elif isinstance(_input, Document):
             _value = _input.page_content
         elif isinstance(_input, dict) and len(_input) == 1:
@@ -194,14 +196,25 @@ class PythonScriptComponent(Component):
             _value = _input['content']
         elif isinstance(_input, str):
             _value = _input
+        else:
+            _value = _input
+
         if arg_type == 'int':
             _value = int(_value)
         elif arg_type == 'float':
             _value = float(_value)
         elif arg_type == 'bool':
             _value = bool(_value)
-        elif arg_type == 'list' or arg_type == 'dict':
-            _value = json.loads(_value)
+        elif arg_type == 'list':
+            if isinstance(_value, str):
+                _value = json.loads(_value)
+            if not isinstance(_value, list):
+                _value = [_value]
+        elif arg_type == 'dict':
+            if isinstance(_value, str):
+                _value = json.loads(_value)
+            if not isinstance(_value, dict):
+                _value = {'data': _value}
 
         return _value
 

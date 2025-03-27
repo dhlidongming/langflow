@@ -15,9 +15,9 @@ const SERVICE_URL = '/sso_callback';
 export function SSOLogin() {
     useEffect(() => {
         if(SSO_PROTOCOL === 'CAS') {
-            window.location.href = `${CAS_SERVER_URL}/login?service=${encodeURIComponent(`${window.location.origin}${SERVICE_URL}`)}`;
+            window.location.href = `${CAS_SERVER_URL}/login?service=${encodeURIComponent(`${window.location.protocol}//${window.location.host}${SERVICE_URL}`)}`;
         } else {
-            window.location.href = `https://accounts.feishu.cn/open-apis/authen/v1/authorize?client_id=cli_a7e8e191a061100c&scope=offline_access%20aily:knowledge:ask%20wiki:node:read%20docs:document.content:read%20bitable:app%20base:app:read%20aily:file:read&redirect_uri=${encodeURIComponent(`${window.location.origin}${SERVICE_URL}`)}`;
+            window.location.href = `https://accounts.feishu.cn/open-apis/authen/v1/authorize?client_id=cli_a7e8e191a061100c&scope=offline_access%20aily:knowledge:ask%20wiki:node:read%20docs:document.content:read%20bitable:app%20base:app:read%20aily:file:read&redirect_uri=${encodeURIComponent(`${window.location.protocol}//${window.location.host}${SERVICE_URL}`)}`;
         }
     }, []);
 
@@ -36,7 +36,7 @@ export const SSOCallback = () => {
         const ticket = (SSO_PROTOCOL === 'CAS') ? urlParams.get('ticket') : urlParams.get('code');
 
         if (ticket) {
-            api.post(`${getURL("LOGIN")}?ticket=${ticket}&service_url=${window.location.origin}${SERVICE_URL}`).then(res => res.data).then((res) => {
+            api.post(`${getURL("LOGIN")}?ticket=${ticket}&service_url=${window.location.protocol}//${window.location.host}${SERVICE_URL}`).then(res => res.data).then((res) => {
                 if (res.status === 'ok') {
                     console.log('Login success');
                     login(res.data.access_token, "login", res.data.refresh_token);
