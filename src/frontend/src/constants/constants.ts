@@ -547,9 +547,9 @@ export const NOUNS: string[] = [
  * @constant
  *
  */
-export const USER_PROJECTS_HEADER = "我的工作区";
+export const USER_PROJECTS_HEADER = "My Collection";
 
-export const DEFAULT_FOLDER = "我的文件夹";
+export const DEFAULT_FOLDER = "My Projects";
 
 /**
  * Header text for admin page
@@ -567,6 +567,8 @@ export const ADMIN_HEADER_DESCRIPTION =
   "浏览此部分，以便高效地监督所有应用程序用户。从这里，您可以无缝管理用户账户。";
 
 export const BASE_URL_API = custom.BASE_URL_API || "/api/v1/";
+
+export const BASE_URL_API_V2 = custom.BASE_URL_API_V2 || "/api/v2/";
 
 /**
  * URLs excluded from error retries.
@@ -650,6 +652,7 @@ export const LANGFLOW_SUPPORTED_TYPES = new Set([
   "table",
   "link",
   "slider",
+  "tab",
 ]);
 
 export const FLEX_VIEW_TYPES = ["bool"];

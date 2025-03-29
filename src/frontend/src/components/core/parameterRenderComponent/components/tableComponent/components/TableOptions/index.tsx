@@ -41,9 +41,9 @@ export default function TableOptions({
             <ShadTooltip
               content={
                 !hasSelection ? (
-                  <span>选择要复制的项目</span>
+                  <span>Select items to duplicate</span>
                 ) : (
-                  <span>复制选定的项目</span>
+                  <span>Duplicate selected items</span>
                 )
               }
             >
@@ -57,7 +57,9 @@ export default function TableOptions({
                   name="Copy"
                   className={cn(
                     "h-5 w-5 transition-all",
-                    hasSelection ? "text-primary" : "text-muted-foreground",
+                    hasSelection
+                      ? "text-primary"
+                      : "cursor-not-allowed text-placeholder-foreground",
                   )}
                 />
               </Button>
@@ -69,9 +71,9 @@ export default function TableOptions({
             <ShadTooltip
               content={
                 !hasSelection ? (
-                  <span>选择要删除的项目</span>
+                  <span>Select items to delete</span>
                 ) : (
-                  <span>删除选定的项目</span>
+                  <span>Delete selected items</span>
                 )
               }
             >
@@ -86,7 +88,7 @@ export default function TableOptions({
                   className={cn(
                     "h-5 w-5 transition-all",
                     !hasSelection
-                      ? "text-muted-foreground"
+                      ? "cursor-not-allowed text-placeholder-foreground"
                       : "text-primary hover:text-status-red",
                   )}
                 />
@@ -95,7 +97,7 @@ export default function TableOptions({
           </div>
         )}{" "}
         <div>
-          <ShadTooltip content="重置列">
+          <ShadTooltip content="Reset Columns">
             <Button
               data-testid="reset-columns-button"
               unstyled
@@ -109,7 +111,9 @@ export default function TableOptions({
                 strokeWidth={2}
                 className={cn(
                   "h-5 w-5 transition-all",
-                  !stateChange ? "text-muted-foreground" : "text-primary",
+                  !stateChange
+                    ? "cursor-not-allowed text-placeholder-foreground"
+                    : "text-primary",
                 )}
               />
             </Button>
