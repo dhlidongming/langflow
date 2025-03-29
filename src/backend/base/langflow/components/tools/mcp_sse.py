@@ -37,7 +37,8 @@ class MCPSseClient:
     ):
         if headers is None:
             headers = {}
-        url = await self.pre_check_redirect(url)
+        # TODO dhgate-fix 移除否则无法访问磐石部署的sse server
+        # url = await self.pre_check_redirect(url)
         try:
             await asyncio.wait_for(
                 self._connect_with_timeout(url, headers, timeout_seconds, sse_read_timeout_seconds),
