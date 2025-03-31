@@ -98,12 +98,12 @@ class FlowTool(BaseTool):
 
     def build_tweaks_dict(self, args, kwargs):
         # dhgate-fix 解决ChatInput组件的工作流无法作为工具调用的bug：
-        inputs_dict = {i.display_name: i for i in self.inputs}
+        inputs_dict = {i.display_name.lower().replace(' ', '_'): i for i in self.inputs}
         tweaks = {}
         for key, value in kwargs.items():
-            if key not in inputs_dict:
+            if key.lower().replace(' ', '_') not in inputs_dict:
                 continue
-            vertex = inputs_dict[key]
+            vertex = inputs_dict[key.lower().replace(' ', '_')]
             tweaks[vertex.id] = {'input_value': value}
         return tweaks
 
