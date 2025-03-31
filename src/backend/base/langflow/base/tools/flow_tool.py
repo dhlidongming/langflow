@@ -101,6 +101,8 @@ class FlowTool(BaseTool):
         inputs_dict = {i.display_name: i for i in self.inputs}
         tweaks = {}
         for key, value in kwargs.items():
+            if key not in inputs_dict:
+                continue
             vertex = inputs_dict[key]
             tweaks[vertex.id] = {'input_value': value}
         return tweaks
