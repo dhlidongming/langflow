@@ -547,9 +547,9 @@ export const NOUNS: string[] = [
  * @constant
  *
  */
-export const USER_PROJECTS_HEADER = "My Collection";
+export const USER_PROJECTS_HEADER = "我的工作区";
 
-export const DEFAULT_FOLDER = "My Projects";
+export const DEFAULT_FOLDER = "我的文件夹";
 
 /**
  * Header text for admin page
