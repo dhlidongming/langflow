@@ -1,3 +1,4 @@
+import traceback
 from typing import Any
 import ast
 import orjson
@@ -246,7 +247,7 @@ class PythonScriptComponent(Component):
             return result
         except Exception as e:  # noqa: BLE001
             logger.opt(exception=True).debug("Python代码执行报错：")
-            _error_msg = f"Python代码执行报错：{e}"
+            _error_msg = f"Python代码 {self.name} 执行报错：{traceback.format_exc()}"
             if self.error_handling:
                 self.status = _error_msg
                 raise RuntimeError(_error_msg)
