@@ -413,6 +413,7 @@ async def update_flow(
             if db_flow.folder_id != flow.folder_id:
                 # 不允许移动共享工作流的位置
                 raise PermissionError('不允许移动到共享工作流')
+        flow_origin_user_id = db_flow.user_id
 
         if db_flow.folder_id != flow.folder_id:
             check_folder = (await session.exec(select(Folder).where(Folder.id == flow.folder_id, or_(Folder.user_id == current_user.id, Folder.is_public == True)))).first()
@@ -448,6 +449,14 @@ async def update_flow(
                     db_flow.user_id = public_user_id
                 else:
                     db_flow.user_id = current_user.id
+        if flow_origin_user_id != current_user.id:
+            public_user_id = (await session.exec(select(User).where(User.username == 'public'))).first()
+            if public_user_id and flow_origin_user_id == public_user_id.id:
+                db_flow.user_id = current_user.id
+            elif flow_origin_user_id is None:
+                db_flow.user_id = current_user.id
+            else:
+                db_flow.user_id = flow_origin_user_id
 
         session.add(db_flow)
         await session.commit()
