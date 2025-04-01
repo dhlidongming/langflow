@@ -149,6 +149,11 @@ async def read_folders(
             # # 查询分享给当前用户的Flow所在的文件夹
             shared_folder_ids = await get_shared_folder_ids_by_user_id(session, current_user.id)
             if shared_folder_ids:
+                folders_stmt = select(Folder).options(joinedload(Folder.user)).where(
+                    or_(Folder.user_id == current_user.id, Folder.user_id == None)  # noqa: E711
+                )
+                folders = (await session.exec(folders_stmt)).all()
+                folders = [folder for folder in folders if folder.name != STARTER_FOLDER_NAME]
                 shared_folders_stmt = (
                     select(Folder)
                     .options(joinedload(Folder.user))

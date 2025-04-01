@@ -403,6 +403,9 @@ async def update_flow(
         if not db_flow:
             raise HTTPException(status_code=404, detail="Flow not found")
 
+        if current_user.username == 'admin':
+            # admin可以查看所有用户的flow，因此不允许修改。
+            return db_flow
         if db_flow.user_id != current_user.id:
             shared_flow = await get_shared_flow_by_flow_user_id(session, db_flow.id, current_user.id)
             if shared_flow is None or shared_flow.permission != FlowSharePermission.EDIT:
@@ -445,9 +448,6 @@ async def update_flow(
                     db_flow.user_id = public_user_id
                 else:
                     db_flow.user_id = current_user.id
-        if current_user.username == 'admin':
-            # admin可以查看所有用户的flow，因此不允许修改。
-            return db_flow
 
         session.add(db_flow)
         await session.commit()
