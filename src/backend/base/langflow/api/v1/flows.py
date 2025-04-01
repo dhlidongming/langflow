@@ -98,6 +98,17 @@ async def _new_flow(
                     select(Folder).where(Folder.is_public == True, Folder.id == db_flow.folder_id))).first()
                 if public_folder:
                     db_flow.user_id = public_user_id
+                else:
+                    # 除了公共文件夹，不能写入到非当前用户的folder中
+                    check_folder = (await session.exec(
+                        select(Folder).where(Folder.id == db_flow.folder_id, Folder.user_id == user_id))).first()
+                    if check_folder is None:
+                        default_folder = (
+                            await session.exec(
+                                select(Folder).where(Folder.name == DEFAULT_FOLDER_NAME, Folder.user_id == user_id))
+                        ).first()
+                        if default_folder:
+                            db_flow.folder_id = default_folder.id
 
             session.add(db_flow)
 
