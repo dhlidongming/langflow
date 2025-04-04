@@ -139,6 +139,11 @@ async def aupdate_messages(messages: Message | list[Message]) -> list[Message]:
                 # Convert flow_id to UUID if it's a string preventing error when saving to database
                 if msg.flow_id and isinstance(msg.flow_id, str):
                     msg.flow_id = UUID(msg.flow_id)
+
+                # 去除时区信息，确保存储时不带时区，避免在从库中读取的message基础上再加8小时
+                if msg.timestamp.tzinfo is not None:
+                    msg.timestamp = msg.timestamp.replace(tzinfo=None)
+
                 session.add(msg)
                 await session.commit()
                 await session.refresh(msg)
