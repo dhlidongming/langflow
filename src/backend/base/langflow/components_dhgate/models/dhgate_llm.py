@@ -58,6 +58,7 @@ class DHGateLLMModelComponent(OpenAIModelComponent):
         "dhgate-aiagent-model",
         "deepseek-r1",
         "deepseek-r1-no-think",
+        "tars-claude-3-7-sonnet",
     ]
 
     inputs += [DropdownInput(
