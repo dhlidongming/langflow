@@ -139,9 +139,6 @@ class DHGateLLMModelComponent(OpenAIModelComponent):
             seed=seed,
         )
         if json_mode:
-            if output_schema_dict:
-                output = output.with_structured_output(schema=output_schema_dict, method="json_mode")  # type: ignore
-            else:
-                output = output.bind(response_format={"type": "json_object"})  # type: ignore
+            output = output.bind(response_format={"type": "json_object"})
 
         return output  # type: ignore

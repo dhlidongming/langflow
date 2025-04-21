@@ -240,7 +240,13 @@ class MCPToolsComponent(Component):
                     input_dict = schema_input.to_dict()
                     input_dict.setdefault("value", None)
                     input_dict.setdefault("required", True)
-                    build_config[name] = input_dict
+                    # build_config[name] = input_dict
+                    build_config[name] = MessageTextInput(
+                        name=name,
+                        display_name=name,
+                        required=True,
+                        value="",
+                    )
                 except (AttributeError, KeyError, TypeError) as e:
                     msg = f"Error processing schema input {schema_input}: {e!s}"
                     logger.exception(msg)
@@ -266,6 +272,8 @@ class MCPToolsComponent(Component):
                 kwargs = {}
                 for arg in tool_args:
                     value = getattr(self, arg.name, None)
+                    if not isinstance(value, str) and isinstance(value, Message):
+                        value = value.text
                     if value:
                         kwargs[arg.name] = value
                 output = await exec_tool.coroutine(**kwargs)
