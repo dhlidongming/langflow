@@ -1,5 +1,7 @@
 source .venv/bin/activate
 
+#uv sync --frozen --no-editable --all-extras
+
 cd src/backend/base
 
 export DO_NOT_TRACK=True
