@@ -117,9 +117,9 @@ class TracingService(Service):
         try:
             await self.start()
 
-            self._initialize_langsmith_tracer()
-            self._initialize_langwatch_tracer()
-            self._initialize_langfuse_tracer()
+            # self._initialize_langsmith_tracer()
+            # self._initialize_langwatch_tracer()
+            # self._initialize_langfuse_tracer()
             self._initialize_arize_phoenix_tracer()
         except Exception as e:  # noqa: BLE001
             logger.debug(f"Error initializing tracers: {e}")
