@@ -24,6 +24,8 @@ elif [ "$DEPLOY_ENV_CODE" = "prod-jxq-multilang" ]; then
     export LANGFLOW_CACHE_TYPE="redis"
     export LANGFLOW_REDIS_HOST="172.19.40.98"
     export LANGFLOW_REDIS_PORT="6002"
+    export PHOENIX_API_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJBcGlLZXk6MSJ9.gmq2DFZ3QpaJdKXr0mraRQAbp64H_Pv7P2oh6l72tMk
+    export PHOENIX_COLLECTOR_ENDPOINT=http://dhgate-llmphoenix-service.dhgate
 else
     echo "local debug"
 fi
