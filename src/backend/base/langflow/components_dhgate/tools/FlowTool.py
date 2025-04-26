@@ -91,6 +91,7 @@ class FlowToolComponent(LCToolComponent):
             logger.opt(exception=True).warning("Failed to set run_id")
         session_id = self.graph.session_id
         graph.session_id = session_id
+        graph.flow_name = flow_name
         inputs = get_flow_inputs(graph)
 
         tool = DhgateFlowTool(

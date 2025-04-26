@@ -14,8 +14,7 @@ class FastVertex(Vertex):
     async def _build_results(
         self, custom_component, custom_params, base_type: str, *, fallback_to_env_vars=False
     ) -> None:
-        # dhgate fix: 取消节点的tracing service
-        custom_component._tracing_service = None
+        # custom_component._tracing_service = None
         # dhgate fix: 避免节点的custom_repr函数执行
         custom_component.custom_repr = lambda *args: ""
 

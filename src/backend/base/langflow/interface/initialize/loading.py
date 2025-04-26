@@ -41,7 +41,7 @@ def instantiate_class(
         _user_id=user_id,
         _parameters=custom_params,
         _vertex=vertex,
-        _tracing_service=get_tracing_service(),
+        _tracing_service=vertex.graph.tracing_service, # dhgate fix：单例模式在并发/子Graph调用时追踪存在问题
         _id=vertex.id,
     )
     if hasattr(custom_component, "set_event_manager"):

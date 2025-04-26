@@ -67,7 +67,11 @@ def get_tracing_service() -> TracingService:
     """
     from langflow.services.tracing.factory import TracingServiceFactory
 
-    return get_service(ServiceType.TRACING_SERVICE, TracingServiceFactory())
+    # dhgate fix：单例模式在并发/子Graph调用时追踪存在问题
+    tracing_service = TracingServiceFactory().create(get_settings_service())
+    tracing_service.set_ready()
+    return tracing_service
+    # return get_service(ServiceType.TRACING_SERVICE, TracingServiceFactory())
 
 
 def get_state_service() -> StateService:

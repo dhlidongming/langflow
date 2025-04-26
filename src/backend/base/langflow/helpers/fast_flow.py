@@ -37,7 +37,7 @@ async def load_flow_fast(
     if tweaks:
         graph_data = process_tweaks(graph_data=graph_data, tweaks=tweaks)
 
-    graph = FastGraph.from_payload(graph_data, flow_id=flow_id, user_id=user_id)
+    graph = FastGraph.from_payload(graph_data, flow_id=flow_id, user_id=user_id, flow_name=flow_name)
     return graph
 
 
@@ -58,6 +58,10 @@ async def fast_run_flow(
     if graph is None:
         graph = await load_flow_fast(user_id, flow_id, flow_name, tweaks)
     else:
+        if flow_name is not None:
+            graph.flow_name = flow_name
+        if flow_id is not None:
+            graph.flow_id = flow_id
         # Fixme 如果使用同一个graph，一定要确保不会并行调用此方法，否则结果会错误
         from langflow.processing.process import process_tweaks_on_graph, process_tweaks
 
