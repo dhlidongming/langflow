@@ -8,7 +8,7 @@ from loguru import logger
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 from langflow.custom import Component
-from langflow.io import HandleInput, DropdownInput, IntInput, MultilineInput, Output
+from langflow.io import HandleInput, DropdownInput, IntInput, MultilineInput, Output, BoolInput
 from langchain_core.documents import Document
 from langflow.schema.message import Message
 from langflow.schema import Data
@@ -88,6 +88,24 @@ JSON 字符串需进行转义。例如，换行符 \n 转义后为 \\n。
 
 示例值：\"{"text":"test content"}\"""",
             input_types=["Message", "Data"],
+        ),
+        BoolInput(
+            name="is_urgent_app",
+            display_name="消息加急（应用内）",
+            info="""把消息加急给目标用户，加急仅在飞书客户端内通知。""",
+            value=False,
+        ),
+        BoolInput(
+            name="is_urgent_sms",
+            display_name="消息加急（短信）",
+            info="""把消息加急给目标用户，加急将通过飞书客户端和短信进行通知。""",
+            value=False,
+        ),
+        BoolInput(
+            name="is_urgent_phone",
+            display_name="消息加急（电话）",
+            info="""把消息加急给目标用户，加急将通过飞书客户端和电话进行通知。""",
+            value=False,
         ),
         MultilineInput(
             name="uuid",
@@ -181,6 +199,63 @@ JSON 字符串需进行转义。例如，换行符 \n 转义后为 \\n。
             content = content
         return content
 
+    async def get_user_open_id(self, email, headers):
+        try:
+            res = await self._make_request('POST',
+                                           'https://open.feishu.cn/open-apis/contact/v3/users/batch_get_id?user_id_type=open_id',
+                                           headers=headers,
+                                           body={
+                                               "emails": [email]
+                                           },
+                                           timeout=self.timeout)
+            if res['code'] == 0:
+                return res['result']['user_list'][0]['user_id']
+            else:
+                raise ValueError("获取用户open_id失败！")
+        except Exception as e:
+            raise ValueError(f"获取用户open_id失败, result: {res}, error: {str(e)}")
+
+    async def message_urgent(self, message_id, headers):
+        try:
+            if self.is_urgent_phone or self.is_urgent_sms or self.is_urgent_app:
+                if self.receive_id_type in ['open_id', 'union_id', 'user_id']:
+                    user_id_type = self.receive_id_type
+                    user_id_list = [self.receive_id]
+                elif self.receive_id_type == 'chat_id':
+                    raise ValueError("chat_id类型不支持加急！")
+                else:
+                    user_id_type = 'open_id'
+                    user_id_list = [await self.get_user_open_id(self.receive_id, headers=headers)]
+
+            if self.is_urgent_phone:
+                res = await self._make_request('PATCH',
+                                               f'https://open.feishu.cn/open-apis/im/v1/messages/{message_id}/urgent_phone?user_id_type={user_id_type}',
+                                               headers=headers,
+                                               body={
+                                                   'user_id_list': user_id_list
+                                               })
+            elif self.is_urgent_sms:
+                res = await self._make_request('PATCH',
+                                               f'https://open.feishu.cn/open-apis/im/v1/messages/{message_id}/urgent_sms?user_id_type={user_id_type}',
+                                               headers=headers,
+                                               body={
+                                                   'user_id_list': user_id_list
+                                               })
+            elif self.is_urgent_app:
+                res = await self._make_request('PATCH',
+                                               f'https://open.feishu.cn/open-apis/im/v1/messages/{message_id}/urgent_app?user_id_type={user_id_type}',
+                                               headers=headers,
+                                               body={
+                                                  'user_id_list': user_id_list
+                                               })
+            else:
+                return
+            if res['code'] != 0:
+                raise ValueError(f"消息加急失败, code: {res['code']}, msg: {res['msg']}")
+        except Exception as e:
+            raise ValueError(f"消息加急失败, result: {res}, error: {str(e)}")
+
+
     async def send_feishu_message(self) -> Data:
         headers = {
             'Content-Type': 'application/json',
@@ -204,6 +279,9 @@ JSON 字符串需进行转义。例如，换行符 \n 转义后为 \\n。
                                        body=body,
                                        timeout=timeout)
         try:
+            message_id = res['result'].get('message_id', None)
+            if message_id:
+                await self.message_urgent(message_id, headers=headers)
             return Data(data=res)
         except Exception as e:
             raise ValueError(f"error_msg: {str(e)}, result_data: {res}")
