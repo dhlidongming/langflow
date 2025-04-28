@@ -107,6 +107,13 @@ class APIRequestComponent(Component):
             value=False,
         ),
         BoolInput(
+            name="is_body_list",
+            display_name="body对象是否是数组格式",
+            info="默认body对象为字典格式，如果需要外层嵌套数组，请打开此开关",
+            advanced=True,
+            value=False,
+        ),
+        BoolInput(
             name="is_verify",
             display_name="是否验证SSL",
             info="如果为False，则不会验证SSL证书。",
@@ -337,6 +344,8 @@ class APIRequestComponent(Component):
 
         if isinstance(body, Data):
             body = body.data
+        if self.is_body_list:
+            body = [body]
 
         if isinstance(query_params, Data):
             query_params = query_params.data
