@@ -20,7 +20,6 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from langflow.api.utils import CurrentActiveUser, DbSession, cascade_delete_flow, remove_api_keys, validate_is_component
 from langflow.api.v1.schemas import FlowListCreate
 from langflow.initial_setup.constants import STARTER_FOLDER_NAME
-from langflow.services.auth.utils import get_current_active_user
 from langflow.services.database.models.flow import Flow, FlowCreate, FlowRead, FlowUpdate
 from langflow.services.database.models.flow.model import FlowHeader
 from langflow.services.database.models.flow.utils import get_webhook_component_in_flow
@@ -41,78 +40,11 @@ async def _new_flow(
     session: AsyncSession,
     flow: FlowCreate,
     user_id: UUID,
-    current_user: CurrentActiveUser,
 ):
     try:
         """Create a new flow."""
         if flow.user_id is None:
             flow.user_id = user_id
-
-        if current_user.is_superuser:
-            public_user_id = (await session.exec(select(User).where(User.username == 'public'))).first()
-            public_user_id = public_user_id.id if public_user_id else None
-
-            if (await session.exec(select(Flow).where(Flow.name == flow.name).where(
-                    (Flow.user_id == current_user.id) | (Flow.user_id == public_user_id)))).first():
-                flows = (await session.exec(
-                    select(Flow).where(Flow.name.like(f"{flow.name} (%")).where(
-                        (Flow.user_id == current_user.id) | (Flow.user_id == public_user_id))  # type: ignore[attr-defined]
-                )).all()
-                if flows:
-                    extract_number = re.compile(r"\((\d+)\)$")
-                    numbers = []
-                    for _flow in flows:
-                        result = extract_number.search(_flow.name)
-                        if result:
-                            numbers.append(int(result.groups(1)[0]))
-                    if numbers:
-                        flow.name = f"{flow.name} ({max(numbers) + 1})"
-                else:
-                    flow.name = f"{flow.name} (1)"
-            if (flow.endpoint_name and (await session.exec(select(Flow).where(Flow.endpoint_name == flow.endpoint_name).where(
-                    (Flow.user_id == current_user.id) | (Flow.user_id == public_user_id)))).first()):
-                flows = (await session.exec(
-                    select(Flow)
-                    .where(Flow.endpoint_name.like(f"{flow.endpoint_name}-%"))  # type: ignore[union-attr]
-                    .where((Flow.user_id == current_user.id) | (Flow.user_id == public_user_id))
-                )).all()
-                if flows:
-                    numbers = [int(flow.endpoint_name.split("-")[-1]) for flow in flows]
-                    flow.endpoint_name = f"{flow.endpoint_name}-{max(numbers) + 1}"
-                else:
-                    flow.endpoint_name = f"{flow.endpoint_name}-1"
-
-            db_flow = Flow.model_validate(flow, from_attributes=True)
-            db_flow.updated_at = datetime.now(timezone.utc)
-
-            if db_flow.folder_id is None:
-                # Make sure flows always have a folder
-                default_folder = (await session.exec(
-                    select(Folder).where(Folder.name == DEFAULT_FOLDER_NAME, Folder.user_id == current_user.id)
-                )).first()
-                if default_folder:
-                    db_flow.folder_id = default_folder.id
-
-            if db_flow.folder_id is not None:
-                public_folder = (await session.exec(
-                    select(Folder).where(Folder.is_public == True, Folder.id == db_flow.folder_id))).first()
-                if public_folder:
-                    db_flow.user_id = public_user_id
-                else:
-                    # 除了公共文件夹，不能写入到非当前用户的folder中
-                    check_folder = (await session.exec(
-                        select(Folder).where(Folder.id == db_flow.folder_id, Folder.user_id == user_id))).first()
-                    if check_folder is None:
-                        default_folder = (
-                            await session.exec(
-                                select(Folder).where(Folder.name == DEFAULT_FOLDER_NAME, Folder.user_id == user_id))
-                        ).first()
-                        if default_folder:
-                            db_flow.folder_id = default_folder.id
-
-            session.add(db_flow)
-
-            return db_flow
 
         # 名称需要保证唯一，不与当前用户的工作流名称重复，也不与共享给当前用户的其他用户的工作流名称重复
         if (await session.exec(select(Flow).outerjoin(FlowShare, Flow.id == FlowShare.flow_id).where(Flow.name == flow.name).where(or_(Flow.user_id == user_id, FlowShare.user_id == user_id)))).first():
@@ -230,7 +162,7 @@ async def create_flow(
     current_user: CurrentActiveUser,
 ):
     try:
-        db_flow = await _new_flow(session=session, flow=flow, user_id=current_user.id, current_user=current_user)
+        db_flow = await _new_flow(session=session, flow=flow, user_id=current_user.id)
         await session.commit()
         await session.refresh(db_flow)
     except Exception as e:
@@ -307,12 +239,6 @@ async def read_flows(
             )
         else:
             stmt = select(Flow).where(Flow.user_id == current_user.id)
-
-        if current_user.is_superuser:
-            # TODO 后续取消公共文件夹分享的方式，或者优化文件夹分享方式
-            public_user_id = (await session.exec(select(User).where(User.username == 'public'))).first()
-            public_user_id = public_user_id.id if public_user_id else None
-            stmt = select(Flow).where((Flow.user_id == current_user.id) | (Flow.user_id == public_user_id))
 
         if current_user.username == 'admin':
             stmt = select(Flow)
@@ -423,14 +349,13 @@ async def update_flow(
                 raise PermissionError('没有编辑权限！')
             if db_flow.folder_id != flow.folder_id:
                 # 不允许移动共享工作流的位置
-                raise PermissionError('不允许移动到共享工作流')
-        flow_origin_user_id = db_flow.user_id
+                raise PermissionError('不允许移动共享工作流')
 
         if db_flow.folder_id != flow.folder_id:
-            check_folder = (await session.exec(select(Folder).where(Folder.id == flow.folder_id, or_(Folder.user_id == current_user.id, Folder.is_public == True)))).first()
+            check_folder = (await session.exec(select(Folder).where(Folder.id == flow.folder_id, Folder.user_id == current_user.id))).first()
             if check_folder is None:
                 # 不允许移动到共享文件夹中
-                raise PermissionError('不允许移动到共享文件夹中')
+                raise PermissionError('不允许移动到非本人文件夹中')
 
         update_data = flow.model_dump(exclude_unset=True, exclude_none=True)
 
@@ -450,29 +375,12 @@ async def update_flow(
             if default_folder:
                 db_flow.folder_id = default_folder.id
 
-        if current_user.is_superuser:
-            if db_flow.folder_id is not None:
-                # TODO flow表有约束：user_id和endpoint_name是unique，public目录没有user_id，endpoint重复设置时无法拒绝并报错.
-                public_folder = (await session.exec(select(Folder).where(Folder.is_public == True, Folder.id == db_flow.folder_id))).first()
-                if public_folder:
-                    public_user_id = (await session.exec(select(User).where(User.username == 'public'))).first()
-                    public_user_id = public_user_id.id if public_user_id else None
-                    db_flow.user_id = public_user_id
-                else:
-                    db_flow.user_id = current_user.id
-        if flow_origin_user_id != current_user.id:
-            public_user_id = (await session.exec(select(User).where(User.username == 'public'))).first()
-            if public_user_id and flow_origin_user_id == public_user_id.id:
-                db_flow.user_id = current_user.id
-            elif flow_origin_user_id is None:
-                db_flow.user_id = current_user.id
-            else:
-                db_flow.user_id = flow_origin_user_id
-
         session.add(db_flow)
         await session.commit()
         await session.refresh(db_flow)
 
+    except PermissionError as e:
+        raise HTTPException(status_code=200, detail=str(e))
     except Exception as e:
         if "UNIQUE constraint failed" in str(e):
             # Get the name of the column that failed
@@ -551,7 +459,7 @@ async def upload_file(
         flow.user_id = current_user.id
         if folder_id:
             flow.folder_id = folder_id
-        response = await _new_flow(session=session, flow=flow, user_id=current_user.id, current_user=current_user)
+        response = await _new_flow(session=session, flow=flow, user_id=current_user.id)
         response_list.append(response)
 
     try:

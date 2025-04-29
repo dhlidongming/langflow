@@ -37,9 +37,6 @@ from langflow.services.deps import get_settings_service, get_storage_service, ge
 from langflow.template.field.prompt import DEFAULT_PROMPT_INTUT_TYPES
 from langflow.utils.util import escape_json_dump
 
-PUBLIC_FOLDER_NANE = "公共文件夹"
-PUBLIC_FOLDER_DESCRIPTION = "公共文件夹，可以被所有用户使用。"
-
 # In the folder ./starter_projects we have a few JSON files that represent
 # starter projects. We want to load these into the database so that users
 # can use them as a starting point for their own projects.
@@ -570,21 +567,6 @@ async def create_starter_folder(session):
     return (await session.exec(stmt)).first()
 
 
-async def create_public_folder(session):
-    if not await folder_exists(session, PUBLIC_FOLDER_NANE):
-        import uuid
-        public_user = await create_super_user(db=session, username='public', password=str(uuid.uuid4()))
-        public_user_id = public_user.id if public_user else None
-        new_folder = FolderCreate(name=PUBLIC_FOLDER_NANE, description=PUBLIC_FOLDER_DESCRIPTION, is_public=True,
-                                  user_id=public_user_id)
-        db_folder = Folder.model_validate(new_folder, from_attributes=True)
-        session.add(db_folder)
-        session.commit()
-        session.refresh(db_folder)
-        return db_folder
-    return (await session.exec(select(Folder).where(Folder.name == PUBLIC_FOLDER_NANE))).first()
-
-
 def _is_valid_uuid(val):
     try:
         uuid_obj = UUID(val)
@@ -777,7 +759,6 @@ async def create_or_update_starter_projects(all_types_dict: dict, *, do_create: 
         do_create (bool, optional): Whether to create new projects. Defaults to True.
     """
     async with session_scope() as session:
-        await create_public_folder(session)
         new_folder = await create_starter_folder(session)
         starter_projects = await load_starter_projects()
         await delete_start_projects(session, new_folder.id)

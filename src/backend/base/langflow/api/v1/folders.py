@@ -107,14 +107,6 @@ async def read_folders(
                 )
             )
         ).all()
-        if current_user.is_superuser:
-            folders = (
-                await session.exec(
-                    select(Folder).where(
-                        or_(Folder.user_id == current_user.id, Folder.is_public)  # noqa: E711
-                    )
-                )
-            ).all()
         if current_user.username == 'admin':
             folders = (
                 await session.exec(
@@ -135,7 +127,6 @@ async def read_folders(
                     "name": folder.name,
                     "user": folder.user.username if folder.user else None,
                     "description": folder.description,
-                    "is_public": folder.is_public,
                     "parent_id": folder.parent_id
                 }
                 for folder in folders
@@ -170,7 +161,6 @@ async def read_folders(
                             "id": folder.id,
                             "name": f"{folder.user.username}分享/{folder.name}" if folder.user else folder.name,
                             "description": folder.description,
-                            "is_public": folder.is_public,
                             "parent_id": folder.parent_id
                         }
                         folder_list.append(FolderRead.model_validate(folder_dict, from_attributes=True))
@@ -202,14 +192,6 @@ async def read_folder(
                 .where(Folder.id == folder_id, Folder.user_id == current_user.id)
             )
         ).first()
-        if current_user.is_superuser:
-            folder = (
-                await session.exec(
-                    select(Folder)
-                    .options(selectinload(Folder.flows))
-                    .where(Folder.id == folder_id, (Folder.user_id == current_user.id) | (Folder.is_public))
-                )
-            ).first()
         if current_user.username == 'admin':
             folder = (
                 await session.exec(
