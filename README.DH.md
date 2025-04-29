@@ -22,6 +22,7 @@
 5. 去掉商店、Github等图标
 6. Logs界面增加分页（同步到官方main分支）
 7. messages界面支持分页（未同步到官方main分支）
+8. trace优化：取消单例模式，将langchain的trace合并
 
 ### dhgate新增组件：
 1. 大模型组件、embedding模型组件
