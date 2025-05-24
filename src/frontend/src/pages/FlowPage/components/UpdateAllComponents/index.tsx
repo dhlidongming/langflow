@@ -9,25 +9,62 @@ import useAlertStore from "@/stores/alertStore";
 import useFlowsManagerStore from "@/stores/flowsManagerStore";
 import useFlowStore from "@/stores/flowStore";
 import { useTypesStore } from "@/stores/typesStore";
+import { useUtilityStore } from "@/stores/utilityStore";
 import { cn } from "@/utils/utils";
 import { useUpdateNodeInternals } from "@xyflow/react";
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
-export default function UpdateAllComponents() {
+const ERROR_MESSAGE_UPDATING_COMPONENTS = "组件更新错误";
+const ERROR_MESSAGE_UPDATING_COMPONENTS_LIST = [
+  "更新组件时发生错误。",
+  // "If the error persists, please report it on our Discord or GitHub.",
+];
+const ERROR_MESSAGE_EDGES_LOST =
+  "Some edges were lost after updating the components. Please review the flow and reconnect them.";
+
+export default function UpdateAllComponents({}: {}) {
   const { componentsToUpdate, nodes, edges, setNodes } = useFlowStore();
-  const updateNodeInternals = useUpdateNodeInternals();
+  const setDismissAll = useUtilityStore((state) => state.setDismissAll);
   const templates = useTypesStore((state) => state.templates);
   const setErrorData = useAlertStore((state) => state.setErrorData);
-  const [loadingUpdate, setLoadingUpdate] = useState(false);
-
   const { mutateAsync: validateComponentCode } = usePostValidateComponentCode();
   const takeSnapshot = useFlowsManagerStore((state) => state.takeSnapshot);
 
+  const updateNodeInternals = useUpdateNodeInternals();
   const updateAllNodes = useUpdateAllNodes(setNodes, updateNodeInternals);
 
+  const [loadingUpdate, setLoadingUpdate] = useState(false);
   const [dismissed, setDismissed] = useState(false);
 
+  const edgesUpdateRef = useRef({
+    numberOfEdgesBeforeUpdate: 0,
+    updateComponent: false,
+  });
+
+  useMemo(() => {
+    if (
+      edgesUpdateRef.current.numberOfEdgesBeforeUpdate > 0 &&
+      edges.length !== edgesUpdateRef.current.numberOfEdgesBeforeUpdate &&
+      edgesUpdateRef.current.updateComponent
+    ) {
+      useAlertStore.getState().setNoticeData({
+        title: ERROR_MESSAGE_EDGES_LOST,
+      });
+
+      resetEdgesUpdateRef();
+    }
+  }, [edges]);
+
+  const getSuccessTitle = (updatedCount: number) => {
+    resetEdgesUpdateRef();
+    return `成功更新了 ${updatedCount} 个组件${
+      updatedCount > 1 ? "" : ""
+    }`;
+  };
+
   const handleUpdateAllComponents = () => {
+    startEdgesUpdateRef();
+
     setLoadingUpdate(true);
     takeSnapshot();
 
@@ -74,29 +111,37 @@ export default function UpdateAllComponents() {
     Promise.all(updatePromises)
       .then(() => {
         if (updatedCount > 0) {
-          // Batch update all nodes at once
           updateAllNodes(updates);
 
           useAlertStore.getState().setSuccessData({
-            title: `成功更新了 ${updatedCount} 个组件${
-              updatedCount > 1 ? "" : ""
-            }`,
+            title: getSuccessTitle(updatedCount),
           });
         }
       })
       .catch((error) => {
         setErrorData({
-          title: "组件更新错误",
-          list: [
-            "更新组件时发生错误。",
-            // "If the error persists, please report it on our Discord or GitHub.",
-          ],
+          title: ERROR_MESSAGE_UPDATING_COMPONENTS,
+          list: ERROR_MESSAGE_UPDATING_COMPONENTS_LIST,
         });
         console.error(error);
       })
       .finally(() => {
         setLoadingUpdate(false);
       });
+  };
+
+  const resetEdgesUpdateRef = () => {
+    edgesUpdateRef.current = {
+      numberOfEdgesBeforeUpdate: 0,
+      updateComponent: false,
+    };
+  };
+
+  const startEdgesUpdateRef = () => {
+    edgesUpdateRef.current = {
+      numberOfEdgesBeforeUpdate: edges.length,
+      updateComponent: true,
+    };
   };
 
   if (componentsToUpdate.length === 0) return null;
@@ -124,8 +169,10 @@ export default function UpdateAllComponents() {
           variant="link"
           size="icon"
           className="shrink-0 text-sm text-warning-foreground"
-          onClick={() => {
+          onClick={(e) => {
             setDismissed(true);
+            setDismissAll(true);
+            e.stopPropagation();
           }}
         >
           取消

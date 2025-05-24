@@ -8,6 +8,7 @@ class CombineTextComponent(Component):
     description = "使用指定的分隔符将两个文本源连接成一个单一的文本块。"
     icon = "merge"
     name = "CombineText"
+    legacy: bool = True
 
     inputs = [
         MessageTextInput(

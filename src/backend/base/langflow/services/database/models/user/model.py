@@ -1,7 +1,9 @@
 from datetime import datetime, timezone
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 from uuid import UUID, uuid4
 
+from pydantic import BaseModel
+from sqlalchemy import JSON, Column
 from sqlmodel import Field, Relationship, SQLModel
 
 from langflow.schema.serialize import UUIDstr
@@ -13,6 +15,13 @@ if TYPE_CHECKING:
     from langflow.services.database.models.variable import Variable
     from langflow.services.database.models.sso_token import SSOToken
     from langflow.services.database.models.flow_share import FlowShare
+
+
+class UserOptin(BaseModel):
+    github_starred: bool = Field(default=False)
+    dialog_dismissed: bool = Field(default=False)
+    discord_clicked: bool = Field(default=False)
+    # Add more opt-in actions as needed
 
 
 class User(SQLModel, table=True):  # type: ignore[call-arg]
@@ -43,6 +52,9 @@ class User(SQLModel, table=True):  # type: ignore[call-arg]
         back_populates="user",
         sa_relationship_kwargs={"cascade": "delete"},
     )
+    optins: dict[str, Any] | None = Field(
+        sa_column=Column(JSON, default=lambda: UserOptin().model_dump(), nullable=True)
+    )
     sso_token: "SSOToken" = Relationship(
         back_populates="user",
         sa_relationship_kwargs={"cascade": "delete"}
@@ -52,6 +64,9 @@ class User(SQLModel, table=True):  # type: ignore[call-arg]
 class UserCreate(SQLModel):
     username: str = Field()
     password: str = Field()
+    optins: dict[str, Any] | None = Field(
+        default={"github_starred": False, "dialog_dismissed": False, "discord_clicked": False}
+    )
 
 
 class UserRead(SQLModel):
@@ -64,6 +79,7 @@ class UserRead(SQLModel):
     create_at: datetime = Field()
     updated_at: datetime = Field()
     last_login_at: datetime | None = Field(nullable=True)
+    optins: dict[str, Any] | None = Field(default=None)
 
 
 class UserUpdate(SQLModel):
@@ -73,3 +89,4 @@ class UserUpdate(SQLModel):
     is_active: bool | None = None
     is_superuser: bool | None = None
     last_login_at: datetime | None = None
+    optins: dict[str, Any] | None = None

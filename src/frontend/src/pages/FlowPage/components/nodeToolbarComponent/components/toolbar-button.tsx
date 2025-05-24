@@ -31,7 +31,7 @@ export const ToolbarButton = memo(
         data-testid={dataTestId}
       >
         <ForwardedIconComponent name={icon} className="h-4 w-4" />
-        {label && <span className="text-[13px] font-medium">{shortcut.display_name}</span>}
+        {label && <span className="text-mmd font-medium">{shortcut.display_name}</span>}
       </Button>
     </ShadTooltip>
   ),

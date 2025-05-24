@@ -7,7 +7,6 @@ from langflow.schema import Data
 
 class WebhookComponent(Component):
     display_name = "Webhook 输入"
-    description = "为工作流定义一个 webhook 输入。"
     name = "Webhook"
     icon = "webhook"
 
@@ -16,7 +15,23 @@ class WebhookComponent(Component):
             name="data",
             display_name="Data数据",
             info="使用此字段通过提供 JSON 负载快速测试 Webhook 组件。",
-        )
+            advanced=True,
+        ),
+        MultilineInput(
+            name="curl",
+            display_name="cURL",
+            value="CURL_WEBHOOK",
+            advanced=True,
+            input_types=[],
+        ),
+        MultilineInput(
+            name="endpoint",
+            display_name="Endpoint",
+            value="BACKEND_URL",
+            advanced=False,
+            copy_field=True,
+            input_types=[],
+        ),
     ]
     outputs = [
         Output(display_name="Data数据", name="output_data", method="build_data"),

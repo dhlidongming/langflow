@@ -66,6 +66,7 @@ class ChatInput(ChatComponent):
             info="随消息发送的文件。",
             advanced=True,
             is_list=True,
+            temp_file=True,
         ),
         MessageTextInput(
             name="background_color",

@@ -12,11 +12,12 @@ import GridSkeleton from "../../components/gridSkeleton";
 import HeaderComponent from "../../components/header";
 import ListComponent from "../../components/list";
 import ListSkeleton from "../../components/listSkeleton";
+import ModalsComponent from "../../components/modalsComponent";
 import useFileDrop from "../../hooks/use-on-file-drop";
-import ModalsComponent from "../../oldComponents/modalsComponent";
 import EmptyFolder from "../emptyFolder";
+import McpServerTab from "./components/McpServerTab";
 
-const HomePage = ({ type }) => {
+const HomePage = ({ type }: { type: "工作流" | "组件" | "mcp" }) => {
   const [view, setView] = useState<"grid" | "list">(() => {
     const savedView = localStorage.getItem("view");
     return savedView === "grid" || savedView === "list" ? savedView : "list";
@@ -26,8 +27,10 @@ const HomePage = ({ type }) => {
   const [pageIndex, setPageIndex] = useState(1);
   const [pageSize, setPageSize] = useState(12);
   const [search, setSearch] = useState("");
-  const handleFileDrop = useFileDrop("工作流");
-  const [flowType, setFlowType] = useState<"工作流" | "组件">(type);
+
+  const [flowType, setFlowType] = useState<"工作流" | "组件" | "mcp">(
+    type,
+  );
   const myCollectionId = useFolderStore((state) => state.myCollectionId);
   const folders = useFolderStore((state) => state.folders);
   const folderName =
@@ -77,10 +80,25 @@ const HomePage = ({ type }) => {
     flows?.find((flow) => flow.folder_id === (folderId ?? myCollectionId)) ===
     undefined;
 
+  const handleFileDrop = useFileDrop(isEmptyFolder ? undefined : flowType);
+
+  useEffect(() => {
+    if (
+      !isEmptyFolder &&
+      flows?.find(
+        (flow) =>
+          flow.folder_id === (folderId ?? myCollectionId) &&
+          flow.is_component === (flowType === "components"),
+      ) === undefined
+    ) {
+      setFlowType(flowType === "flows" ? "components" : "flows");
+    }
+  }, [isEmptyFolder]);
+
   return (
     <CardsWrapComponent
       onFileDrop={handleFileDrop}
-      dragMessage={`Drag your ${folderName} here`}
+      dragMessage={`Drop your ${isEmptyFolder ? "flows or components" : flowType} here`}
     >
       <div
         className="flex h-full w-full flex-col overflow-y-auto"
@@ -88,8 +106,6 @@ const HomePage = ({ type }) => {
       >
         <div className="flex h-full w-full flex-col xl:container">
           {ENABLE_DATASTAX_LANGFLOW && <CustomBanner />}
-
-          {/* mt-10 to mt-8 for Datastax LF */}
           <div className="flex flex-1 flex-col justify-start px-5 pt-10">
             <div className="flex h-full flex-col justify-start">
               <HeaderComponent
@@ -118,7 +134,11 @@ const HomePage = ({ type }) => {
                         <ListSkeleton />
                       </div>
                     )
-                  ) : data && data.pagination.total > 0 ? (
+                  ) : flowType === "mcp" ? (
+                    <McpServerTab folderName={folderName} />
+                  ) : (flowType === "flows" || flowType === "components") &&
+                    data &&
+                    data.pagination.total > 0 ? (
                     view === "grid" ? (
                       <div className="mt-1 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
                         {data.flows.map((flow) => (
@@ -161,20 +181,22 @@ const HomePage = ({ type }) => {
               )}
             </div>
           </div>
-
-          {!isLoading && !isEmptyFolder && data.pagination.total >= 10 && (
-            <div className="flex justify-end px-3 py-4">
-              <PaginatorComponent
-                pageIndex={data.pagination.page}
-                pageSize={data.pagination.size}
-                rowsCount={[12, 24, 48, 96]}
-                totalRowsCount={data.pagination.total}
-                paginate={handlePageChange}
-                pages={data.pagination.pages}
-                isComponent={flowType === "组件"}
-              />
-            </div>
-          )}
+          {(flowType === "flows" || flowType === "components") &&
+            !isLoading &&
+            !isEmptyFolder &&
+            data.pagination.total >= 10 && (
+              <div className="flex justify-end px-3 py-4">
+                <PaginatorComponent
+                  pageIndex={data.pagination.page}
+                  pageSize={data.pagination.size}
+                  rowsCount={[12, 24, 48, 96]}
+                  totalRowsCount={data.pagination.total}
+                  paginate={handlePageChange}
+                  pages={data.pagination.pages}
+                  isComponent={flowType === "组件"}
+                />
+              </div>
+            )}
         </div>
       </div>
 

@@ -1,4 +1,5 @@
 from .api_key import ApiKey
+from .file import File
 from .sso_token import SSOToken
 from .flow import Flow
 from .folder import Folder
@@ -8,4 +9,15 @@ from .user import User
 from .variable import Variable
 from .flow_share import FlowShare
 
-__all__ = ["ApiKey", "SSOToken", "Flow", "Folder", "MessageTable", "TransactionTable", "User", "Variable", "FlowShare"]
+__all__ = [
+    "ApiKey",
+    "SSOToken",
+    "File",
+    "Flow",
+    "Folder",
+    "MessageTable",
+    "TransactionTable",
+    "User",
+    "Variable",
+    "FlowShare",
+]

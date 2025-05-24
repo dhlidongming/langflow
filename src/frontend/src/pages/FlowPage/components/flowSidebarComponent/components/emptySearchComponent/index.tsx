@@ -1,4 +1,3 @@
-import React from "react";
 const NoResultsMessage = ({
   onClearSearch,
   message = "未找到任何组件。",

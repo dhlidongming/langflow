@@ -7,7 +7,7 @@ from langflow.schema import Data
 class CustomComponent(Component):
     display_name = "自定义组件"
     description = "基于此组件，创建您自己的组件，可以任意修改代码。"
-    documentation: str = "http://docs.langflow.org/components/custom"
+    documentation: str = "https://docs.langflow.org/components-custom-components"
     icon = "code"
     name = "CustomComponent"
 

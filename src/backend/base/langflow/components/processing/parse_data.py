@@ -10,9 +10,19 @@ class ParseDataComponent(Component):
     description = "根据指定模板将Data数据转换为纯文本。"
     icon = "message-square"
     name = "ParseData"
+    legacy = True
+    metadata = {
+        "legacy_name": "Parse Data",
+    }
 
     inputs = [
-        DataInput(name="data", display_name="输入Data", info="要转换为文本的数据。", is_list=True, required=True),
+        DataInput(
+            name="data",
+            display_name="输入Data",
+            info="要转换为文本的数据。",
+            is_list=True,
+            required=True,
+        ),
         MultilineInput(
             name="template",
             display_name="模板",

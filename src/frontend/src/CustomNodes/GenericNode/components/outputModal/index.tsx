@@ -8,12 +8,23 @@ export default function OutputModal({
   outputName,
   children,
   disabled,
+  open,
+  setOpen,
 }): JSX.Element {
   const [activeTab, setActiveTab] = useState<"Outputs" | "Logs">("Outputs");
   return (
-    <BaseModal disable={disabled} size="large" className="z-50">
+    <BaseModal
+      open={open}
+      setOpen={setOpen}
+      disable={disabled}
+      size="large"
+      className="z-50"
+    >
       <BaseModal.Header description="在下方检查组件的输出。">
-        <div className="flex items-center">
+        <div
+          className="flex items-center"
+          data-testid={`${nodeId}-${outputName}-output-modal`}
+        >
           <span className="pr-2">组件输出</span>
         </div>
       </BaseModal.Header>
