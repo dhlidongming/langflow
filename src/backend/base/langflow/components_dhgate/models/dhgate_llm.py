@@ -9,7 +9,7 @@ from langchain_core.messages import HumanMessage, AIMessage, BaseMessage, System
 from pydantic.v1 import SecretStr
 from langflow.field_typing import LanguageModel
 
-from langflow.components.models.openai import OpenAIModelComponent
+from langflow.components.models.openai_chat_model import OpenAIModelComponent
 from langflow.schema.message import Message
 from langflow.inputs import (
     BoolInput,

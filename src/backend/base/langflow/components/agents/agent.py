@@ -69,14 +69,14 @@ class AgentComponent(ToolCallingAgentComponent):
                 raise ValueError(msg)
             self.model_name = get_model_name(llm_model, display_name=display_name)
 
-        try:
-            if self.is_chat_history:
-                self.chat_history = await self.get_memory_data()
-            else:
-                self.chat_history = None
-        except Exception as e:
-            logger.error(f"Error retrieving chat history: {e}")
-            raise
+            try:
+                if self.is_chat_history:
+                    self.chat_history = await self.get_memory_data()
+                else:
+                    self.chat_history = None
+            except Exception as e:
+                logger.error(f"Error retrieving chat history: {e}")
+                raise
 
             # Add current date tool if enabled
             if self.add_current_date_tool:
