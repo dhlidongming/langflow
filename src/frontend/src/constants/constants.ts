@@ -549,7 +549,7 @@ export const NOUNS: string[] = [
  */
 export const USER_PROJECTS_HEADER = "我的工作区";
 
-export const DEFAULT_FOLDER = "Starter Project";
+export const DEFAULT_FOLDER = "我的文件夹";
 export const DEFAULT_FOLDER_DEPRECATED = "我的文件夹";
 
 /**

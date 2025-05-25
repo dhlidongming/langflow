@@ -55,10 +55,9 @@ const HeaderComponent = ({
   // If current flowType is not available based on feature flag, switch to flows
   useEffect(() => {
     if (
-      (flowType === "mcp" && !isMCPEnabled) ||
-      (flowType === "components" && isMCPEnabled)
+      (flowType === "mcp" && !isMCPEnabled)
     ) {
-      setFlowType("flows");
+      setFlowType("工作流");
     }
   }, [flowType, isMCPEnabled, setFlowType]);
 
@@ -67,7 +66,7 @@ const HeaderComponent = ({
   };
 
   // Determine which tabs to show based on feature flag
-  const tabTypes = isMCPEnabled ? ["mcp", "工作流"] : ["组件", "工作流"];
+  const tabTypes = isMCPEnabled ? ["mcp", "组件", "工作流"] : ["组件", "工作流"];
 
   return (
     <>

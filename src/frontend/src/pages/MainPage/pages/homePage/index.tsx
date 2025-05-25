@@ -20,7 +20,7 @@ import McpServerTab from "./components/McpServerTab";
 const HomePage = ({ type }: { type: "工作流" | "组件" | "mcp" }) => {
   const [view, setView] = useState<"grid" | "list">(() => {
     const savedView = localStorage.getItem("view");
-    return savedView === "grid" || savedView === "list" ? savedView : "list";
+    return savedView === "grid" || savedView === "list" ? savedView : "grid";
   });
   const [newProjectModal, setNewProjectModal] = useState(false);
   const { folderId } = useParams();
@@ -88,10 +88,10 @@ const HomePage = ({ type }: { type: "工作流" | "组件" | "mcp" }) => {
       flows?.find(
         (flow) =>
           flow.folder_id === (folderId ?? myCollectionId) &&
-          flow.is_component === (flowType === "components"),
+          flow.is_component === (flowType === "组件"),
       ) === undefined
     ) {
-      setFlowType(flowType === "flows" ? "components" : "flows");
+      setFlowType(flowType === "工作流" ? "组件" : "工作流");
     }
   }, [isEmptyFolder]);
 
@@ -136,7 +136,7 @@ const HomePage = ({ type }: { type: "工作流" | "组件" | "mcp" }) => {
                     )
                   ) : flowType === "mcp" ? (
                     <McpServerTab folderName={folderName} />
-                  ) : (flowType === "flows" || flowType === "components") &&
+                  ) : (flowType === "工作流" || flowType === "组件") &&
                     data &&
                     data.pagination.total > 0 ? (
                     view === "grid" ? (
@@ -181,7 +181,7 @@ const HomePage = ({ type }: { type: "工作流" | "组件" | "mcp" }) => {
               )}
             </div>
           </div>
-          {(flowType === "flows" || flowType === "components") &&
+          {(flowType === "工作流" || flowType === "组件") &&
             !isLoading &&
             !isEmptyFolder &&
             data.pagination.total >= 10 && (

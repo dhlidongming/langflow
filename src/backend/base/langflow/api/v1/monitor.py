@@ -90,7 +90,9 @@ async def get_messages(
                     )
                 )
             else:
-                stmt = stmt.join(MessageTable.flow).join(Flow.user).where(User.username == current_user.username)
+                stmt = stmt.join(Flow, MessageTable.flow_id == Flow.id) \
+                    .join(User, Flow.user_id == User.id) \
+                    .where(User.username == current_user.username)
         return await paginate(session, stmt, params=params, transformer=transform_message_table)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)) from e
