@@ -84,72 +84,7 @@ class DHGateLLMModelComponent(OpenAIModelComponent):
             info="提供大模型开头的消息，来让模型补全其余的消息。只有部分模型支持本参数。"
         )]
 
-    async def get_chat_result(
-        self,
-        *,
-        runnable: LanguageModel,
-        stream: bool,
-        input_value: str | Message,
-        system_message: str | None = None,
-    ):
-        messages: list[BaseMessage] = []
-        if not input_value and not system_message:
-            msg = "The message you want to send to the model is empty."
-            raise ValueError(msg)
-        system_message_added = False
-        if input_value:
-            if isinstance(input_value, Message):
-                with warnings.catch_warnings():
-                    warnings.simplefilter("ignore")
-                    if "prompt" in input_value:
-                        prompt = input_value.load_lc_prompt()
-                        if system_message:
-                            prompt.messages = [
-                                SystemMessage(content=system_message),
-                                *prompt.messages,  # type: ignore[has-type]
-                            ]
-                            system_message_added = True
-                        runnable = prompt | runnable
-                    else:
-                        messages.append(input_value.to_lc_message())
-            else:
-                messages.append(HumanMessage(content=input_value))
-
-        if system_message and not system_message_added:
-            messages.insert(0, SystemMessage(content=system_message))
-        inputs: list | dict = messages or {}
-        try:
-            # TODO: Depreciated Feature to be removed in upcoming release
-            if hasattr(self, "output_parser") and self.output_parser is not None:
-                runnable |= self.output_parser
-
-            runnable = runnable.with_config(
-                {
-                    "run_name": self.display_name,
-                    "project_name": self.get_project_name(),
-                    "callbacks": self.get_langchain_callbacks(),
-                }
-            )
-            if stream:
-                return runnable.astream(inputs)
-            message = await runnable.ainvoke(inputs)
-            result = message.content if hasattr(message, "content") else message
-            if isinstance(message, AIMessage):
-                status_message = self.build_status_message(message)
-                self.status = status_message
-            elif isinstance(result, dict):
-                result = json.dumps(message, indent=4)
-                self.status = result
-            else:
-                self.status = result
-        except Exception as e:
-            if message := self._get_exception_message(e):
-                raise ValueError(message) from e
-            raise
-
-        return result
-
-    async def text_response(self) -> Message:
+    def text_response(self) -> Message:
         input_value = self.input_value
         chat_history = self.chat_history
         assistant_prefix = self.assistant_prefix
@@ -178,7 +113,7 @@ class DHGateLLMModelComponent(OpenAIModelComponent):
         stream = self.stream
         system_message = self.system_message
         output = self.build_model()
-        result = await self.get_chat_result(
+        result = self.get_chat_result(
             runnable=output, stream=stream, input_value=input_value, system_message=system_message
         )
         self.status = result
