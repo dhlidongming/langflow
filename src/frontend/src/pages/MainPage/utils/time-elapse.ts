@@ -3,7 +3,9 @@ export const timeElapsed = (dateTimeString: string | undefined): string => {
     return "";
   }
 
-  const givenDate = new Date(dateTimeString);
+  const [datePart, timePart] = dateTimeString.split('T');
+  const timeOnly = timePart.split('+')[0].split('Z')[0].split('-')[0];
+  const givenDate = new Date(`${datePart}T${timeOnly}`);
   const now = new Date();
 
   let diffInMs = Math.abs(now.getTime() - givenDate.getTime());

@@ -157,7 +157,7 @@ export const AccountMenu = () => {
             {/*</div>*/}
 
             <div className="flex items-center justify-between px-4 py-[6.5px] text-sm">
-              <span className="">Theme</span>
+              <span className="">主题</span>
               <div className="relative top-[1px] float-right">
                 <ThemeButtons />
               </div>

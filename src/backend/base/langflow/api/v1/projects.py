@@ -206,8 +206,8 @@ async def read_project(
         is_shared_folder = False
         if project is None:
             shared_folder_ids = await get_shared_folder_ids_by_user_id(session, current_user.id)
-            if folder_id in shared_folder_ids:
-                folder = (
+            if project_id in shared_folder_ids:
+                project = (
                     await session.exec(
                         select(Folder)
                         .options(selectinload(Folder.flows))

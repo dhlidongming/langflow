@@ -55,12 +55,12 @@ export const FilesPage = () => {
         files: files,
       });
       setSuccessData({
-        title: `File${filesIds.length > 1 ? "s" : ""} uploaded successfully`,
+        title: `文件${filesIds.length > 1 ? "们" : ""}上传成功`,
       });
     } catch (error: any) {
       setErrorData({
-        title: "Error uploading file",
-        list: [error.message || "An error occurred while uploading the file"],
+        title: "上传文件时出错",
+        list: [error.message || "上传文件时发生错误"],
       });
     }
   };
@@ -69,7 +69,7 @@ export const FilesPage = () => {
 
   const colDefs: ColDef[] = [
     {
-      headerName: "Name",
+      headerName: "名称",
       field: "name",
       flex: 2,
       editable: true,
@@ -108,7 +108,7 @@ export const FilesPage = () => {
             {params.data.progress !== undefined &&
             params.data.progress === -1 ? (
               <span className="text-xs text-primary">
-                Upload failed,{" "}
+                上传失败，{" "}
                 <span
                   className="cursor-pointer text-accent-pink-foreground underline"
                   onClick={(e) => {
@@ -118,7 +118,7 @@ export const FilesPage = () => {
                     }
                   }}
                 >
-                  try again?
+                  重试？
                 </span>
               </span>
             ) : (
@@ -129,7 +129,7 @@ export const FilesPage = () => {
       }, //This column will be twice as wide as the others
     }, //This column will be twice as wide as the others
     {
-      headerName: "Type",
+      headerName: "类型",
       field: "path",
       flex: 1,
       filter: "agTextColumnFilter",
@@ -140,7 +140,7 @@ export const FilesPage = () => {
       cellClass: "text-muted-foreground cursor-text select-text",
     },
     {
-      headerName: "Size",
+      headerName: "大小",
       field: "size",
       flex: 1,
       valueFormatter: (params) => {
@@ -150,7 +150,7 @@ export const FilesPage = () => {
       cellClass: "text-muted-foreground cursor-text select-text",
     },
     {
-      headerName: "Modified",
+      headerName: "修改时间",
       field: "updated_at",
       valueFormatter: (params) => {
         return params.data.progress
@@ -197,7 +197,7 @@ export const FilesPage = () => {
 
   const UploadButtonComponent = useMemo(() => {
     return (
-      <ShadTooltip content="Upload File" side="bottom">
+      <ShadTooltip content="上传文件" side="bottom">
         <Button
           className="!px-3 md:!px-4 md:!pl-3.5"
           onClick={async () => {
@@ -212,7 +212,7 @@ export const FilesPage = () => {
             className="h-4 w-4"
           />
           <span className="hidden whitespace-nowrap font-semibold md:inline">
-            Upload
+            上传
           </span>
         </Button>
       </ShadTooltip>
@@ -243,7 +243,7 @@ export const FilesPage = () => {
                   </SidebarTrigger>
                 </div>
               </div>
-              My Files
+              我的文件
             </div>
             {files && files.length !== 0 ? (
               <div className="flex justify-between">
@@ -252,7 +252,7 @@ export const FilesPage = () => {
                     icon="Search"
                     data-testid="search-store-input"
                     type="text"
-                    placeholder={`Search files...`}
+                    placeholder={`搜索文件...`}
                     className="mr-2 w-full"
                     value={quickFilterText || ""}
                     onChange={(event) => {
@@ -313,13 +313,13 @@ export const FilesPage = () => {
               ) : (
                 <CardsWrapComponent
                   onFileDrop={onFileDrop}
-                  dragMessage="Drop files to upload"
+                  dragMessage="拖拽文件到此处上传"
                 >
                   <div className="flex h-full w-full flex-col items-center justify-center gap-8 pb-8">
                     <div className="flex flex-col items-center gap-2">
-                      <h3 className="text-2xl font-semibold">No files</h3>
+                      <h3 className="text-2xl font-semibold">暂无文件</h3>
                       <p className="text-lg text-secondary-foreground">
-                        Upload files or import from your preferred cloud.
+                        上传文件或从您偏好的云端导入。
                       </p>
                     </div>
                     <div className="flex items-center gap-2">

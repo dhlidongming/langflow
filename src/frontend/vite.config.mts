@@ -51,7 +51,7 @@ export default defineConfig(({ mode }) => {
       ),
       "process.env.CI": JSON.stringify(envLangflow.CI ?? false),
       "process.env.LANGFLOW_AUTO_LOGIN": JSON.stringify(
-        envLangflow.LANGFLOW_AUTO_LOGIN ?? true,
+        envLangflow.LANGFLOW_AUTO_LOGIN ?? false,
       ),
     },
     plugins: [react(), svgr(), tsconfigPaths()],

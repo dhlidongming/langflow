@@ -396,7 +396,8 @@ async def update_flow(
                 # 不允许移动共享工作流的位置
                 raise PermissionError('不允许移动共享工作流')
 
-        if db_flow.folder_id != flow.folder_id:
+        # 分享Playground按钮时，传入flow的folder_id为None
+        if flow.folder_id is not None and db_flow.folder_id != flow.folder_id:
             check_folder = (await session.exec(select(Folder).where(Folder.id == flow.folder_id, Folder.user_id == current_user.id))).first()
             if check_folder is None:
                 # 不允许移动到共享文件夹中

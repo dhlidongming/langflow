@@ -903,7 +903,7 @@ export const defaultShortcuts = [
     shortcut: "mod+shift+m",
   },
   {
-    display_name: "Toggle Sidebar",
+    display_name: "切换侧边栏",
     name: "Toggle Sidebar",
     shortcut: "mod+b",
   },
@@ -1007,7 +1007,7 @@ export const GRADIENT_CLASS_DISABLED =
   "linear-gradient(to right, hsl(var(--muted) / 0.3), hsl(var(--muted)))";
 
 export const RECEIVING_INPUT_VALUE = "接收输入";
-export const SELECT_AN_OPTION = "Select an option";
+export const SELECT_AN_OPTION = "选择一个选项";
 
 export const ICON_STROKE_WIDTH = 1.5;
 
@@ -1015,17 +1015,17 @@ export const DEFAULT_PLACEHOLDER = "请输入内容...";
 
 export const DEFAULT_TOOLSET_PLACEHOLDER = "用作工具";
 
-export const SAVE_API_KEY_ALERT = "API key saved successfully";
-export const PLAYGROUND_BUTTON_NAME = "Playground";
+export const SAVE_API_KEY_ALERT = "API 密钥已保存";
+export const PLAYGROUND_BUTTON_NAME = "测试区";
 export const POLLING_MESSAGES = {
-  ENDPOINT_NOT_AVAILABLE: "Endpoint not available",
-  STREAMING_NOT_SUPPORTED: "Streaming not supported",
+  ENDPOINT_NOT_AVAILABLE: "端点不可用",
+  STREAMING_NOT_SUPPORTED: "流式传输不支持",
 } as const;
 
 export const BUILD_POLLING_INTERVAL = 25;
 
 export const IS_AUTO_LOGIN =
-  !process?.env?.LANGFLOW_AUTO_LOGIN ||
+  process?.env?.LANGFLOW_AUTO_LOGIN ||
   String(process?.env?.LANGFLOW_AUTO_LOGIN)?.toLowerCase() !== "false";
 
 export const AUTO_LOGIN_RETRY_DELAY = 2000;

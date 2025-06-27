@@ -51,6 +51,10 @@ class DirectoryReader:
         self.exclude_files = {
             'agentql': ['*'],
             'agents': [],
+            'apify': ['*'],
+            'amazon': ['*'],
+            'olivya': ['*'],
+            'homeassistant': ['*'],
             'assemblyai': ['*'],
             'astra_assistants': ['*'],
             'cohere': ['*'],

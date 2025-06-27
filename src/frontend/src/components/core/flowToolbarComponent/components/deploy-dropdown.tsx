@@ -59,14 +59,14 @@ export default function PublishDropdown() {
             setCurrentFlow(updatedFlow);
           } else {
             setErrorData({
-              title: "Failed to save flow",
-              list: ["Flows variable undefined"],
+              title: "保存流程失败",
+              list: ["流程变量未定义"],
             });
           }
         },
         onError: (e) => {
           setErrorData({
-            title: "Failed to save flow",
+            title: "保存流程失败",
             list: [e.message],
           });
         },
@@ -88,7 +88,7 @@ export default function PublishDropdown() {
             className="!h-8 !w-[95px] font-medium"
             data-testid="publish-button"
           >
-            Publish
+            发布
             <IconComponent
               name="ChevronDown"
               className="icon-size font-medium"
@@ -114,10 +114,10 @@ export default function PublishDropdown() {
                 name="Code2"
                 className={`${groupStyle} icon-size mr-2`}
               />
-              <span>API access</span>
+              <span>API 访问</span>
             </div>
           </DropdownMenuItem>
-          <CustomLink
+          {/* <CustomLink
             className={cn("flex-1")}
             to={`/mcp/folder/${folderId}`}
             target="_blank"
@@ -141,7 +141,7 @@ export default function PublishDropdown() {
                 />
               </div>
             </DropdownMenuItem>
-          </CustomLink>
+          </CustomLink> */}
           {ENABLE_WIDGET && (
             <DropdownMenuItem
               onClick={() => setOpenEmbedModal(true)}
@@ -152,7 +152,7 @@ export default function PublishDropdown() {
                   name="Columns2"
                   className={`${groupStyle} icon-size mr-2`}
                 />
-                <span>Embed into site</span>
+                <span>嵌入到网站</span>
               </div>
             </DropdownMenuItem>
           )}
@@ -165,8 +165,8 @@ export default function PublishDropdown() {
                 hasIO
                   ? isPublished
                     ? encodeURI(`${domain}/playground/${flowId}`)
-                    : "Activate to share a public version of this Playground"
-                  : "Add a Chat Input or Chat Output to access your flow"
+                    : "激活以共享此测试区的公共版本"
+                  : "添加聊天输入或聊天输出以访问您的流程"
               }
             >
               <div
@@ -196,7 +196,7 @@ export default function PublishDropdown() {
                         name="Globe"
                         className={`${groupStyle} icon-size mr-2`}
                       />
-                      <span>Shareable Playground</span>
+                      <span>可共享测试区</span>
                     </div>
                   </DropdownMenuItem>
                 </CustomLink>

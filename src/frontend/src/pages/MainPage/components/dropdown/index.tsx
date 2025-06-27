@@ -55,7 +55,7 @@ const DropdownComponent = ({
           aria-hidden="true"
           className="mr-2 h-4 w-4"
         />
-        Edit details
+        编辑
       </DropdownMenuItem>
       <DropdownMenuItem
         onClick={(e) => {

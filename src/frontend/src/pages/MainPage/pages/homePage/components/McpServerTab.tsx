@@ -121,11 +121,10 @@ const McpServerTab = ({ folderName }: { folderName: string }) => {
         className="text-md -mt-2 pb-2 font-bold"
         data-testid="mcp-server-title"
       >
-        MCP Server
+        MCP 服务器
       </div>
       <div className="pb-4 text-sm text-muted-foreground">
-        Access your Project's flows as Actions within a MCP Server. Learn more
-        in our
+        将您的项目流程作为操作暴露在 MCP 服务器中。在我们的
         <a
           className="text-accent-pink-foreground"
           href={MCP_SERVER_DEPLOY_TUTORIAL_LINK}
@@ -133,18 +132,19 @@ const McpServerTab = ({ folderName }: { folderName: string }) => {
           rel="noreferrer"
         >
           {" "}
-          Projects as MCP Servers guide.
+          项目作为 MCP 服务器指南
         </a>
+        中了解更多。
       </div>
       <div className="flex flex-row">
         <div className="w-1/3">
           <div className="flex flex-row justify-between">
             <ShadTooltip
-              content="Flows in this project can be exposed as callable MCP actions."
+              content="此项目中的流程可以作为可调用的 MCP 操作暴露。"
               side="right"
             >
               <div className="flex items-center text-sm font-medium hover:cursor-help">
-                Flows/Actions
+                流程/操作
                 <ForwardedIconComponent
                   name="info"
                   className="ml-1.5 h-4 w-4 text-muted-foreground"
@@ -156,11 +156,11 @@ const McpServerTab = ({ folderName }: { folderName: string }) => {
           <div className="flex flex-row flex-wrap gap-2 pt-2">
             <ToolsComponent
               value={flowsMCPData}
-              title="MCP Server Actions"
-              description="Select actions to add to this server"
+              title="MCP 服务器操作"
+              description="选择要添加到此服务器的操作"
               handleOnNewValue={handleOnNewValue}
               id="mcp-server-tools"
-              button_description="Edit Actions"
+              button_description="编辑操作"
               editNode={false}
               isAction
               disabled={false}
@@ -189,8 +189,8 @@ const McpServerTab = ({ folderName }: { folderName: string }) => {
                         />
                         <span>
                           {apiKey === ""
-                            ? "Generate API key"
-                            : "API key generated"}
+                            ? "生成 API 密钥"
+                            : "API 密钥已生成"}
                         </span>
                       </Button>
                     )}
@@ -218,16 +218,16 @@ const McpServerTab = ({ folderName }: { folderName: string }) => {
             </SyntaxHighlighter>
           </div>
           <div className="p-2 text-sm text-muted-foreground">
-            Add this config to your client of choice. Need help? See the{" "}
+            将此配置添加到您选择的客户端。需要帮助？请查看{" "}
             <a
               href={MCP_SERVER_TUTORIAL_LINK}
               target="_blank"
               rel="noreferrer"
               className="text-accent-pink-foreground"
             >
-              setup guide
+              设置指南
             </a>
-            .
+            。
           </div>
         </div>
       </div>

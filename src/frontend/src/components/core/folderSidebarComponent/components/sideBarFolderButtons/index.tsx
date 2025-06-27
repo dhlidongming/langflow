@@ -490,23 +490,23 @@ const SideBarFoldersButtonsComponent = ({
       {ENABLE_FILE_MANAGEMENT && (
         <SidebarFooter className="border-t">
           <div className="grid w-full items-center gap-2 p-2">
-            {!ENABLE_DATASTAX_LANGFLOW && (
-              <div
-                className="flex w-full items-center"
-                data-testid="button-store"
-              >
-                <SidebarMenuButton
-                  size="md"
-                  className="text-sm"
-                  onClick={() => {
-                    window.open("/store", "_blank");
-                  }}
-                >
-                  <ForwardedIconComponent name="Store" className="h-4 w-4" />
-                  Store
-                </SidebarMenuButton>
-              </div>
-            )}
+            {/*{!ENABLE_DATASTAX_LANGFLOW && (*/}
+            {/*  <div*/}
+            {/*    className="flex w-full items-center"*/}
+            {/*    data-testid="button-store"*/}
+            {/*  >*/}
+            {/*    <SidebarMenuButton*/}
+            {/*      size="md"*/}
+            {/*      className="text-sm"*/}
+            {/*      onClick={() => {*/}
+            {/*        window.open("/store", "_blank");*/}
+            {/*      }}*/}
+            {/*    >*/}
+            {/*      <ForwardedIconComponent name="Store" className="h-4 w-4" />*/}
+            {/*      Store*/}
+            {/*    </SidebarMenuButton>*/}
+            {/*  </div>*/}
+            {/*)}*/}
             <SidebarMenuButton
               isActive={checkPathFiles}
               onClick={() => handleFilesClick?.()}
@@ -514,7 +514,7 @@ const SideBarFoldersButtonsComponent = ({
               className="text-sm"
             >
               <ForwardedIconComponent name="File" className="h-4 w-4" />
-              My Files
+              我的文件
             </SidebarMenuButton>
           </div>
         </SidebarFooter>

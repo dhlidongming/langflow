@@ -172,7 +172,7 @@ const ListComponent = ({ flowData }: { flowData: FlowType }) => {
           description={descriptionModal}
           note={
             !flowData.is_component
-              ? "Deleting the selected flow will remove all associated messages."
+              ? "删除选定的流程将移除所有相关的消息。"
               : ""
           }
         >

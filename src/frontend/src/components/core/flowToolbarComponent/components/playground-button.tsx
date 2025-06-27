@@ -59,7 +59,7 @@ const PlaygroundButton = ({
       <ActiveButton />
     </IOModal>
   ) : (
-    <ShadTooltip content="Add a Chat Input or Chat Output to use the playground">
+    <ShadTooltip content="添加聊天输入或聊天输出来使用测试区">
       <div>
         <DisabledButton />
       </div>
