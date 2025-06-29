@@ -40,6 +40,8 @@ RUN uv pip install "casdoor>=1.2.0"
 RUN uv pip install "itsdangerous>=2.0.0"
 RUN uv pip install "python-cas>=1.5.0"
 RUN uv pip install "apscheduler"
+RUN uv pip install "psycopg"
+RUN uv pip install "psycopg2-binary"
 
 RUN mv ./src/backend/base/langflow ./
 RUN mv ./src/backend/langflow/version ./langflow/

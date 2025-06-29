@@ -459,7 +459,9 @@
             "legacy": false,
             "lf_version": "1.0.19",
             "metadata": {},
-            "output_types": [],
+            "output_types": [
+              "Dhgate Llm"
+            ],
             "outputs": [
               {
                 "allows_loop": false,

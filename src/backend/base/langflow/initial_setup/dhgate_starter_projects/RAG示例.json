@@ -2803,7 +2803,9 @@
             "icon": "OpenAI",
             "legacy": false,
             "metadata": {},
-            "output_types": [],
+            "output_types": [
+              "Dhgate Llm"
+            ],
             "outputs": [
               {
                 "allows_loop": false,
