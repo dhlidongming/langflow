@@ -12,12 +12,14 @@ from langflow.io import (
     SecretStrInput,
     StrInput,
     BoolInput,
+    SliderInput,
 )
 from langflow.io import Output
 from langflow.schema import Data
 from langflow.schema.message import Message
 from typing import Any
 from langflow.schema.dotdict import dotdict
+from langflow.field_typing.range_spec import RangeSpec
 
 
 class QdrantVectorStoreComponent(LCVectorStoreComponent):
@@ -60,6 +62,13 @@ class QdrantVectorStoreComponent(LCVectorStoreComponent):
             info="要返回的结果数量。",
             value=4,
             advanced=True,
+        ),
+        SliderInput(
+            name="score_threshold",
+            display_name="相似度阈值",
+            value=0.1,
+            range_spec=RangeSpec(min=0, max=1, step=0.01),
+            show=True,
         ),
     ]
 
@@ -155,12 +164,22 @@ class QdrantVectorStoreComponent(LCVectorStoreComponent):
         vector_store = self.build_vector_store()
 
         if self.search_query and isinstance(self.search_query, str) and self.search_query.strip():
-            docs = vector_store.similarity_search(
+            # docs = vector_store.similarity_search(
+            #     query=self.search_query,
+            #     k=self.number_of_results,
+            #     score_threshold=self.score_threshold,
+            # )
+            results = vector_store.similarity_search_with_score(
                 query=self.search_query,
                 k=self.number_of_results,
+                score_threshold=self.score_threshold,
             )
+            docs = [i[0] for i in results]
 
             data = docs_to_data(docs)
+            for i, (_, score) in enumerate(results):
+                data[i].data['score'] = score
+
             self.status = data
             return data
         return []

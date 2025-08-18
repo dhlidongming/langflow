@@ -44,5 +44,6 @@ class DHGateEmbeddingsComponent(LCModelComponent):
             base_url=self.endpoint,
             max_retries=self.max_retries,
             timeout=self.timeout,
+            check_embedding_ctx_length=False,
             model_kwargs={'encoding_format': NOT_GIVEN}
         )
