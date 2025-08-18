@@ -247,6 +247,10 @@ class RedisCache(ExternalAsyncBaseCacheService, Generic[LockType]):
     @override
     async def set(self, key, value, lock=None) -> None:
         try:
+            if 'type' not in value or value['type'] not in [str, dict, list, int, float, bool, bytes]:
+                msg = "RedisCache only serializes base types."
+                logger.debug(msg)
+                return
             if pickled := dill.dumps(value, recurse=True):
                 result = await self._client.setex(str(key), self.expiration_time, pickled)
                 if not result:
@@ -254,7 +258,10 @@ class RedisCache(ExternalAsyncBaseCacheService, Generic[LockType]):
                     raise ValueError(msg)
         except pickle.PicklingError as exc:
             msg = "RedisCache only accepts values that can be pickled. "
-            raise TypeError(msg) from exc
+            # FIXME Log the exception instead of raising it, because serialization
+            # with pickle can frequently fail for components that output
+            # non-Text and non-Data types.
+            logger.exception(msg)
 
     @override
     async def upsert(self, key, value, lock=None) -> None:
