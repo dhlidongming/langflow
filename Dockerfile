@@ -26,8 +26,8 @@ RUN apt-get update \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-#RUN mkdir -p /root/.pip && \
-#    echo "[global]\nindex-url = https://pypi.tuna.tsinghua.edu.cn/simple" > /root/.pip/pip.conf
+RUN mkdir -p /root/.pip \
+    && echo "[global]\nindex-url = https://pypi.tuna.tsinghua.edu.cn/simple\ntrusted-host = pypi.tuna.tsinghua.edu.cn" > /root/.pip/pip.conf \
 
 COPY pyproject.toml uv.lock README.md /app/
 RUN mkdir ./src
