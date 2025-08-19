@@ -256,7 +256,7 @@ class RedisCache(ExternalAsyncBaseCacheService, Generic[LockType]):
                 if not result:
                     msg = "RedisCache could not set the value."
                     raise ValueError(msg)
-        except pickle.PicklingError as exc:
+        except (Exception, pickle.PicklingError) as exc:
             msg = "RedisCache only accepts values that can be pickled. "
             # FIXME Log the exception instead of raising it, because serialization
             # with pickle can frequently fail for components that output
