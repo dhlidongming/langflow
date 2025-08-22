@@ -77,17 +77,6 @@ class ArizePhoenixTracer(BaseTracer):
 
             self.child_spans: dict[str, Span] = {}
 
-            try:
-                from langflow.services.tracing.dhgate_langchain_callback import MyLangChainInstrumentor
-
-                self.instrumentor = MyLangChainInstrumentor(tracer_provider=self.tracer_provider)
-                self.instrumentor._instrument(tracer=self.tracer, root_span=self.root_span)
-            except ImportError:
-                logger.exception(
-                    "Could not import LangChainInstrumentor."
-                    "Please install it with `pip install openinference-instrumentation-langchain`."
-                )
-
         except Exception:  # noqa: BLE001
             logger.opt(exception=True).debug("Error setting up Arize/Phoenix tracer")
             self._ready = False
@@ -171,6 +160,17 @@ class ArizePhoenixTracer(BaseTracer):
         except ImportError:
             logger.exception(
                 "Could not import arize-phoenix-otel. Please install it with `pip install arize-phoenix-otel`."
+            )
+            return False
+
+        try:
+            from openinference.instrumentation.langchain import LangChainInstrumentor
+
+            LangChainInstrumentor().instrument(tracer_provider=self.tracer_provider, skip_dep_check=True)
+        except ImportError:
+            logger.exception(
+                "Could not import LangChainInstrumentor."
+                "Please install it with `pip install openinference-instrumentation-langchain`."
             )
             return False
 
@@ -263,15 +263,6 @@ class ArizePhoenixTracer(BaseTracer):
         if not self._ready:
             return
 
-        try:
-            self.instrumentor._uninstrument(tracer_provider=self.tracer_provider, skip_dep_check=True)
-
-        except ImportError:
-            logger.exception(
-                "Could not import LangChainInstrumentor."
-                "Please install it with `pip install openinference-instrumentation-langchain`."
-            )
-
         if self.root_span:
             self.root_span.set_attribute(SpanAttributes.INPUT_VALUE, self.chat_input_value)
             self.root_span.set_attribute(SpanAttributes.INPUT_MIME_TYPE, OpenInferenceMimeTypeValues.TEXT.value)
@@ -285,6 +276,16 @@ class ArizePhoenixTracer(BaseTracer):
 
             self._set_span_status(self.root_span, error)
             self.root_span.end()
+
+        try:
+            from openinference.instrumentation.langchain import LangChainInstrumentor
+
+            LangChainInstrumentor().uninstrument(tracer_provider=self.tracer_provider, skip_dep_check=True)
+        except ImportError:
+            logger.exception(
+                "Could not import LangChainInstrumentor."
+                "Please install it with `pip install openinference-instrumentation-langchain`."
+            )
 
     def _convert_to_arize_phoenix_types(self, io_dict: dict[str | Any, Any]) -> dict[str, Any]:
         """Converts data types to Arize/Phoenix compatible formats."""
