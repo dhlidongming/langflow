@@ -9,7 +9,7 @@ from loguru import logger
 from langflow.base.curl.parse import parse_context
 from langflow.custom import Component
 from langflow.field_typing.range_spec import RangeSpec
-from langflow.io import DataInput, DropdownInput, IntInput, MultilineInput, NestedDictInput, Output, DictInput, BoolInput
+from langflow.io import DataInput, DropdownInput, IntInput, MultilineInput, NestedDictInput, Output, DictInput, BoolInput, TableInput
 from langflow.schema import Data
 from langflow.schema.message import Message
 from langflow.schema.dotdict import dotdict
@@ -39,23 +39,51 @@ class APIRequestComponent(Component):
             value="GET",
             info="选择 HTTP 方法 (GET, POST, PATCH, PUT)。",
         ),
-        NestedDictInput(
+        TableInput(
             name="headers",
             display_name="Headers",
             info="以字典形式发送的标头。",
+            table_schema=[
+                {
+                    "name": "key",
+                    "display_name": "Header",
+                    "type": "str",
+                    "description": "Header name",
+                },
+                {
+                    "name": "value",
+                    "display_name": "Value",
+                    "type": "str",
+                    "description": "Header value",
+                },
+            ],
+            value=[],
             input_types=["Data"],
         ),
-        NestedDictInput(
+        TableInput(
             name="body",
             display_name="Body",
             info="请求正文数据。",
+            table_schema=[
+                {
+                    "name": "key",
+                    "display_name": "Key",
+                    "type": "str",
+                    "description": "Parameter name",
+                },
+                {
+                    "name": "value",
+                    "display_name": "Value",
+                    "description": "Parameter value",
+                },
+            ],
+            value=[],
             input_types=["Data"],
         ),
-        NestedDictInput(
+        DataInput(
             name="query_params",
             display_name="Query Parameters",
             info="要附加到 URL 的查询参数。",
-            input_types=["Data"],
         ),
         DictInput(
             name="output_filter",
@@ -125,6 +153,98 @@ class APIRequestComponent(Component):
         Output(display_name="Data", name="data", method="make_request"),
         Output(display_name="Message", name="message", method="make_requests_message"),
     ]
+
+    def _parse_json_value(self, value: Any) -> Any:
+        """Parse a value that might be a JSON string."""
+        if not isinstance(value, str):
+            return value
+
+        try:
+            parsed = json.loads(value)
+        except json.JSONDecodeError:
+            return value
+        else:
+            return parsed
+
+    def _process_body(self, body: Any) -> dict:
+        """Process the body input into a valid dictionary.
+
+        Args:
+            body: The body to process, can be dict, str, or list
+        Returns:
+            Processed dictionary
+        """
+        if body is None:
+            return {}
+        if isinstance(body, dict):
+            return self._process_dict_body(body)
+        if isinstance(body, str):
+            return self._process_string_body(body)
+        if isinstance(body, list):
+            return self._process_list_body(body)
+
+        return {}
+
+    def _process_dict_body(self, body: dict) -> dict:
+        """Process dictionary body by parsing JSON values."""
+        return {k: self._parse_json_value(v) for k, v in body.items()}
+
+    def _process_string_body(self, body: str) -> dict:
+        """Process string body by attempting JSON parse."""
+        try:
+            return self._process_body(json.loads(body))
+        except json.JSONDecodeError:
+            return {"data": body}
+
+    def _process_list_body(self, body: list) -> dict:
+        """Process list body by converting to key-value dictionary."""
+        processed_dict = {}
+
+        try:
+            for item in body:
+                if not self._is_valid_key_value_item(item):
+                    continue
+
+                key = item["key"]
+                value = self._parse_json_value(item["value"])
+                processed_dict[key] = value
+
+        except (KeyError, TypeError, ValueError) as e:
+            self.log(f"Failed to process body list: {e}")
+            return {}  # Return empty dictionary instead of None
+
+        return processed_dict
+
+    def _is_valid_key_value_item(self, item: Any) -> bool:
+        """Check if an item is a valid key-value dictionary."""
+        return isinstance(item, dict) and "key" in item and "value" in item
+
+    def _process_headers(self, headers: Any) -> dict:
+        """Process the headers input into a valid dictionary.
+
+        Args:
+            headers: The headers to process, can be dict, str, or list
+        Returns:
+            Processed dictionary
+        """
+        if headers is None:
+            return {}
+        if isinstance(headers, dict):
+            return headers
+        if isinstance(headers, list):
+            processed_headers = {}
+            try:
+                for item in headers:
+                    if not self._is_valid_key_value_item(item):
+                        continue
+                    key = item["key"]
+                    value = item["value"]
+                    processed_headers[key] = value
+            except (KeyError, TypeError, ValueError) as e:
+                self.log(f"Failed to process headers list: {e}")
+                return {}  # Return empty dictionary instead of None
+            return processed_headers
+        return {}
 
     def update_build_config(self, build_config: dotdict, field_value: Any, field_name: str | None = None):
         if field_name in ["number_of_header_fields", "number_of_body_fields", "number_of_param_field"]:
@@ -337,7 +457,17 @@ class APIRequestComponent(Component):
         headers = self.headers or {}
         body = self.body or {}
         timeout = self.timeout
-        query_params = self.query_params if self.query_params else {}
+
+        if isinstance(self.query_params, str):
+            query_params = dict(parse_qsl(self.query_params))
+        else:
+            query_params = self.query_params.data if self.query_params else {}
+
+        # Process headers here
+        headers = self._process_headers(headers)
+
+        # Process body
+        body = self._process_body(body)
 
         if isinstance(headers, Data):
             headers = headers.data

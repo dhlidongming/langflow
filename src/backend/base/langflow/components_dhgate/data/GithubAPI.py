@@ -7,7 +7,7 @@ import httpx
 from loguru import logger
 
 from langflow.custom import Component
-from langflow.io import DataInput, DropdownInput, IntInput, MessageTextInput, NestedDictInput, Output, BoolInput
+from langflow.io import DataInput, DropdownInput, IntInput, MessageTextInput, NestedDictInput, Output, BoolInput, TableInput
 from langflow.schema import Data
 from langflow.schema.dotdict import dotdict
 
@@ -33,16 +33,45 @@ class GithubAPIComponent(Component):
             value="GET",
             info="The HTTP method to use (GET, POST, PATCH, PUT).",
         ),
-        NestedDictInput(
+        TableInput(
             name="headers",
             display_name="Headers",
             info="请求头，例如：{'Authorization': 'Bearer YOUR_TOKEN'}",
+            table_schema=[
+                {
+                    "name": "key",
+                    "display_name": "Header",
+                    "type": "str",
+                    "description": "Header name",
+                },
+                {
+                    "name": "value",
+                    "display_name": "Value",
+                    "type": "str",
+                    "description": "Header value",
+                },
+            ],
+            value=[],
             input_types=["Data"],
         ),
-        NestedDictInput(
+        TableInput(
             name="body",
             display_name="Body",
             info="请求体，例如：{'key1': 'value1', 'key2': 'value2'}",
+            table_schema=[
+                {
+                    "name": "key",
+                    "display_name": "Key",
+                    "type": "str",
+                    "description": "Parameter name",
+                },
+                {
+                    "name": "value",
+                    "display_name": "Value",
+                    "description": "Parameter value",
+                },
+            ],
+            value=[],
             input_types=["Data"],
         ),
         DataInput(
@@ -67,6 +96,98 @@ class GithubAPIComponent(Component):
     outputs = [
         Output(display_name="Data", name="data", method="make_requests"),
     ]
+
+    def _parse_json_value(self, value: Any) -> Any:
+        """Parse a value that might be a JSON string."""
+        if not isinstance(value, str):
+            return value
+
+        try:
+            parsed = json.loads(value)
+        except json.JSONDecodeError:
+            return value
+        else:
+            return parsed
+
+    def _process_body(self, body: Any) -> dict:
+        """Process the body input into a valid dictionary.
+
+        Args:
+            body: The body to process, can be dict, str, or list
+        Returns:
+            Processed dictionary
+        """
+        if body is None:
+            return {}
+        if isinstance(body, dict):
+            return self._process_dict_body(body)
+        if isinstance(body, str):
+            return self._process_string_body(body)
+        if isinstance(body, list):
+            return self._process_list_body(body)
+
+        return {}
+
+    def _process_dict_body(self, body: dict) -> dict:
+        """Process dictionary body by parsing JSON values."""
+        return {k: self._parse_json_value(v) for k, v in body.items()}
+
+    def _process_string_body(self, body: str) -> dict:
+        """Process string body by attempting JSON parse."""
+        try:
+            return self._process_body(json.loads(body))
+        except json.JSONDecodeError:
+            return {"data": body}
+
+    def _process_list_body(self, body: list) -> dict:
+        """Process list body by converting to key-value dictionary."""
+        processed_dict = {}
+
+        try:
+            for item in body:
+                if not self._is_valid_key_value_item(item):
+                    continue
+
+                key = item["key"]
+                value = self._parse_json_value(item["value"])
+                processed_dict[key] = value
+
+        except (KeyError, TypeError, ValueError) as e:
+            self.log(f"Failed to process body list: {e}")
+            return {}  # Return empty dictionary instead of None
+
+        return processed_dict
+
+    def _is_valid_key_value_item(self, item: Any) -> bool:
+        """Check if an item is a valid key-value dictionary."""
+        return isinstance(item, dict) and "key" in item and "value" in item
+
+    def _process_headers(self, headers: Any) -> dict:
+        """Process the headers input into a valid dictionary.
+
+        Args:
+            headers: The headers to process, can be dict, str, or list
+        Returns:
+            Processed dictionary
+        """
+        if headers is None:
+            return {}
+        if isinstance(headers, dict):
+            return headers
+        if isinstance(headers, list):
+            processed_headers = {}
+            try:
+                for item in headers:
+                    if not self._is_valid_key_value_item(item):
+                        continue
+                    key = item["key"]
+                    value = item["value"]
+                    processed_headers[key] = value
+            except (KeyError, TypeError, ValueError) as e:
+                self.log(f"Failed to process headers list: {e}")
+                return {}  # Return empty dictionary instead of None
+            return processed_headers
+        return {}
 
     async def make_request(
         self,
@@ -159,7 +280,14 @@ class GithubAPIComponent(Component):
             try:
                 response = await client.request(method, url, headers=headers, json=data, timeout=timeout)
                 try:
-                    results += response.json()
+                    result = response.json()
+                    if isinstance(result, list):
+                        if len(result) == 0:
+                            # 翻页结束
+                            break
+                        results += result
+                    else:
+                        results.append(result)
                 except Exception:  # noqa: BLE001
                     logger.opt(exception=True).debug("Error decoding JSON response")
                     results.append(response.text)
@@ -208,7 +336,17 @@ class GithubAPIComponent(Component):
         headers = self.headers or {}
         body = self.body or {}
         timeout = self.timeout
-        query_params = self.query_params.data if self.query_params else {}
+
+        if isinstance(self.query_params, str):
+            query_params = dict(parse_qsl(self.query_params))
+        else:
+            query_params = self.query_params.data if self.query_params else {}
+
+        # Process headers here
+        headers = self._process_headers(headers)
+
+        # Process body
+        body = self._process_body(body)
 
         if isinstance(headers, Data):
             headers = headers.data
@@ -220,8 +358,8 @@ class GithubAPIComponent(Component):
 
         async with httpx.AsyncClient() as client:
             if self.is_paginated:
-                result = await asyncio.gather(self.make_request_paginated(client, method, url, headers, body, timeout))
+                result = await self.make_request_paginated(client, method, url, headers, body, timeout)
             else:
-                result = await asyncio.gather(self.make_request(client, method, url, headers, body, timeout))
+                result = await self.make_request(client, method, url, headers, body, timeout)
         self.status = result
         return result
