@@ -507,6 +507,10 @@ class MCPToolsComponent(Component):
                         func=create_tool_func(tool.name, args_schema, client.session),
                         coroutine=create_tool_coroutine(tool.name, args_schema, client.session),
                         tags=[tool.name],
+                        metadata={
+                            "display_name": tool.name,
+                            "display_description": tool.description,
+                        },
                     )
                     tool_list.append(tool_obj)
                     self._tool_cache[tool.name] = tool_obj
