@@ -17,7 +17,7 @@ export function SSOLogin() {
         if(SSO_PROTOCOL === 'CAS') {
             window.location.href = `${CAS_SERVER_URL}/login?service=${encodeURIComponent(`${window.location.protocol}//${window.location.host}${SERVICE_URL}`)}`;
         } else {
-            window.location.href = `https://accounts.feishu.cn/open-apis/authen/v1/authorize?client_id=cli_a7e8e191a061100c&scope=offline_access%20aily:knowledge:ask%20wiki:node:read%20docs:document.content:read%20bitable:app%20base:app:read%20aily:file:read&redirect_uri=${encodeURIComponent(`${window.location.protocol}//${window.location.host}${SERVICE_URL}`)}`;
+            window.location.href = `https://accounts.feishu.cn/open-apis/authen/v1/authorize?client_id=cli_a7e8e191a061100c&scope=offline_access%20aily:knowledge:ask%20wiki:node:read%20docs:document.content:read%20bitable:app%20base:app:read%20aily:file:read%20aily:skill:write&redirect_uri=${encodeURIComponent(`${window.location.protocol}//${window.location.host}${SERVICE_URL}`)}`;
         }
     }, []);
 

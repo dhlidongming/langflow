@@ -8,7 +8,8 @@ from loguru import logger
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 from langflow.custom import Component
-from langflow.io import DataInput, DropdownInput, IntInput, MultilineInput, NestedDictInput, Output, DictInput, BoolInput
+from langflow.io import DataInput, DropdownInput, IntInput, MultilineInput, NestedDictInput, Output, DictInput, \
+    BoolInput
 from langflow.schema.message import Message
 from langflow.schema import Data
 from langflow.utils.feishu_access_token import get_user_access_token
@@ -26,6 +27,12 @@ class FeishuKnowledgeAskAPIComponent(Component):
             display_name="AppID",
             info="""飞书智能伙伴搭建平台的AppID
 示例值：spring_5862e4fea8__c""",
+        ),
+        MultilineInput(
+            name="skill_id",
+            display_name="技能ID",
+            info="""飞书智能伙伴搭建平台的技能ID
+示例值：skill_d6f9c3d2670c""",
         ),
         IntInput(
             name="timeout",
@@ -129,23 +136,49 @@ class FeishuKnowledgeAskAPIComponent(Component):
 
         headers = {'Authorization': f'Bearer {await get_user_access_token(self.user_id)}'}
 
-        request_url = f'https://open.feishu.cn/open-apis/aily/v1/apps/{app_id}/knowledges/ask'
+        if self.skill_id and self.skill_id != "":
+            request_url = f'https://open.feishu.cn/open-apis/aily/v1/apps/{app_id}/skills/{self.skill_id}/start'
 
-        body = {
-            "message": {
-                "content": query
+            body = {
+                "global_variable": {
+                    "query": query
+                }
             }
-        }
 
-        timeout = self.timeout
-        res = await self._make_request('post',
-                                       request_url,
-                                       headers=headers,
-                                       body=body,
-                                       timeout=timeout,
-                                       is_SSE=True)
-        try:
-            res['message']['content'] = await self.extract_and_replace_image_urls(res['message']['content'], self.get_file)
-            return Data(data=res)
-        except Exception as e:
-            raise ValueError(f"error_msg: {str(e)}, result_data: {res}")
+            timeout = self.timeout
+            res = await self._make_request('post',
+                                           request_url,
+                                           headers=headers,
+                                           body=body,
+                                           timeout=timeout,
+                                           is_SSE=False)
+            try:
+                content = json.loads(res['data']['output']).get('content', "检索出错")
+                res["message"] = {
+                    "content": content
+                }
+                return Data(data=res)
+            except Exception as e:
+                raise ValueError(f"error_msg: {str(e)}, result_data: {res}")
+        else:
+            request_url = f'https://open.feishu.cn/open-apis/aily/v1/apps/{app_id}/knowledges/ask'
+
+            body = {
+                "message": {
+                    "content": query
+                }
+            }
+
+            timeout = self.timeout
+            res = await self._make_request('post',
+                                           request_url,
+                                           headers=headers,
+                                           body=body,
+                                           timeout=timeout,
+                                           is_SSE=True)
+            try:
+                res['message']['content'] = await self.extract_and_replace_image_urls(res['message']['content'],
+                                                                                      self.get_file)
+                return Data(data=res)
+            except Exception as e:
+                raise ValueError(f"error_msg: {str(e)}, result_data: {res}")
