@@ -86,47 +86,63 @@ export function cleanEdges(nodes: AllNodeType[], edges: EdgeType[]) {
     // check if the source and target handle still exists
     const sourceHandle = edge.sourceHandle; //right
     const targetHandle = edge.targetHandle; //left
+    let shouldUpdateEdge = false;
+    let newTargetHandle = targetHandle;
+    let newSourceHandle = sourceHandle;
+    
     if (targetHandle) {
       const targetHandleObject: targetHandleType = scapeJSONParse(targetHandle);
       const field = targetHandleObject.fieldName;
-      let id: targetHandleType | sourceHandleType;
-
-      const templateFieldType = targetNode.data.node!.template[field]?.type;
-      const inputTypes = targetNode.data.node!.template[field]?.input_types;
-      const hasProxy = targetNode.data.node!.template[field]?.proxy;
 
       if (
         !field &&
         targetHandleObject.name &&
         targetNode.type === "genericNode"
       ) {
-        const dataType = targetNode.data.type;
-        const outputTypes =
-          targetNode.data.node!.outputs?.find(
-            (output) => output.name === targetHandleObject.name,
-          )?.types ?? [];
-
-        id = {
-          dataType: dataType ?? "",
-          name: targetHandleObject.name,
-          id: targetNode.data.id,
-          output_types: outputTypes,
-        };
+        // Handle output-to-output connections (less common case)
+        const output = targetNode.data.node!.outputs?.find(
+          (output) => output.name === targetHandleObject.name,
+        );
+        
+        // Only remove edge if the output no longer exists
+        if (!output) {
+          newEdges = newEdges.filter((e) => e.id !== edge.id);
+          return;
+        }
       } else {
-        id = {
-          type: templateFieldType,
-          fieldName: field,
-          id: targetNode.data.id,
-          inputTypes: inputTypes,
-        };
-        if (hasProxy) {
-          id.proxy = targetNode.data.node!.template[field]?.proxy;
+        // Handle input field connections (most common case)
+        // Check if the field still exists in the template
+        const fieldExists = field && targetNode.data.node!.template[field];
+        
+        if (!fieldExists) {
+          // Field no longer exists, remove the edge
+          newEdges = newEdges.filter((e) => e.id !== edge.id);
+          return;
+        } else {
+          // Field exists - update the handle to match the new field definition
+          // This is critical for handling type changes (MessageInput -> HandleInput)
+          const templateFieldType = targetNode.data.node!.template[field]?.type;
+          const inputTypes = targetNode.data.node!.template[field]?.input_types;
+          const hasProxy = targetNode.data.node!.template[field]?.proxy;
+          
+          const newId: targetHandleType = {
+            type: templateFieldType,
+            fieldName: field,
+            id: targetNode.data.id,
+            inputTypes: inputTypes,
+          };
+          if (hasProxy) {
+            newId.proxy = targetNode.data.node!.template[field]?.proxy;
+          }
+          
+          newTargetHandle = scapedJSONStringfy(newId);
+          if (newTargetHandle !== targetHandle) {
+            shouldUpdateEdge = true;
+          }
         }
       }
-      if (scapedJSONStringfy(id) !== targetHandle) {
-        newEdges = newEdges.filter((e) => e.id !== edge.id);
-      }
     }
+    
     if (sourceHandle) {
       const parsedSourceHandle = scapeJSONParse(sourceHandle);
       const name = parsedSourceHandle.name;
@@ -136,23 +152,47 @@ export function cleanEdges(nodes: AllNodeType[], edges: EdgeType[]) {
           (output) => output.name === name,
         );
 
-        if (output) {
+        if (!output) {
+          // Output no longer exists, remove the edge
+          newEdges = newEdges.filter((e) => e.id !== edge.id);
+          return;
+        } else {
+          // Output exists - update the handle to match the new output definition
           const outputTypes =
             output!.types.length === 1 ? output!.types : [output!.selected!];
 
-          const id: sourceHandleType = {
+          const newId: sourceHandleType = {
             id: sourceNode.data.id,
             name: name,
             output_types: outputTypes,
             dataType: sourceNode.data.type,
           };
-
-          if (scapedJSONStringfy(id) !== sourceHandle) {
-            newEdges = newEdges.filter((e) => e.id !== edge.id);
+          
+          newSourceHandle = scapedJSONStringfy(newId);
+          if (newSourceHandle !== sourceHandle) {
+            shouldUpdateEdge = true;
           }
-        } else {
-          newEdges = newEdges.filter((e) => e.id !== edge.id);
         }
+      }
+    }
+
+    // Update edge handles if they changed
+    if (shouldUpdateEdge) {
+      const edgeIndex = newEdges.findIndex((e) => e.id === edge.id);
+      if (edgeIndex !== -1) {
+        newEdges[edgeIndex].sourceHandle = newSourceHandle;
+        newEdges[edgeIndex].targetHandle = newTargetHandle;
+        newEdges[edgeIndex].data = {
+          sourceHandle: scapeJSONParse(newSourceHandle!),
+          targetHandle: scapeJSONParse(newTargetHandle!),
+        };
+        // Update edge ID to reflect new handles
+        newEdges[edgeIndex].id = getHandleId(
+          edge.source,
+          newSourceHandle!,
+          edge.target,
+          newTargetHandle!,
+        );
       }
     }
 

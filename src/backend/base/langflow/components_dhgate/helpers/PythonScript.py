@@ -12,6 +12,7 @@ from langflow.schema import Data, dotdict
 from langflow.schema.message import Message
 from langflow.inputs import StrInput
 from langchain_core.documents import Document
+from langflow.template.utils import update_template_values
 
 
 class PythonScriptComponent(Component):
@@ -174,6 +175,60 @@ class PythonScriptComponent(Component):
                         display_name="Function Output (Data)",
                         method="execute_function_data",
                     )]
+        return frontend_node
+
+    async def update_frontend_node(self, new_frontend_node: dict, current_frontend_node: dict):
+        """保留动态字段的值和连接信息，确保更新后连线不会断开。
+        
+        This function is called after the code validation is done.
+        It preserves the values and connections of dynamically generated function argument fields.
+        """
+        frontend_node = await super().update_frontend_node(new_frontend_node, current_frontend_node)
+        
+        # 重新生成基于 Python 函数参数的动态字段
+        # 从新模板中获取函数代码
+        new_template = frontend_node.get("template", {})
+        function_code = new_template.get("function_code", {}).get("value", "")
+        
+        if function_code:
+            try:
+                # 使用组件自己的方法解析函数参数
+                # 临时设置 function_code 属性以便调用 get_function_args
+                original_code = getattr(self, 'function_code', None)
+                self.function_code = function_code
+                
+                args = self.get_function_args()
+                
+                # 恢复原始代码
+                if original_code is not None:
+                    self.function_code = original_code
+                
+                # 重新生成参数字段
+                for arg in args:
+                    arg_name = arg['name']
+                    # 只有当新模板中不存在此字段时才添加
+                    if arg_name not in new_template:
+                        required = False if 'default' in arg and arg['default'] is not None else True
+                        field = HandleInput(
+                            name=arg_name,
+                            display_name=arg_name,
+                            info=f"Python代码中的参数: {arg_name}",
+                            required=required,
+                            input_types=["Message", "Data"],
+                        )
+                        new_template[arg_name] = field.to_dict()
+            except Exception as e:
+                # 如果解析失败，记录日志但不中断流程
+                logger.opt(exception=True).debug(f"Failed to parse function arguments during update: {e}")
+        
+        # 调用 update_template_values 保留旧字段的值和连接信息
+        # 这确保了根据 Python 函数参数动态生成的输入字段
+        # 在组件更新后仍然保留其值和连线
+        update_template_values(
+            new_template=frontend_node["template"], 
+            previous_template=current_frontend_node["template"]
+        )
+        
         return frontend_node
 
     def convert_function_input(self, _input, arg_type=None):

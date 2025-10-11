@@ -6,6 +6,8 @@ from langflow.inputs.inputs import BoolInput, DataInput, DictInput, IntInput, Me
 from langflow.io import Output
 from langflow.schema import Data
 from langflow.schema.dotdict import dotdict
+from langflow.template.utils import update_template_values
+from loguru import logger
 
 
 
@@ -84,6 +86,48 @@ class UpdateDataComponent(Component):
 
             build_config["number_of_fields"]["value"] = field_value_int
         return build_config
+
+    async def update_frontend_node(self, new_frontend_node: dict, current_frontend_node: dict):
+        """保留动态字段的值和连接信息，确保更新后连线不会断开。
+        
+        This function is called after the code validation is done.
+        It preserves the values and connections of dynamically generated field_{i}_key fields.
+        """
+        frontend_node = await super().update_frontend_node(new_frontend_node, current_frontend_node)
+        
+        # 重新生成基于 number_of_fields 的动态字段
+        new_template = frontend_node.get("template", {})
+        number_of_fields = new_template.get("number_of_fields", {}).get("value", 0)
+        
+        if number_of_fields:
+            try:
+                number_of_fields_int = int(number_of_fields)
+                
+                # 重新生成字段
+                for i in range(1, number_of_fields_int + 1):
+                    key = f"field_{i}_key"
+                    # 只有当新模板中不存在此字段时才添加
+                    if key not in new_template:
+                        field = DictInput(
+                            display_name=f"Field {i}",
+                            name=key,
+                            info=f"Key for field {i}.",
+                            input_types=["Message", "Data"],
+                        )
+                        new_template[key] = field.to_dict()
+            except Exception as e:
+                # 如果解析失败，记录日志但不中断流程
+                logger.opt(exception=True).debug(f"Failed to regenerate field_{i}_key fields during update: {e}")
+        
+        # 调用 update_template_values 保留旧字段的值和连接信息
+        # 这确保了根据 number_of_fields 动态生成的输入字段
+        # 在组件更新后仍然保留其值和连线
+        update_template_values(
+            new_template=frontend_node["template"], 
+            previous_template=current_frontend_node["template"]
+        )
+        
+        return frontend_node
 
     async def build_data(self) -> Data:
         new_data = self.get_data()

@@ -11,6 +11,7 @@ from langflow.graph.vertex.base import Vertex
 from langflow.helpers.flow import get_flow_inputs
 from langflow.io import DropdownInput, Output, DataInput, StrInput, BoolInput, IntInput
 from langflow.schema import Data, dotdict
+from langflow.template.utils import update_template_values
 
 
 class IterationFlowComponent(Component):
@@ -41,6 +42,23 @@ class IterationFlowComponent(Component):
             build_config["input_data"]['info'] = f"包含字段：{list(self.get_inputs(await self.get_graph(field_value)).keys())}"
 
         return build_config
+
+    async def update_frontend_node(self, new_frontend_node: dict, current_frontend_node: dict):
+        """保留动态字段的值和连接信息，确保更新后连线不会断开。
+        
+        This function is called after the code validation is done.
+        It preserves the values and connections of dynamically generated fields.
+        """
+        frontend_node = await super().update_frontend_node(new_frontend_node, current_frontend_node)
+        
+        # 调用 update_template_values 保留旧字段的值和连接信息
+        # 这确保了在组件更新后仍然保留其值和连线
+        update_template_values(
+            new_template=frontend_node["template"], 
+            previous_template=current_frontend_node["template"]
+        )
+        
+        return frontend_node
 
     def get_inputs(self, graph):
         try:

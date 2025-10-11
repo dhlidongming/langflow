@@ -14,6 +14,7 @@ from langflow.schema import Data
 from langflow.schema.message import Message
 from langflow.schema.dotdict import dotdict
 from langchain_core.documents import Document
+from langflow.template.utils import update_template_values
 
 
 class APIRequestComponent(Component):
@@ -272,6 +273,54 @@ class APIRequestComponent(Component):
                     )
                     build_config[key] = field.to_dict()
         return build_config
+
+    async def update_frontend_node(self, new_frontend_node: dict, current_frontend_node: dict):
+        """保留动态字段的值和连接信息，确保更新后连线不会断开。
+        
+        This function is called after the code validation is done.
+        It preserves the values and connections of dynamically generated fields.
+        """
+        frontend_node = await super().update_frontend_node(new_frontend_node, current_frontend_node)
+        
+        # 重新生成动态字段，基于当前保存的字段数量值
+        # 从旧模板中读取字段数量配置
+        old_template = current_frontend_node.get("template", {})
+        new_template = frontend_node.get("template", {})
+        
+        # 处理三种类型的动态字段
+        field_configs = [
+            ("number_of_header_fields", "header"),
+            ("number_of_body_fields", "body"),
+            ("number_of_param_field", "param"),
+        ]
+        
+        for count_field_name, field_prefix in field_configs:
+            # 从旧模板中获取字段数量
+            if count_field_name in old_template:
+                field_count = old_template[count_field_name].get("value", 0)
+                if field_count and isinstance(field_count, int) and field_count > 0:
+                    # 重新生成动态字段
+                    for i in range(field_count):
+                        key = f"{field_prefix}_{i}_key"
+                        # 只有当新模板中不存在此字段时才添加
+                        if key not in new_template:
+                            field = DictInput(
+                                display_name=f"Param {i}",
+                                name=key,
+                                info=f"Key for {field_prefix} {i}.",
+                                input_types=["Message"],
+                            )
+                            new_template[key] = field.to_dict()
+        
+        # 调用 update_template_values 保留旧字段的值和连接信息
+        # 这确保了动态生成的输入字段（如 header_0_key, body_0_key, param_0_key）
+        # 在组件更新后仍然保留其值和连线
+        update_template_values(
+            new_template=frontend_node["template"], 
+            previous_template=current_frontend_node["template"]
+        )
+        
+        return frontend_node
 
     def response_filter(self, response, select_fields):
         current_field, *other_fields = select_fields.split('.')
