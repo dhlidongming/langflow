@@ -58,7 +58,6 @@ class DHGateLLMModelComponent(OpenAIModelComponent):
 
     SUPPORT_MODEL_NAMES = [
         "dhgate-aiagent-model",
-        "devstral",
         "gpt-oss-120b-chat",
         "gpt-oss-120b",
         "deepseek-r1",

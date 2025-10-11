@@ -327,7 +327,7 @@ class PythonScriptComponent(Component):
     def execute_function_message(self) -> Message:
         result = self.execute_function()
         if isinstance(result, list) or isinstance(result, dict):
-            result = orjson.dumps(result)
+            result = orjson.dumps(result).decode('utf-8')
         result = Message(text=result)
         self.status = result
         return result
