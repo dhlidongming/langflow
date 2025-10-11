@@ -266,9 +266,9 @@ class APIRequestComponent(Component):
                     build_config[key] = field
                 else:
                     field = DictInput(
-                        display_name=f"Param {i}",
+                        display_name=f"{autogen_key_name} {i}",
                         name=key,
-                        info=f"Key for param {i}.",
+                        info=f"Key for {autogen_key_name} {i}.",
                         input_types=["Message"],
                     )
                     build_config[key] = field.to_dict()
