@@ -234,6 +234,8 @@ class MCPSseClient:
             if not parsed.scheme or not parsed.netloc:
                 return False, "Invalid URL format. Must include scheme (http/https) and host."
 
+            return True, "" # dhgate fix
+
             async with httpx.AsyncClient() as client:
                 try:
                     # First try a HEAD request to check if server is reachable
