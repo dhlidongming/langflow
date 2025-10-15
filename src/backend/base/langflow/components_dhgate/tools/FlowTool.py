@@ -45,7 +45,21 @@ class FlowToolComponent(LCToolComponent):
     @override
     async def update_build_config(self, build_config: dotdict, field_value: Any, field_name: str | None = None):
         if field_name == "flow_name":
-            build_config["flow_name"]["options"] = await self.get_flow_names()
+            # 保存当前选中的值
+            current_value = build_config["flow_name"].get("value")
+            
+            # 更新选项列表
+            flow_names = await self.get_flow_names()
+            build_config["flow_name"]["options"] = flow_names
+            
+            # 如果当前有选中的值，确保保留它
+            # 即使它不在新的选项列表中，也要保留以避免丢失用户的选择
+            if current_value:
+                build_config["flow_name"]["value"] = current_value
+                # 如果当前值不在新选项中，将其添加到选项列表中
+                # 这样用户可以看到之前选中的值，即使flow可能已被删除或重命名
+                if current_value not in flow_names:
+                    build_config["flow_name"]["options"] = [current_value] + flow_names
 
         return build_config
 
@@ -56,6 +70,23 @@ class FlowToolComponent(LCToolComponent):
         It preserves the values and connections of dynamically generated fields.
         """
         frontend_node = await super().update_frontend_node(new_frontend_node, current_frontend_node)
+        
+        # 更新 flow_name 的 options 列表
+        new_template = frontend_node.get("template", {})
+        old_template = current_frontend_node.get("template", {})
+        
+        if "flow_name" in new_template:
+            # 获取最新的 flow 列表
+            flow_names = await self.get_flow_names()
+            new_template["flow_name"]["options"] = flow_names
+            
+            # 获取旧的选中值
+            old_value = old_template.get("flow_name", {}).get("value")
+            
+            # 如果旧值存在但不在新的 options 中，将其添加到列表开头
+            # 这样即使 flow 被删除了，用户仍然可以看到之前的选择
+            if old_value and old_value not in flow_names:
+                new_template["flow_name"]["options"] = [old_value] + flow_names
         
         # 调用 update_template_values 保留旧字段的值和连接信息
         # 这确保了在组件更新后仍然保留其值和连线
