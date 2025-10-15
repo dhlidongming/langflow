@@ -130,7 +130,7 @@ class FlowTool(BaseTool):
             user_id=self.user_id,
             run_id=run_id,
             session_id=self.session_id,
-            graph=self.graph,
+            # graph=self.graph, # dhgate-fix 每次重新加载graph，避免竞态问题
         )
         if not run_outputs:
             return "No output"
