@@ -11,7 +11,6 @@ class ParseDataFrameComponent(Component):
     )
     icon = "braces"
     name = "ParseDataFrame"
-    legacy = True
 
     inputs = [
         DataFrameInput(name="df", display_name="数据框", info="要转换为文本行的数据框."),

@@ -11,7 +11,6 @@ class OutputParserComponent(Component):
     description = "将LLM的输出转换为指定格式。"
     icon = "type"
     name = "OutputParser"
-    legacy = True
 
     inputs = [
         DropdownInput(

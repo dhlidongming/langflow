@@ -15,7 +15,6 @@ class CreateDataComponent(Component):
     description: str = "动态创建一个指定字段数量的Data。"
     name: str = "CreateData"
     MAX_FIELDS = 15  # Define a constant for maximum number of fields
-    legacy = True
     icon = "ListFilter"
 
     inputs = [

@@ -10,7 +10,6 @@ class ParseDataComponent(Component):
     description = "根据指定模板将Data数据转换为纯文本。"
     icon = "message-square"
     name = "ParseData"
-    legacy = True
     metadata = {
         "legacy_name": "Parse Data",
     }

@@ -9,7 +9,6 @@ class AlterMetadataComponent(Component):
     description = "在输入对象上添加或移除元数据字典"
     icon = "merge"
     name = "AlterMetadata"
-    legacy = True
 
     inputs = [
         HandleInput(

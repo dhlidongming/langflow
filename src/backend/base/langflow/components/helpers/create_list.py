@@ -10,7 +10,6 @@ class CreateListComponent(Component):
     description = "创建文本列表。"
     icon = "list"
     name = "CreateList"
-    legacy = True
 
     inputs = [
         StrInput(

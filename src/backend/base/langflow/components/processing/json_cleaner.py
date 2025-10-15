@@ -13,7 +13,6 @@ class JSONCleaner(Component):
         "清理由LLM生成的杂乱且有时不正确的JSON字符串，"
         "以使其完全符合JSON规范。"
     )
-    legacy = True
     inputs = [
         MessageTextInput(
             name="json_str", display_name="JSON字符串", info="要清理的JSON字符串。", required=True

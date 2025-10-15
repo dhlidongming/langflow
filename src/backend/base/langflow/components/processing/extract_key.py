@@ -10,7 +10,6 @@ class ExtractDataKeyComponent(Component):
     )
     icon = "key"
     name = "ExtractaKey"
-    legacy = True
 
     inputs = [
         DataInput(

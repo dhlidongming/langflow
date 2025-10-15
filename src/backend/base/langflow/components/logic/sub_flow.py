@@ -16,7 +16,6 @@ class SubFlowComponent(Component):
     display_name = "子flow [Deprecated]"
     description = "根据选择的flow生成组件，包含其所有输入"
     name = "SubFlow"
-    legacy: bool = True
     icon = "Workflow"
 
     async def get_flow_names(self) -> list[str]:

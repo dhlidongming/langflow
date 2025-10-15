@@ -10,7 +10,6 @@ class SelectDataComponent(Component):
     description: str = "从一组数据中选择一个数据。"
     name: str = "SelectData"
     icon = "prototypes"
-    legacy = True
 
     inputs = [
         DataInput(

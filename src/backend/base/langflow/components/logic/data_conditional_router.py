@@ -10,7 +10,6 @@ class DataConditionalRouterComponent(Component):
     description = "根据应用于指定键的条件（包括布尔验证）路由数据对象。"
     icon = "split"
     name = "DataConditionalRouter"
-    legacy = True
 
     inputs = [
         DataInput(
