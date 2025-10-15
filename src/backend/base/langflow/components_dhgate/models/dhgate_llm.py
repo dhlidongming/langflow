@@ -61,6 +61,7 @@ class DHGateLLMModelComponent(OpenAIModelComponent):
         "gpt-oss-120b-chat",
         "gpt-oss-120b",
         "deepseek-r1",
+        "tars-claude-4.5-sonnet",
         "tars-claude-3-7-sonnet",
     ]
 
