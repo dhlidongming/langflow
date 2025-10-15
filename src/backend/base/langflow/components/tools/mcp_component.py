@@ -381,12 +381,14 @@ class MCPToolsComponent(Component):
                     name = schema_input.name
                     input_dict = schema_input.to_dict()
                     input_dict.setdefault("value", None)
-                    input_dict.setdefault("required", True)
+                    # dhgate-fix 使用 schema_input 的实际 required 属性，而不是硬编码为 True
+                    is_required = getattr(schema_input, 'required', True)
+                    input_dict.setdefault("required", is_required)
                     # build_config[name] = input_dict
                     build_config[name] = MessageTextInput(
                         name=name,
                         display_name=name,
-                        required=True,
+                        required=is_required, # dhgate-fix 
                         value="",
                     )
                 except (AttributeError, KeyError, TypeError) as e:
