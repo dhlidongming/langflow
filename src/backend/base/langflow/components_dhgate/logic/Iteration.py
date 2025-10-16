@@ -33,31 +33,63 @@ class IterationFlowComponent(Component):
 
     async def update_build_config(self, build_config: dotdict, field_value: Any, field_name: str | None = None):
         if field_name == "flow_name":
-            build_config["flow_name"]["options"] = await self.get_flow_names()
+            # 保存当前选中的值
+            current_value = build_config["flow_name"].get("value")
+
+            # 更新选项列表
+            flow_names = await self.get_flow_names()
+            build_config["flow_name"]["options"] = flow_names
+
+            # 如果当前有选中的值，确保保留它
+            # 即使它不在新的选项列表中，也要保留以避免丢失用户的选择
+            if current_value:
+                build_config["flow_name"]["value"] = current_value
+                # 如果当前值不在新选项中，将其添加到选项列表中
+                # 这样用户可以看到之前选中的值，即使flow可能已被删除或重命名
+                if current_value not in flow_names:
+                    build_config["flow_name"]["options"] = [current_value] + flow_names
 
         for key in list(build_config.keys()):
             if key not in [x.name for x in self.inputs] + ["code", "_type", "get_final_results_only"]:
                 del build_config[key]
         if field_value is not None and field_value != "" and field_name == "flow_name":
-            build_config["input_data"]['info'] = f"包含字段：{list(self.get_inputs(await self.get_graph(field_value)).keys())}"
+            build_config["input_data"][
+                'info'] = f"包含字段：{list(self.get_inputs(await self.get_graph(field_value)).keys())}"
 
         return build_config
 
     async def update_frontend_node(self, new_frontend_node: dict, current_frontend_node: dict):
         """保留动态字段的值和连接信息，确保更新后连线不会断开。
-        
+
         This function is called after the code validation is done.
         It preserves the values and connections of dynamically generated fields.
         """
         frontend_node = await super().update_frontend_node(new_frontend_node, current_frontend_node)
-        
+
+        # 更新 flow_name 的 options 列表
+        new_template = frontend_node.get("template", {})
+        old_template = current_frontend_node.get("template", {})
+
+        if "flow_name" in new_template:
+            # 获取最新的 flow 列表
+            flow_names = await self.get_flow_names()
+            new_template["flow_name"]["options"] = flow_names
+
+            # 获取旧的选中值
+            old_value = old_template.get("flow_name", {}).get("value")
+
+            # 如果旧值存在但不在新的 options 中，将其添加到列表开头
+            # 这样即使 flow 被删除了，用户仍然可以看到之前的选择
+            if old_value and old_value not in flow_names:
+                new_template["flow_name"]["options"] = [old_value] + flow_names
+
         # 调用 update_template_values 保留旧字段的值和连接信息
         # 这确保了在组件更新后仍然保留其值和连线
         update_template_values(
-            new_template=frontend_node["template"], 
+            new_template=frontend_node["template"],
             previous_template=current_frontend_node["template"]
         )
-        
+
         return frontend_node
 
     def get_inputs(self, graph):
@@ -115,7 +147,6 @@ class IterationFlowComponent(Component):
 
     outputs = [Output(name="outputs", display_name="Outputs", method="generate_results")]
 
-
     async def generate_results_async(self) -> list[Data]:
         flow_name = self._attributes.get("flow_name")
         graph = await self.get_graph(flow_name)
@@ -156,7 +187,6 @@ class IterationFlowComponent(Component):
                                 data['result'] = _data[0].data[_data[0].text_key] if len(_data) > 0 else None
                                 result_data.append(Data(data=data))
         return result_data
-
 
     async def generate_results_sync(self) -> list[Data]:
         flow_name = self._attributes.get("flow_name")
