@@ -250,7 +250,7 @@ user_id：标识一个用户在某个租户内的身份。同一个用户在租�
             try:
                 content = res['data']['items']
                 page_token = res['data'].get('page_token', None)
-                result_list += [Data(data=line['fields']) for line in content]
+                result_list += [Data(data={"record_id": line['record_id'], **line['fields']}) for line in content]
             except Exception as e:
                 raise ValueError(f"error_msg: {str(e)}, result_data: {res}")
 
