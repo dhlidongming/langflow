@@ -87,9 +87,13 @@ async def get_user_from_session(request: Request):
 
 
 def get_api_key_from_username(username: str):
-    # TODO 增加鉴权
-    response = requests.get(f'https://g4.dhgateinternal.com/box/get_codellama_user_config_by_username_for_plugin/{username}/').json()
-    return response['models'][0]['apiKey']
+    # response = requests.get(f'https://g4.dhgateinternal.com/box/get_codellama_user_config_by_username_for_plugin/{username}/').json()
+    # return response['models'][0]['apiKey']
+    api_url = f"https://www.dhcoder.net/api/user/{username}@dhgate.com/llm-api-key/"
+    response = requests.get(api_url, headers={"X-API-Token": "FABRA9fhSYQG715geYSinDx4"}, timeout=10)
+    data = response.json()
+    llm_api_key = data["llm_api_key"]
+    return llm_api_key
 
 
 async def update_dhgate_llm_api_key(userid: str, username: str, db: DbSession, variable_service: VariableService):
