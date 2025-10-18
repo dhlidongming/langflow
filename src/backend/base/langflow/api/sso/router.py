@@ -15,7 +15,7 @@ from cas import CASClient
 
 from sqlalchemy.exc import IntegrityError
 
-from langflow.api.utils import DbSession
+from langflow.api.utils import DbSession, CurrentActiveUser
 from langflow.services.auth.utils import (
     authenticate_user,
     create_refresh_token,
@@ -36,6 +36,48 @@ from loguru import logger
 from langflow.services.variable.constants import CREDENTIAL_TYPE
 
 router = APIRouter(tags=["SSO"])
+
+
+@router.get("/sso/check_feishu_token", response_class=JSONResponse)
+async def check_feishu_token(
+    current_user: CurrentActiveUser,
+    db: DbSession,
+) -> dict:
+    """检查当前用户是否存储了有效的飞书OAuth token"""
+    try:
+        from datetime import datetime, timezone
+        
+        sso_token = (await db.exec(select(SSOToken).where(SSOToken.user_id == current_user.id))).first()
+        
+        # 检查记录是否存在
+        if not sso_token:
+            logger.info(f"User {current_user.id} has no SSO token record")
+            return {"has_token": False}
+        
+        # 检查 access_token 和 refresh_token 是否存在且不为空
+        if not sso_token.access_token or not sso_token.refresh_token:
+            logger.info(f"User {current_user.id} has incomplete token data")
+            return {"has_token": False}
+        
+        # 检查 token 是否过期
+        if sso_token.expires_at:
+            now = datetime.now(timezone.utc)
+            # 如果 expires_at 没有时区信息，假设它是 UTC
+            expires_at = sso_token.expires_at
+            if expires_at.tzinfo is None:
+                expires_at = expires_at.replace(tzinfo=timezone.utc)
+            
+            if now >= expires_at:
+                logger.info(f"User {current_user.id} token has expired at {expires_at}")
+                return {"has_token": False}
+        
+        logger.info(f"User {current_user.id} has valid SSO token")
+        return {"has_token": True}
+        
+    except Exception as e:
+        logger.error(f"Error checking feishu token: {traceback.format_exc()}")
+        return {"has_token": False}
+
 
 async def get_user_from_session(request: Request):
     user = request.session.get("casdoorUser")

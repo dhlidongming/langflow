@@ -20,6 +20,8 @@ import useUploadFlow from "@/hooks/flows/use-upload-flow";
 import { useAddComponent } from "@/hooks/use-add-component";
 import { nodeColorsName } from "@/utils/styleUtils";
 import { cn, isSupportedNodeTypes } from "@/utils/utils";
+import { useCheckFeishuToken } from "@/controllers/API/queries/auth/use-check-feishu-token";
+import FeishuAuthModal from "@/modals/feishuAuthModal";
 import {
   Background,
   Connection,
@@ -130,8 +132,15 @@ export default function Page({
   const currentFlowId = useFlowsManagerStore((state) => state.currentFlowId);
 
   const [isAddingNote, setIsAddingNote] = useState(false);
+  const [showFeishuAuthModal, setShowFeishuAuthModal] = useState(false);
+  const [pendingFeishuComponent, setPendingFeishuComponent] = useState<{
+    node: APIClassType;
+    type: string;
+    position: { x: number; y: number };
+  } | null>(null);
 
   const addComponent = useAddComponent();
+  const { refetch: checkFeishuToken } = useCheckFeishuToken();
 
   const zoomLevel = reactFlowInstance?.getZoom();
   const shadowBoxWidth = NOTE_NODE_MIN_WIDTH * (zoomLevel || 1);
@@ -374,6 +383,35 @@ export default function Page({
     }
   }, []);
 
+  // 检查是否是飞书组件
+  const isFeishuComponent = (type: string): boolean => {
+    return type.toLowerCase().includes('feishu');
+  };
+
+  // 处理飞书组件授权检查
+  const handleFeishuComponentAdd = async (
+    node: APIClassType,
+    type: string,
+    position: { x: number; y: number },
+  ) => {
+    try {
+      const result = await checkFeishuToken();
+      if (result.data?.has_token) {
+        // 有token，直接添加组件
+        addComponent(node, type, position);
+      } else {
+        // 没有token，显示授权弹窗
+        setPendingFeishuComponent({ node, type, position });
+        setShowFeishuAuthModal(true);
+      }
+    } catch (error) {
+      console.error("Error checking feishu token:", error);
+      // 出错时也显示授权弹窗
+      setPendingFeishuComponent({ node, type, position });
+      setShowFeishuAuthModal(true);
+    }
+  };
+
   const onDrop = useCallback(
     (event: React.DragEvent) => {
       event.preventDefault();
@@ -394,10 +432,18 @@ export default function Page({
           event.dataTransfer.getData(datakey!),
         );
 
-        addComponent(data.node!, data.type, {
-          x: event.clientX,
-          y: event.clientY,
-        });
+        // 检查是否是飞书组件
+        if (isFeishuComponent(data.type)) {
+          handleFeishuComponentAdd(data.node!, data.type, {
+            x: event.clientX,
+            y: event.clientY,
+          });
+        } else {
+          addComponent(data.node!, data.type, {
+            x: event.clientX,
+            y: event.clientY,
+          });
+        }
       } else if (event.dataTransfer.types.some((types) => types === "Files")) {
         takeSnapshot();
         const position = {
@@ -420,7 +466,7 @@ export default function Page({
         });
       }
     },
-    [takeSnapshot, addComponent],
+    [takeSnapshot, addComponent, checkFeishuToken],
   );
 
   const onEdgeUpdateStart = useCallback(() => {
@@ -656,6 +702,13 @@ export default function Page({
           <CustomLoader remSize={30} />
         </div>
       )}
+      <FeishuAuthModal
+        open={showFeishuAuthModal}
+        onClose={() => {
+          setShowFeishuAuthModal(false);
+          setPendingFeishuComponent(null);
+        }}
+      />
     </div>
   );
 }

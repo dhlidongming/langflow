@@ -130,15 +130,15 @@ async def refresh_token(
     current_user: CurrentActiveUser,
     settings_service = Depends(get_settings_service),
 ):
-    if request.cookies.get("feishu_oauth2", "false").lower() == 'true':
-        sso_token = await get_refresh_token(db, settings_service, current_user.id)
-        if not sso_token:
-            await logout(response)
-            raise HTTPException(
-                status_code=status.HTTP_408_REQUEST_TIMEOUT,
-                detail="Refresh token timeout",
-                headers={"WWW-Authenticate": "Bearer"},
-            )
+    # if request.cookies.get("feishu_oauth2", "false").lower() == 'true':
+    #     sso_token = await get_refresh_token(db, settings_service, current_user.id)
+    #     if not sso_token:
+    #         await logout(response)
+    #         raise HTTPException(
+    #             status_code=status.HTTP_408_REQUEST_TIMEOUT,
+    #             detail="Refresh token timeout",
+    #             headers={"WWW-Authenticate": "Bearer"},
+    #         )
 
     auth_settings = get_settings_service().auth_settings
 

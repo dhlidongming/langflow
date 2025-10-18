@@ -32,6 +32,7 @@ export const URLs = {
   VOICE: `voice`,
   PUBLIC_FLOW: `flows/public_flow`,
   MCP: `mcp/project`,
+  CHECK_FEISHU_TOKEN: `sso/check_feishu_token`,
 } as const;
 
 // IMPORTANT: FOLDERS endpoint now points to 'projects' for backward compatibility

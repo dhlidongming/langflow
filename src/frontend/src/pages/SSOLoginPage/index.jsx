@@ -40,7 +40,33 @@ export const SSOCallback = () => {
                 if (res.status === 'ok') {
                     console.log('Login success');
                     login(res.data.access_token, "login", res.data.refresh_token);
-                    navigate("/all")
+                    
+                    // 检查是否在弹出窗口中（由 window.open 打开）
+                    if (window.opener && !window.opener.closed) {
+                        console.log('Auth completed in popup window, notifying parent and closing...');
+                        // 通知父窗口授权完成
+                        window.opener.postMessage({ type: 'FEISHU_AUTH_SUCCESS' }, window.location.origin);
+                        // 关闭弹出窗口
+                        window.close();
+                    } else {
+                        // 正常登录流程，导航到主页
+                        navigate("/all");
+                    }
+                } else {
+                    // 授权失败
+                    if (window.opener && !window.opener.closed) {
+                        // 通知父窗口授权失败
+                        window.opener.postMessage({ type: 'FEISHU_AUTH_FAILED' }, window.location.origin);
+                        window.close();
+                    } else {
+                        navigate('/login');
+                    }
+                }
+            }).catch((error) => {
+                console.error('Auth error:', error);
+                if (window.opener && !window.opener.closed) {
+                    window.opener.postMessage({ type: 'FEISHU_AUTH_FAILED' }, window.location.origin);
+                    window.close();
                 } else {
                     navigate('/login');
                 }

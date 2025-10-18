@@ -3,7 +3,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import useDeleteFlow from "@/hooks/flows/use-delete-flow";
 import { useAddComponent } from "@/hooks/use-add-component";
+import { useAddComponentWithAuth } from "@/hooks/use-add-component-with-auth";
 import { DragEventHandler, forwardRef, useRef, useState } from "react";
+import FeishuAuthModal from "@/modals/feishuAuthModal";
 import IconComponent, {
   ForwardedIconComponent,
 } from "../../../../../../components/common/genericIconComponent";
@@ -60,7 +62,13 @@ export const SidebarDraggableComponent = forwardRef(
     const [open, setOpen] = useState(false);
     const { deleteFlow } = useDeleteFlow();
     const flows = useFlowsManagerStore((state) => state.flows);
-    const addComponent = useAddComponent();
+    const {
+      addComponent,
+      showAuthModal,
+      setShowAuthModal,
+      pendingComponent,
+      setPendingComponent,
+    } = useAddComponentWithAuth();
 
     const version = useDarkStore((state) => state.version);
     const [cursorPos, setCursorPos] = useState({ x: 0, y: 0 });
@@ -102,7 +110,8 @@ export const SidebarDraggableComponent = forwardRef(
       }
     };
 
-    return (
+  return (
+    <>
       <Select
         onValueChange={handleSelectChange}
         onOpenChange={(change) => setOpen(change)}
@@ -241,6 +250,14 @@ export const SidebarDraggableComponent = forwardRef(
           </div>
         </ShadTooltip>
       </Select>
+      <FeishuAuthModal
+        open={showAuthModal}
+        onClose={() => {
+          setShowAuthModal(false);
+          setPendingComponent(null);
+        }}
+      />
+    </>
     );
   },
 );
