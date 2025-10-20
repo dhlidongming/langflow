@@ -29,8 +29,9 @@ export const AuthContext = createContext<AuthContextType>(initialValue);
 
 export function AuthProvider({ children }): React.ReactElement {
   const cookies = new Cookies();
+  // 优先从localStorage读取token（用于iframe嵌入模式），如果没有则从cookie读取
   const [accessToken, setAccessToken] = useState<string | null>(
-    cookies.get(LANGFLOW_ACCESS_TOKEN) ?? null,
+    localStorage.getItem(LANGFLOW_ACCESS_TOKEN) ?? cookies.get(LANGFLOW_ACCESS_TOKEN) ?? null,
   );
   const [userData, setUserData] = useState<Users | null>(null);
   const [apiKey, setApiKey] = useState<string | null>(
@@ -45,7 +46,11 @@ export function AuthProvider({ children }): React.ReactElement {
   const { mutate: mutateGetGlobalVariables } = useGetGlobalVariablesMutation();
 
   useEffect(() => {
-    const storedAccessToken = cookies.get(LANGFLOW_ACCESS_TOKEN);
+    // 优先从localStorage读取token（用于iframe嵌入模式），如果没有则从cookie读取
+    let storedAccessToken = localStorage.getItem(LANGFLOW_ACCESS_TOKEN);
+    if (!storedAccessToken) {
+      storedAccessToken = cookies.get(LANGFLOW_ACCESS_TOKEN);
+    }
     if (storedAccessToken) {
       setAccessToken(storedAccessToken);
     }

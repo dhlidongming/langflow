@@ -1,5 +1,6 @@
 import AlertDisplayArea from "@/alerts/displayArea";
 import CrashErrorComponent from "@/components/common/crashErrorComponent";
+import { useIframeJwtAuth } from "@/hooks/use-iframe-jwt-auth";
 import { ErrorBoundary } from "react-error-boundary";
 import { Outlet } from "react-router-dom";
 import { GenericErrorComponent } from "./components/GenericErrorComponent";
@@ -7,6 +8,8 @@ import { useHealthCheck } from "./hooks/use-health-check";
 
 export function AppWrapperPage() {
   const { healthCheckTimeout, fetchingHealth, refetch } = useHealthCheck();
+  // 处理iframe嵌入模式的JWT认证
+  useIframeJwtAuth();
 
   return (
     <div className="flex h-full w-full flex-col">

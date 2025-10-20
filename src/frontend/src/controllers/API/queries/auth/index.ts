@@ -6,5 +6,6 @@ export * from "./use-patch-reset-password";
 export * from "./use-patch-update-user";
 export * from "./use-post-add-user";
 export * from "./use-post-login-user";
+export * from "./use-post-jwt-login";
 export * from "./use-post-logout";
 export * from "./use-post-refresh-access";

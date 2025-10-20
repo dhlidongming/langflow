@@ -12,6 +12,7 @@ from fastapi import FastAPI, HTTPException
 import urllib.parse
 import json
 from cas import CASClient
+import jwt as pyjwt
 
 from sqlalchemy.exc import IntegrityError
 
@@ -350,4 +351,80 @@ async def login_via_oauth2(response: Response,
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect username or password",
             headers={"WWW-Authenticate": "Bearer"},
+        )
+
+
+@router.post("/auth/jwt/login", response_class=JSONResponse)
+async def login_via_jwt(response: Response,
+                        request: Request,
+                        db: DbSession,
+                        settings_service: SettingsService = Depends(get_settings_service),
+                        variable_service: VariableService = Depends(get_variable_service)):
+    """
+    External JWT token login for iframe embedding.
+    Expects a JWT token in the request body with username field.
+    """
+    try:
+        # 从请求体中获取JWT token
+        body = await request.json()
+        token = body.get("auth_token")
+        
+        if not token:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="auth_token is required in request body"
+            )
+        
+        # 获取公钥
+        public_key = b"-----BEGIN PUBLIC KEY-----MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAm/RuJN0mq45tW3vtF68/2J+InNi1J3/B+p59uW0TbqPx5CMCveF7vTdwEympMTPC56/lR2sbPV8b3w5l4kFjYa+Nfyr2dL4fuNMkVOW87A9r+DrcMeiJR9qnKPnwjyOXyXEGLiafL7IcwYHSe2cGiRouzRAqPVnW/dXnhkAoc9zhfOJz6abL60H4dxhoQWr8yYr6q4lEk/GFbf2NRgMDGhRVZWgW+E86DZ7iHl62sBRVb7xayWv5mhCy1+FNX83M4ykJ8VqSZvjfBmATPB5YisTKSqiNsJluzfkpwTBGPdQpp6LwVB3HR1geuMsQwfairXiSwwHfj0IBEVX8RJJ1gQIDAQAB-----END PUBLIC KEY-----"
+
+        # 解码JWT token
+        try:
+            payload = pyjwt.decode(
+                token, 
+                public_key,
+                algorithms=['RS256']
+            )
+        except pyjwt.InvalidTokenError as e:
+            logger.error(f"Invalid JWT token: {str(e)}")
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid JWT token"
+            )
+        
+        # 从payload中获取username
+        username = payload.get('username')
+        if not username:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="username not found in JWT token"
+            )
+        
+        # 获取或创建用户
+        try:
+            user = await get_user_from_db(username, str(uuid.uuid4()), db, variable_service)
+        except Exception as exc:
+            if isinstance(exc, HTTPException):
+                raise exc
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=str(exc),
+            ) from exc
+        
+        if user:
+            return await handle_successful_authentication(user, response, db, settings_service, variable_service)
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Failed to authenticate user",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+            
+    except Exception as e:
+        if isinstance(e, HTTPException):
+            raise e
+        logger.error(f"JWT login error: {traceback.format_exc()}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Authentication error: {str(e)}"
         )

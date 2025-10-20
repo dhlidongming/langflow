@@ -152,7 +152,11 @@ function ApiInterceptor() {
           console.error(error.message);
         }
 
-        const accessToken = cookies.get(LANGFLOW_ACCESS_TOKEN);
+        // 优先从localStorage读取token（用于iframe嵌入模式），如果没有则从cookie读取
+        let accessToken = localStorage.getItem(LANGFLOW_ACCESS_TOKEN);
+        if (!accessToken) {
+          accessToken = cookies.get(LANGFLOW_ACCESS_TOKEN);
+        }
         if (accessToken && !isAuthorizedURL(config?.url)) {
           config.headers["Authorization"] = `Bearer ${accessToken}`;
         }
@@ -234,7 +238,11 @@ function ApiInterceptor() {
     const originalRequest = error.config as AxiosRequestConfig;
 
     try {
-      const accessToken = cookies.get(LANGFLOW_ACCESS_TOKEN);
+      // 优先从localStorage读取token（用于iframe嵌入模式），如果没有则从cookie读取
+      let accessToken = localStorage.getItem(LANGFLOW_ACCESS_TOKEN);
+      if (!accessToken) {
+        accessToken = cookies.get(LANGFLOW_ACCESS_TOKEN);
+      }
       if (!accessToken) {
         throw new Error("Access token not found in cookies");
       }

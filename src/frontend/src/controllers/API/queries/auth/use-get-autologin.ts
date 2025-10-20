@@ -2,6 +2,7 @@ import {
   AUTO_LOGIN_MAX_RETRY_DELAY,
   AUTO_LOGIN_RETRY_DELAY,
   IS_AUTO_LOGIN,
+  LANGFLOW_ACCESS_TOKEN,
 } from "@/constants/constants";
 import { AuthContext } from "@/contexts/authContext";
 import { useCustomNavigate } from "@/customization/hooks/use-custom-navigate";
@@ -68,6 +69,20 @@ export const useGetAutoLogin: useQueryFunctionType<undefined, undefined> = (
   };
 
   const handleAutoLoginError = async () => {
+    // 检测是否是iframe JWT认证模式
+    // 1. localStorage中有token，或
+    // 2. URL中有auth_token参数
+    const hasLocalStorageToken = localStorage.getItem(LANGFLOW_ACCESS_TOKEN);
+    const urlParams = new URLSearchParams(window.location.search);
+    const hasAuthTokenParam = urlParams.has("auth_token");
+    const isIframeJwtMode = hasLocalStorageToken || hasAuthTokenParam;
+
+    // 如果是iframe JWT模式，不要跳转到login页面，直接返回
+    if (isIframeJwtMode && !isAuthenticated) {
+      // iframe JWT模式下，如果未认证，等待JWT认证完成
+      return;
+    }
+
     const manualLoginNotAuthenticated =
       (!isAuthenticated && !IS_AUTO_LOGIN) ||
       (!isAuthenticated && autoLogin !== undefined && !autoLogin);

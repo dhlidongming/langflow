@@ -1,5 +1,5 @@
 import {
-  IS_AUTO_LOGIN,
+  IS_AUTO_LOGIN, LANGFLOW_ACCESS_TOKEN,
   LANGFLOW_ACCESS_TOKEN_EXPIRE_SECONDS,
   LANGFLOW_ACCESS_TOKEN_EXPIRE_SECONDS_ENV,
 } from "@/constants/constants";
@@ -40,6 +40,17 @@ export const ProtectedRoute = ({ children }) => {
   }, [isAuthenticated]);
 
   if (shouldRedirect || testMockAutoLogin) {
+    const hasLocalStorageToken = localStorage.getItem(LANGFLOW_ACCESS_TOKEN);
+    const urlParams = new URLSearchParams(window.location.search);
+    const hasAuthTokenParam = urlParams.has("auth_token");
+    const isIframeJwtMode = hasLocalStorageToken || hasAuthTokenParam;
+
+    // 如果是iframe JWT模式，不要跳转到login页面，直接返回
+    if (isIframeJwtMode && !isAuthenticated) {
+      // iframe JWT模式下，如果未认证，等待JWT认证完成
+      return;
+    }
+
     const currentPath = window.location.pathname;
     const isHomePath = currentPath === "/" || currentPath === "/flows";
     const isLoginPage = location.pathname.includes("login");

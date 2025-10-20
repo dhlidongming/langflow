@@ -16,6 +16,7 @@ export const URLs = {
   LOGOUT: `logout`,
   LOGIN: (SSO_PROTOCOL.toUpperCase() === 'OAUTH2' ? `auth/oauth2/login` : ((SSO_PROTOCOL.toUpperCase() === 'CAS') ? `auth/cas/login` : `login`)),
   LOGIN_ADMIN: `login`,
+  JWT_LOGIN: `auth/jwt/login`,
   AUTOLOGIN: "auto_login",
   REFRESH: "refresh",
   BUILD: `build`,
