@@ -588,6 +588,18 @@ export default function Page({
 
   const componentsToUpdate = useFlowStore((state) => state.componentsToUpdate);
 
+  // 解决”更新全部“按钮偶尔不展示问题
+  const updateComponentsToUpdate = useFlowStore(
+    (state) => state.updateComponentsToUpdate,
+  );
+
+  // When templates are loaded, recheck for component updates
+  useEffect(() => {
+    if (Object.keys(templates).length > 0 && nodes.length > 0) {
+      updateComponentsToUpdate(nodes);
+    }
+  }, [templates, nodes.length]);
+
   return (
     <div className="h-full w-full bg-canvas" ref={reactFlowWrapper}>
       {showCanvas ? (
