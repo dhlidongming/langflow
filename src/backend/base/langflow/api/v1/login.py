@@ -122,12 +122,24 @@ async def auto_login(response: Response, db: DbSession):
     )
 
 
+from pydantic import BaseModel
+
+class RefreshTokenRequest(BaseModel):
+    """刷新token请求体模型
+
+    Attributes:
+        refresh_token: 可选的刷新token，用于iframe嵌入模式
+    """
+    refresh_token: str | None = None
+
+
 @router.post("/refresh")
 async def refresh_token(
     request: Request,
     response: Response,
     db: DbSession,
     current_user: CurrentActiveUser,
+    body: RefreshTokenRequest | None = None,
     settings_service = Depends(get_settings_service),
 ):
     # if request.cookies.get("feishu_oauth2", "false").lower() == 'true':
@@ -142,7 +154,12 @@ async def refresh_token(
 
     auth_settings = get_settings_service().auth_settings
 
-    token = request.cookies.get("refresh_token_lf")
+    token = None
+    if body and body.refresh_token:
+        # 从body获取token，用于iframe嵌入模式
+        token = body.refresh_token
+    else:
+        token = request.cookies.get("refresh_token_lf")
 
     if token:
         tokens = await create_refresh_token(token, db)
