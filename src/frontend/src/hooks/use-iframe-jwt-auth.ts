@@ -1,4 +1,4 @@
-import {LANGFLOW_ACCESS_TOKEN, LANGFLOW_REFRESH_TOKEN} from "@/constants/constants";
+import {DHGATE_PORTAL_AUTH_TOKEN, LANGFLOW_ACCESS_TOKEN, LANGFLOW_REFRESH_TOKEN} from "@/constants/constants";
 import { AuthContext } from "@/contexts/authContext";
 import { useJwtLogin } from "@/controllers/API/queries/auth";
 import { useContext, useEffect, useRef } from "react";
@@ -26,7 +26,7 @@ export function useIframeJwtAuth() {
       hasProcessedToken.current = true;
 
       // 将token存储到localStorage
-      localStorage.setItem(LANGFLOW_ACCESS_TOKEN, authToken);
+      localStorage.setItem(DHGATE_PORTAL_AUTH_TOKEN, authToken);
 
       // 调用JWT登录端点验证token
       mutateJwtLogin(

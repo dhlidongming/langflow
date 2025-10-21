@@ -950,6 +950,7 @@ export const TABS_ORDER = [
   "聊天小部件 HTML",
 ];
 
+export const DHGATE_PORTAL_AUTH_TOKEN = "portal_auth_token"; // portal auth_token
 export const LANGFLOW_ACCESS_TOKEN = "access_token_lf";
 export const LANGFLOW_API_TOKEN = "apikey_tkn_lflw";
 export const LANGFLOW_AUTO_LOGIN_OPTION = "auto_login_lf";

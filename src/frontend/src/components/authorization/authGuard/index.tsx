@@ -2,6 +2,7 @@ import {
   IS_AUTO_LOGIN, LANGFLOW_ACCESS_TOKEN,
   LANGFLOW_ACCESS_TOKEN_EXPIRE_SECONDS,
   LANGFLOW_ACCESS_TOKEN_EXPIRE_SECONDS_ENV,
+  DHGATE_PORTAL_AUTH_TOKEN,
 } from "@/constants/constants";
 import { useRefreshAccessToken } from "@/controllers/API/queries/auth";
 import { CustomNavigate } from "@/customization/components/custom-navigate";
@@ -40,7 +41,7 @@ export const ProtectedRoute = ({ children }) => {
   }, [isAuthenticated]);
 
   if (shouldRedirect || testMockAutoLogin) {
-    const hasLocalStorageToken = localStorage.getItem(LANGFLOW_ACCESS_TOKEN);
+    const hasLocalStorageToken = localStorage.getItem(DHGATE_PORTAL_AUTH_TOKEN);
     const urlParams = new URLSearchParams(window.location.search);
     const hasAuthTokenParam = urlParams.has("auth_token");
     const isIframeJwtMode = hasLocalStorageToken || hasAuthTokenParam;
