@@ -2,8 +2,9 @@ import useAuthStore from "@/stores/authStore";
 import { useMutationFunctionType } from "@/types/api";
 
 import {
-  IS_AUTO_LOGIN,
-  LANGFLOW_AUTO_LOGIN_OPTION,
+  DHGATE_PORTAL_AUTH_TOKEN,
+  IS_AUTO_LOGIN, LANGFLOW_ACCESS_TOKEN,
+  LANGFLOW_AUTO_LOGIN_OPTION, LANGFLOW_REFRESH_TOKEN,
 } from "@/constants/constants";
 import useFlowStore from "@/stores/flowStore";
 import useFlowsManagerStore from "@/stores/flowsManagerStore";
@@ -41,6 +42,17 @@ export const useLogout: useMutationFunctionType<undefined, void> = (
       useFlowStore.getState().resetFlowState();
       useFlowsManagerStore.getState().resetStore();
       useFolderStore.getState().resetStore();
+
+      // 清除 localStorage，兼容iframe嵌入
+      const keysToRemove = [
+        DHGATE_PORTAL_AUTH_TOKEN,
+        LANGFLOW_REFRESH_TOKEN,
+        LANGFLOW_ACCESS_TOKEN,
+      ];
+
+      keysToRemove.forEach(key => {
+        localStorage.removeItem(key);
+      });
 
       queryClient.invalidateQueries({ queryKey: ["useGetRefreshFlowsQuery"] });
       queryClient.invalidateQueries({ queryKey: ["useGetFolders"] });
