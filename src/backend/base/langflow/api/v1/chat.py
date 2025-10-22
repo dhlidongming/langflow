@@ -365,8 +365,9 @@ async def build_vertex(
         result_data_response.timedelta = timedelta
         vertex.add_build_time(timedelta)
         inactivated_vertices = list(graph.inactivated_vertices)
-        graph.reset_inactivated_vertices()
-        graph.reset_activated_vertices()
+        # dhgate-fix 不重置节点激活状态，避免条件分支的非活跃分支重复执行
+        # graph.reset_inactivated_vertices()
+        # graph.reset_activated_vertices()
 
         await chat_service.set_cache(flow_id_str, graph)
 

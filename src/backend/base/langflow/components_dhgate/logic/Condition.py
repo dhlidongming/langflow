@@ -79,7 +79,7 @@ class ConditionComponent(Component):
         else:
             self.status = None
             self.stop("true_result")
-            return None  # type: ignore
+            return Message(text="")  # type: ignore
 
     def false_response(self) -> Message:
         result = self.evaluate_condition(self.input_text, self.match_text, self.operator, self.case_sensitive)
@@ -90,7 +90,7 @@ class ConditionComponent(Component):
         else:
             self.status = None
             self.stop("false_result")
-            return None  # type: ignore
+            return Message(text="")  # type: ignore
 
     def message_response(self) -> Message:
         result = self.evaluate_condition(self.input_text, self.match_text, self.operator, self.case_sensitive)

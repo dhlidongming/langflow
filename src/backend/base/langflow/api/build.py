@@ -351,8 +351,9 @@ async def generate_flow_events(
             result_data_response.timedelta = timedelta
             vertex.add_build_time(timedelta)
             inactivated_vertices = list(graph.inactivated_vertices)
-            graph.reset_inactivated_vertices()
-            graph.reset_activated_vertices()
+            # dhgate-fix 不重置节点激活状态，避免条件分支的非活跃分支重复执行
+            # graph.reset_inactivated_vertices()
+            # graph.reset_activated_vertices()
             # graph.stop_vertex tells us if the user asked
             # to stop the build of the graph at a certain vertex
             # if it is in next_vertices_ids, we need to remove other
