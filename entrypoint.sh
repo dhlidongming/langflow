@@ -39,7 +39,7 @@ elif [ "$DEPLOY_ENV_CODE" = "prod-jxq-rw" ]; then
     export LANGFLOW_REDIS_HOST="172.19.40.98"
     export LANGFLOW_REDIS_PORT="6002"
     export PHOENIX_API_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJBcGlLZXk6MSJ9.gmq2DFZ3QpaJdKXr0mraRQAbp64H_Pv7P2oh6l72tMk
-    export PHOENIX_COLLECTOR_ENDPOINT=http://dhgate-llmphoenix-service.dhgate
+    export PHOENIX_COLLECTOR_ENDPOINT=http://llmtrace.dhgateinternal.com
 elif [ "$DEPLOY_ENV_CODE" = "prod-jxq-r" ]; then
     export SENTRY_ENVIRONMENT="$DEPLOY_ENV_CODE"
     export LANGFLOW_DATABASE_URL="postgresql://dh_aiagent:MQUI6VS48D4es5ZzFlHK@172.19.100.68:5432/dh_aiagent"
@@ -51,7 +51,7 @@ elif [ "$DEPLOY_ENV_CODE" = "prod-jxq-r" ]; then
     export LANGFLOW_REDIS_HOST="172.19.40.98"
     export LANGFLOW_REDIS_PORT="6002"
     export PHOENIX_API_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJBcGlLZXk6MSJ9.gmq2DFZ3QpaJdKXr0mraRQAbp64H_Pv7P2oh6l72tMk
-    export PHOENIX_COLLECTOR_ENDPOINT=http://dhgate-llmphoenix-service.dhgate
+    export PHOENIX_COLLECTOR_ENDPOINT=http://llmtrace.dhgateinternal.com
 else
     export SENTRY_ENVIRONMENT="development"
     export LANGFLOW_DATABASE_URL="postgresql://dh_aiagent:dh_aiagent@host.docker.internal:5432/dh_aiagent"
