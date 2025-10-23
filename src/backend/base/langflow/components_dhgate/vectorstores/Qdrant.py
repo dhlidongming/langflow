@@ -105,14 +105,23 @@ class QdrantVectorStoreComponent(LCVectorStoreComponent):
 
     def update_build_config(self, build_config: dotdict, field_value: Any, field_name: str | None = None):
         if field_name == 'is_new_collection':
+            # 获取当前 collection_name 的值，以便在切换输入类型时保留
+            current_value = build_config.get('collection_name', {}).get('value', '')
+            
             if field_value:
-                build_config['collection_name'] = MultilineInput(name="collection_name",
-                                                                 display_name="新Collection名称").to_dict()
+                build_config['collection_name'] = MultilineInput(
+                    name="collection_name",
+                    display_name="新Collection名称",
+                    value=current_value  # 保留原有值
+                ).to_dict()
             else:
-                build_config['collection_name'] = DropdownInput(name="collection_name",
-                                                                display_name="已有Collection列表",
-                                                                refresh_button=True,
-                                                                options=self.get_all_collections()).to_dict()
+                build_config['collection_name'] = DropdownInput(
+                    name="collection_name",
+                    display_name="已有Collection列表",
+                    refresh_button=True,
+                    options=self.get_all_collections(),
+                    value=current_value if current_value in self.get_all_collections() else None  # 保留原有值（如果存在）
+                ).to_dict()
         return build_config
 
     def get_all_collections(self):
