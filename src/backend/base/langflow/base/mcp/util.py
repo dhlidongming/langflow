@@ -278,7 +278,7 @@ class MCPSseClient:
             )
             self.sse, self.write = sse_transport
             self.session = await self.exit_stack.enter_async_context(ClientSession(self.sse, self.write))
-            await self.session.initialize()
+            # await self.session.initialize() # dhgate-fix 部分MCP server的initialize实现有问题或者可能未实现，取消以避免超时
         except Exception as e:
             msg = f"Failed to establish SSE connection: {e!s}"
             raise ConnectionError(msg) from e
