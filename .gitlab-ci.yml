@@ -2,10 +2,6 @@
 # include: ".frontend-gitlab-ci.yml"
 image: harbor.dhgateinternal.com/devops/maven:3.6.3-jdk-11
 
-services:
-  - docker:dind
-
-
 stages:
   - build
   - docker
@@ -13,9 +9,6 @@ stages:
 
 
 variables:
-  DOCKER_DRIVER: overlay2
-  DOCKER_TLS_CERTDIR: ""
-  DOCKER_HOST: tcp://docker:2375
   MAVEN_OPTS: "-Dmaven.repo.local=/root/.m2/repository"
   NAMESPACE: "dhgate"
   APP_NAME: "dhgate-aiagent-web"
@@ -37,18 +30,26 @@ docker-build-push:
   stage: docker
   interruptible: true
   image:
-    name: harbor.dhgateinternal.com/kaniko-project/executor:v1.9.0-debug
-    entrypoint: [""]
+    name: quay.io/buildah/stable:latest
   tags:
     - dockerfile
+  variables:
+    GIT_DEPTH: 1
+    STORAGE_DRIVER: overlay
+    BUILDAH_FORMAT: docker
+    BUILDAH_ISOLATION: rootless
   script:
-    - echo "{\"auths\":{\"$HARBOR_REGISTRY\":{\"username\":\"${HARBOR_USERNAME}\",\"password\":\"${HARBOR_PASSWORD}\"}}}" > /kaniko/.docker/config.json
-    - /kaniko/executor
-      --snapshotMode=redo
-      --compressed-caching=false
-      --context "${CI_PROJECT_DIR}"
-      --dockerfile "${CI_PROJECT_DIR}/Dockerfile"
-      --destination "$HARBOR_REGISTRY/$NAMESPACE/$APP_NAME:$CI_PIPELINE_IID"
+    # 登录 Harbor
+    - echo "$HARBOR_PASSWORD" | buildah login -u "$HARBOR_USERNAME" --password-stdin "$HARBOR_REGISTRY"
+    # 构建镜像
+    - buildah bud
+      --format=docker
+      --isolation=chroot
+      --file "${CI_PROJECT_DIR}/Dockerfile"
+      --tag "$HARBOR_REGISTRY/$NAMESPACE/$APP_NAME:$CI_PIPELINE_IID"
+      "${CI_PROJECT_DIR}"
+    # 推送镜像
+    - buildah push "$HARBOR_REGISTRY/$NAMESPACE/$APP_NAME:$CI_PIPELINE_IID"
   only:
     - api
     - schedules
