@@ -300,7 +300,7 @@ class MCPSseClient:
             msg = f"Invalid SSE URL ({url}): {error_msg}"
             raise ValueError(msg)
 
-        url = await self.pre_check_redirect(url)
+        # url = await self.pre_check_redirect(url) # dhgate fix 不调用HEAD请求，提高对MCP server的兼容性
         last_error = None
 
         for attempt in range(self.max_retries):
