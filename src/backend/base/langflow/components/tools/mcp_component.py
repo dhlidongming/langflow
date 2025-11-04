@@ -408,7 +408,7 @@ class MCPToolsComponent(Component):
     async def build_output(self) -> Message:
         """Build output with improved error handling and validation."""
         try:
-            # await self.update_tools() # dhgate-fix 运行时不再更新工具列表，避免额外的耗时
+            await self.update_tools()
             if self.tool != "":
                 exec_tool = self._tool_cache[self.tool]
                 tool_args = self.get_inputs_for_all_tools(self.tools)[self.tool]
