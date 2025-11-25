@@ -42,6 +42,7 @@ RUN uv pip install "python-cas>=1.5.0"
 RUN uv pip install "apscheduler"
 RUN uv pip install "psycopg"
 RUN uv pip install "psycopg2-binary"
+RUN uv pip uninstall ibm-watsonx-ai langchain-ibm # kubernetes-31.0.0.dist-info 的 METADATA 缺失 Name, 导致 importlib.metadata 返回 None,被 IBM 组件触发, 删除ibm相关组件
 
 RUN mv ./src/backend/base/langflow ./
 RUN mv ./src/backend/langflow/version ./langflow/

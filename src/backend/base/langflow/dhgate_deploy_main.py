@@ -118,7 +118,7 @@ if __name__ == '__main__':
         "langflow.dhgate_deploy_main:create_app",
         host="127.0.0.1",
         port=7860,
-        workers=1,
+        workers=0, # worker > 0会导致启动多个进程，调试设置断点需要重启才能生效
         log_level="error",
         reload=False,
         loop="asyncio",

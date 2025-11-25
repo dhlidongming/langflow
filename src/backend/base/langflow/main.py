@@ -273,8 +273,9 @@ def get_lifespan(*, fix_migration=False, version=None):
                         sync_flows_from_fs_task.cancel()
                         await asyncio.wait([sync_flows_from_fs_task])
 
-                scheduler.shutdown(wait=True)
-                logger.info("scheduler shutdown complete.")
+                if scheduler.state != 0: # 未启动定时器就由于报错退出程序，定时器无法关闭
+                    scheduler.shutdown(wait=True)
+                    logger.info("scheduler shutdown complete.")
 
                 # Step 2: Cleaning Up Services
                 with shutdown_progress.step(2):
