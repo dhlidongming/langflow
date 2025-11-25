@@ -1,5 +1,5 @@
 from langflow.base.agents.crewai.tasks import HierarchicalTask
-from langflow.custom import Component
+from langflow.custom.custom_component.component import Component
 from langflow.io import HandleInput, MultilineInput, Output
 
 
@@ -7,6 +7,7 @@ class HierarchicalTaskComponent(Component):
     display_name: str = "分层任务"
     description: str = "每个任务必须有描述、预期输出和负责执行的Agent。"
     icon = "CrewAI"
+    legacy = True
     inputs = [
         MultilineInput(
             name="task_description",

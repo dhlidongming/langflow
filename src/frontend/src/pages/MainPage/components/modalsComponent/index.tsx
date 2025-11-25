@@ -28,9 +28,7 @@ const ModalsComponent = ({
           setOpenDeleteFolderModal(false);
         }}
         description="文件夹"
-        note={
-          "删除选定的文件夹将移除所有相关的工作流和组件。"
-        }
+        note={"和所有相关的工作流和组件。"}
       >
         <></>
       </DeleteConfirmationModal>

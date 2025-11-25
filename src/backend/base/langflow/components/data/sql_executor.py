@@ -1,73 +1,99 @@
-from langchain_community.tools.sql_database.tool import QuerySQLDataBaseTool
+from typing import TYPE_CHECKING, Any
+
 from langchain_community.utilities import SQLDatabase
+from sqlalchemy.exc import SQLAlchemyError
 
-from langflow.custom import CustomComponent
-from langflow.field_typing import Text
+from langflow.custom.custom_component.component_with_cache import ComponentWithCache
+from langflow.io import BoolInput, MessageTextInput, MultilineInput, Output
+from langflow.schema.dataframe import DataFrame
+from langflow.schema.message import Message
+from langflow.services.cache.utils import CacheMiss
+
+if TYPE_CHECKING:
+    from sqlalchemy.engine import Result
 
 
-class SQLExecutorComponent(CustomComponent):
+class SQLComponent(ComponentWithCache):
+    """A sql component."""
+
     display_name = "SQL执行器"
     description = "执行SQL查询。"
-    name = "SQLExecutor"
-    beta: bool = True
+    documentation: str = "https://docs.langflow.org/components-data#sql-database"
+    icon = "database"
+    name = "SQLComponent"
+    metadata = {"keywords": ["sql", "database", "query", "db", "fetch"]}
 
-    def build_config(self):
-        return {
-            "database_url": {
-                "display_name": "数据库URL",
-                "info": "数据库的URL。",
-            },
-            "include_columns": {
-                "display_name": "包含列",
-                "info": "在结果中包含列。",
-            },
-            "passthrough": {
-                "display_name": "传递",
-                "info": "如果发生错误，返回查询而不是引发异常。",
-            },
-            "add_error": {
-                "display_name": "添加错误",
-                "info": "将错误添加到结果中。",
-            },
-        }
-    def clean_up_uri(self, uri: str) -> str:
-        if uri.startswith("postgresql://"):
-            uri = uri.replace("postgresql://", "postgres://")
-        return uri.strip()
+    def __init__(self, **kwargs) -> None:
+        super().__init__(**kwargs)
+        self.db: SQLDatabase = None
 
-    def build(
+    def maybe_create_db(self):
+        if self.database_url != "":
+            cached_db = self._shared_component_cache.get(self.database_url)
+            if not isinstance(cached_db, CacheMiss):
+                self.db = cached_db
+                return
+            self.log("Connecting to database")
+            try:
+                self.db = SQLDatabase.from_uri(self.database_url)
+            except Exception as e:
+                msg = f"An error occurred while connecting to the database: {e}"
+                raise ValueError(msg) from e
+            self._shared_component_cache.set(self.database_url, self.db)
+
+    inputs = [
+        MessageTextInput(name="database_url", display_name="数据库URL", required=True),
+        MultilineInput(name="query", display_name="SQL Query", tool_mode=True, required=True),
+        BoolInput(name="include_columns", display_name="包含列", value=True, tool_mode=True, advanced=True),
+        BoolInput(
+            name="add_error",
+            display_name="添加错误",
+            value=False,
+            tool_mode=True,
+            info="如果为True，将错误添加到结果中。",
+            advanced=True,
+        ),
+    ]
+
+    outputs = [
+        Output(display_name="Result Table", name="run_sql_query", method="run_sql_query"),
+    ]
+
+    def build_component(
         self,
-        query: str,
-        database_url: str,
-        *,
-        include_columns: bool = False,
-        passthrough: bool = False,
-        add_error: bool = False,
-        **kwargs,
-    ) -> Text:
-        _ = kwargs
+    ) -> Message:
         error = None
+        self.maybe_create_db()
         try:
-            database = SQLDatabase.from_uri(database_url)
-        except Exception as e:
-            msg = f"An error occurred while connecting to the database: {e}"
-            raise ValueError(msg) from e
-        try:
-            tool = QuerySQLDataBaseTool(db=database)
-            result = tool.run(query, include_columns=include_columns)
+            result = self.db.run(self.query, include_columns=self.include_columns)
             self.status = result
-        except Exception as e:
+        except SQLAlchemyError as e:
+            msg = f"An error occurred while running the SQL Query: {e}"
+            self.log(msg)
             result = str(e)
             self.status = result
-            if not passthrough:
-                raise
             error = repr(e)
 
-        if add_error and error is not None:
-            result = f"{result}\n\nError: {error}\n\nQuery: {query}"
+        if self.add_error and error is not None:
+            result = f"{result}\n\nError: {error}\n\nQuery: {self.query}"
         elif error is not None:
             # Then we won't add the error to the result
-            # but since we are in passthrough mode, we will return the query
-            result = query
+            result = self.query
 
-        return result
+        return Message(text=result)
+
+    def __execute_query(self) -> list[dict[str, Any]]:
+        self.maybe_create_db()
+        try:
+            cursor: Result[Any] = self.db.run(self.query, fetch="cursor")
+            return [x._asdict() for x in cursor.fetchall()]
+        except SQLAlchemyError as e:
+            msg = f"An error occurred while running the SQL Query: {e}"
+            self.log(msg)
+            raise ValueError(msg) from e
+
+    def run_sql_query(self) -> DataFrame:
+        result = self.__execute_query()
+        df_result = DataFrame(result)
+        self.status = df_result
+        return df_result

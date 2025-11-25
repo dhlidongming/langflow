@@ -43,17 +43,16 @@ For more information, see the database models in the [source code](https://githu
 
 ## Store messages in local memory
 
-To store messages in local Langflow memory, add a [Message store](/components-helpers#message-store) component to your flow.
+To store and retrieve messages in local Langflow memory, add a [Message history](/components-helpers#message-history) component to your flow.
 
-To retrieve messages from local Langflow memory, add a [Message history](/components-helpers#message-history) component to your flow.
+To store or retrieve chat messages from external memory, connect the **External memory** port of the **Message history** component to a **Memory** component.
+An example flow looks like this:
 
-For an example of using local chat memory, see the [Memory chatbot](/memory-chatbot) starter flow.
-
-To store or retrieve chat messages from external memory, connect the **External memory** port of the **Message store** or **Message history** component to a **Memory** component, like the [Astra DB chat memory](components-memories#astradbchatmemory-component) component. An example flow looks like this:
-
-![Sample Flow storing Chat Memory in AstraDB](/img/astra_db_chat_memory_rounded.png)
+![Sample Flow storing Chat Memory in Redit](/img/component-message-history-external-memory.png)
 
 If external storage is connected to a memory helper component, no chat messages are stored in local Langflow memory.
+
+For an example of using local chat memory, see the [Memory chatbot](/memory-chatbot) starter flow.
 
 ## Configure external memory
 
@@ -84,17 +83,11 @@ LANGFLOW_DB_CONNECT_TIMEOUT=20
 
 ## Configure cache memory
 
-Langflow provides multiple caching options that can be configured using the `LANGFLOW_CACHE_TYPE` environment variable.
+The default Langflow caching behavior is an asynchronous, in-memory cache.
+```
+LANGFLOW_LANGCHAIN_CACHE=InMemoryCache
+LANGFLOW_CACHE_TYPE=Async
+```
 
-| Type              | Description                  | Storage Location         | Persistence            |
-| ----------------- | ---------------------------- | ------------------------ | ---------------------- |
-| `async` (default) | Asynchronous in-memory cache | Application memory       | Cleared on restart     |
-| `memory`          | Thread-safe in-memory cache  | Application memory       | Cleared on restart     |
-| `disk`            | File system-based cache      | System cache directory\* | Persists after restart |
-| `redis`           | Distributed cache            | Redis server             | Persists in Redis      |
-
-\*System cache directory locations:
-
-- Linux/WSL: `~/.cache/langflow/`
-- macOS: `/Users/<username>/Library/Caches/langflow/`
-- Windows: `%LOCALAPPDATA%\langflow\langflow\Cache`
+Alternative caching options can be configured, but options other than the default asynchronous, in-memory cache are not supported.
+The default behavior is suitable for most use cases.

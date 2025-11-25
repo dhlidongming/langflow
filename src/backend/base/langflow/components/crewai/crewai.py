@@ -1,7 +1,5 @@
-from crewai import Agent
-
 from langflow.base.agents.crewai.crew import convert_llm, convert_tools
-from langflow.custom import Component
+from langflow.custom.custom_component.component import Component
 from langflow.io import BoolInput, DictInput, HandleInput, MultilineInput, Output
 
 
@@ -22,6 +20,7 @@ class CrewAIAgentComponent(Component):
     description = "代表CrewAI的Agent。"
     documentation: str = "https://docs.crewai.com/how-to/LLM-Connections/"
     icon = "CrewAI"
+    legacy = True
 
     inputs = [
         MultilineInput(name="role", display_name="角色", info="Agent的角色。"),
@@ -80,7 +79,13 @@ class CrewAIAgentComponent(Component):
         Output(display_name="代理", name="output", method="build_output"),
     ]
 
-    def build_output(self) -> Agent:
+    def build_output(self):
+        try:
+            from crewai import Agent
+        except ImportError as e:
+            msg = "CrewAI is not installed. Please install it with `uv pip install crewai`."
+            raise ImportError(msg) from e
+
         kwargs = self.kwargs or {}
 
         # Define the Agent

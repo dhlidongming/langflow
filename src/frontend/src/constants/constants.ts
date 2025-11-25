@@ -37,7 +37,13 @@ export const INVALID_CHARACTERS = [
  * It matches the variables in the text that are between {{}} or {}.
  */
 
-export const regexHighlight = /\{\{(.*?)\}\}|\{([^{}]+)\}/g;
+/**
+ *  p1 – fenced code block ```...```
+ *  p2 – opening brace run (one or more)
+ *  p3 – variable name  (no braces)
+ *  p4 – closing brace run (one or more)
+ */
+export const regexHighlight = /(```[\s\S]*?```)|(\{+)([^{}]+)(\}+)/g;
 export const specialCharsRegex = /[!@#$%^&*()\-_=+[\]{}|;:'",.<>/?\\`´]/;
 
 export const programmingLanguages: languageMap = {
@@ -550,7 +556,8 @@ export const NOUNS: string[] = [
 export const USER_PROJECTS_HEADER = "我的工作区";
 
 export const DEFAULT_FOLDER = "我的文件夹";
-export const DEFAULT_FOLDER_DEPRECATED = "我的文件夹";
+
+export const MAX_MCP_SERVER_NAME_LENGTH = 30;
 
 /**
  * Header text for admin page
@@ -658,6 +665,7 @@ export const LANGFLOW_SUPPORTED_TYPES = new Set([
   "connect",
   "auth",
   "query",
+  "mcp",
   "tools",
 ]);
 
@@ -716,7 +724,7 @@ export const CHAT_INPUT_PLACEHOLDER =
 export const CHAT_INPUT_PLACEHOLDER_SEND = "发送消息...";
 export const EDIT_CODE_TITLE = "编辑代码";
 export const MY_COLLECTION_DESC =
-  "管理您的文件夹。下载和上传整个工作区。";
+  "Manage your projects. Download and upload entire collections.";
 export const STORE_DESC = "探索社区共享的工作流和组件。";
 export const STORE_TITLE = "Langflow 商店";
 export const NO_API_KEY = "您没有 API 密钥。";
@@ -724,6 +732,8 @@ export const INSERT_API_KEY = "插入您的 Langflow API 密钥。";
 export const INVALID_API_KEY = "您的 API 密钥无效。";
 export const CREATE_API_KEY = `没有 API 密钥？请在此注册`;
 export const STATUS_BUILD = "构建以验证状态。";
+export const STATUS_MISSING_FIELDS_ERROR =
+  "请填写所有必填字段。 ";
 export const STATUS_INACTIVE = "执行被阻止";
 export const STATUS_BUILDING = "正在构建...";
 export const SAVED_HOVER = "最后保存：";
@@ -977,7 +987,7 @@ export const DRAG_EVENTS_CUSTOM_TYPESS = {
 export const NOTE_NODE_MIN_WIDTH = 324;
 export const NOTE_NODE_MIN_HEIGHT = 324;
 export const NOTE_NODE_MAX_HEIGHT = 800;
-export const NOTE_NODE_MAX_WIDTH = 600;
+export const NOTE_NODE_MAX_WIDTH = 1000;
 
 export const COLOR_OPTIONS = {
   amber: "hsl(var(--note-amber))",

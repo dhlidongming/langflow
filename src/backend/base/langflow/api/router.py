@@ -19,15 +19,12 @@ from langflow.api.v1 import (
     validate_router,
     variables_router,
     flow_share_router,
-    voice_mode_router,
 )
+from langflow.api.v1.voice_mode import router as voice_mode_router
 from langflow.api.sso import (sso_router)
 from langflow.api.run import (fast_call_router)
 from langflow.api.v2 import files_router as files_router_v2
-
-router = APIRouter(
-    prefix="/api",
-)
+from langflow.api.v2 import mcp_router as mcp_router_v2
 
 router_v1 = APIRouter(
     prefix="/v1",
@@ -54,11 +51,15 @@ router_v1.include_router(starter_projects_router)
 router_v1.include_router(sso_router)
 router_v1.include_router(fast_call_router)
 router_v1.include_router(flow_share_router)
-router_v1.include_router(voice_mode_router)
 router_v1.include_router(mcp_router)
+router_v1.include_router(voice_mode_router)
 router_v1.include_router(mcp_projects_router)
 
 router_v2.include_router(files_router_v2)
+router_v2.include_router(mcp_router_v2)
 
+router = APIRouter(
+    prefix="/api",
+)
 router.include_router(router_v1)
 router.include_router(router_v2)

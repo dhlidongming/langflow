@@ -1,9 +1,9 @@
 import json
 from typing import TYPE_CHECKING
 
-from langflow.custom import Component
+from langflow.custom.custom_component.component import Component
 from langflow.io import HandleInput, MessageInput, Output
-from langflow.schema import Data
+from langflow.schema.data import Data
 
 if TYPE_CHECKING:
     from langflow.field_typing import Embeddings
@@ -14,7 +14,7 @@ class TextEmbedderComponent(Component):
     display_name: str = "文本嵌入器"
     description: str = "使用指定的嵌入模型为给定消息生成嵌入。"
     icon = "binary"
-
+    legacy: bool = True
     inputs = [
         HandleInput(
             name="embedding_model",

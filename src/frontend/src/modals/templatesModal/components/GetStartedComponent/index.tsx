@@ -43,7 +43,7 @@ export default function GetStartedComponent() {
       <BaseModal.Header description="开始构建展示在聊天机器人、RAG和Agent用例中功能的模板。">
         开始使用
       </BaseModal.Header>
-      <div className="grid flex-1 grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-3">
         {cardData.map((card, index) => (
           <TemplateGetStartedCardComponent key={index} {...card} />
         ))}

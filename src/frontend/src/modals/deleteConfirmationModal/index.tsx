@@ -19,7 +19,7 @@ export default function DeleteConfirmationModal({
   setOpen,
   note = "",
 }: {
-  children: JSX.Element;
+  children?: JSX.Element;
   onConfirm: (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void;
   description?: string;
   asChild?: boolean;
@@ -29,30 +29,24 @@ export default function DeleteConfirmationModal({
 }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild={asChild} tabIndex={-1}>
-        {children}
+      <DialogTrigger asChild={!children ? true : asChild} tabIndex={-1}>
+        {children ?? <></>}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
             <div className="flex items-center">
-              <span className="pr-2">删除</span>
               <Trash2
-                className="h-6 w-6 pl-1 text-foreground"
+                className="h-6 w-6 pr-1 text-foreground"
                 strokeWidth={1.5}
               />
+              <span className="pl-2">删除</span>
             </div>
           </DialogTitle>
         </DialogHeader>
-        <span>
-          您确定要删除所选的{description ?? "组件"}吗？<br></br>
-          {note && (
-            <>
-              {note}
-              <br></br>
-            </>
-          )}
-          注意：此操作不可逆。
+        <span className="pb-3 text-sm">
+          这将永久删除 {description ?? "工作流"}
+          {note ? " " + note : ""}.<br></br>这是无法撤销的。
         </span>
         <DialogFooter>
           <DialogClose asChild>

@@ -4,12 +4,13 @@ from loguru import logger
 
 from langflow.base.tools.run_flow import RunFlowBaseComponent
 from langflow.helpers.flow import run_flow
-from langflow.schema import dotdict
+from langflow.schema.dotdict import dotdict
 
 
 class RunFlowComponent(RunFlowBaseComponent):
     display_name = "运行flow"
     description = "运行选择的flow。"
+    documentation: str = "https://docs.langflow.org/components-logic#run-flow"
     beta = True
     name = "RunFlow"
     icon = "Workflow"

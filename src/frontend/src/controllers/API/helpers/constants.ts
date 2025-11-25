@@ -33,6 +33,7 @@ export const URLs = {
   VOICE: `voice`,
   PUBLIC_FLOW: `flows/public_flow`,
   MCP: `mcp/project`,
+  MCP_SERVERS: `mcp/servers`,
   CHECK_FEISHU_TOKEN: `sso/check_feishu_token`,
 } as const;
 

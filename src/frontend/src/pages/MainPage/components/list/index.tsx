@@ -2,6 +2,7 @@ import ForwardedIconComponent from "@/components/common/genericIconComponent";
 import useDragStart from "@/components/core/cardComponent/hooks/use-on-drag-start";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,10 +11,11 @@ import {
 import { useCustomNavigate } from "@/customization/hooks/use-custom-navigate";
 import useDeleteFlow from "@/hooks/flows/use-delete-flow";
 import DeleteConfirmationModal from "@/modals/deleteConfirmationModal";
+import ExportModal from "@/modals/exportModal";
 import FlowSettingsModal from "@/modals/flowSettingsModal";
 import useAlertStore from "@/stores/alertStore";
-import useFlowsManagerStore from "@/stores/flowsManagerStore";
 import { FlowType } from "@/types/flow";
+import { downloadFlow } from "@/utils/reactflowUtils";
 import { swatchColors } from "@/utils/styleUtils";
 import { cn, getNumberFromString } from "@/utils/utils";
 import { useEffect, useState } from "react";
@@ -23,27 +25,38 @@ import { useGetTemplateStyle } from "../../utils/get-template-style";
 import { timeElapsed } from "../../utils/time-elapse";
 import DropdownComponent from "../dropdown";
 
-const ListComponent = ({ flowData }: { flowData: FlowType }) => {
+const ListComponent = ({
+  flowData,
+  selected,
+  setSelected,
+  shiftPressed,
+}: {
+  flowData: FlowType;
+  selected: boolean;
+  setSelected: (selected: boolean) => void;
+  shiftPressed: boolean;
+}) => {
   const navigate = useCustomNavigate();
-
   const [openDelete, setOpenDelete] = useState(false);
   const setSuccessData = useAlertStore((state) => state.setSuccessData);
   const { deleteFlow } = useDeleteFlow();
   const setErrorData = useAlertStore((state) => state.setErrorData);
   const { folderId } = useParams();
   const [openSettings, setOpenSettings] = useState(false);
+  const [openExportModal, setOpenExportModal] = useState(false);
   const isComponent = flowData.is_component ?? false;
-  const setFlowToCanvas = useFlowsManagerStore(
-    (state) => state.setFlowToCanvas,
-  );
+
   const { getIcon } = useGetTemplateStyle(flowData);
 
   const editFlowLink = `/flow/${flowData.id}${folderId ? `/folder/${folderId}` : ""}`;
 
   const handleClick = async () => {
-    if (!isComponent) {
-      await setFlowToCanvas(flowData);
-      navigate(editFlowLink);
+    if (shiftPressed) {
+      setSelected(!selected);
+    } else {
+      if (!isComponent) {
+        navigate(editFlowLink);
+      }
     }
   };
 
@@ -66,7 +79,7 @@ const ListComponent = ({ flowData }: { flowData: FlowType }) => {
 
   const descriptionModal = useDescriptionModal(
     [flowData?.id],
-    flowData.is_component ? "component" : "flow",
+    flowData.is_component ? "组件" : "工作流",
   );
 
   const swatchIndex =
@@ -74,6 +87,15 @@ const ListComponent = ({ flowData }: { flowData: FlowType }) => {
       ? parseInt(flowData.gradient)
       : getNumberFromString(flowData.gradient ?? flowData.id)) %
     swatchColors.length;
+
+  const handleExport = () => {
+    if (flowData.is_component) {
+      downloadFlow(flowData, flowData.name, flowData.description);
+      setSuccessData({ title: `${flowData.name} exported successfully` });
+    } else {
+      setOpenExportModal(true);
+    }
+  };
 
   const [icon, setIcon] = useState<string>("");
 
@@ -88,9 +110,9 @@ const ListComponent = ({ flowData }: { flowData: FlowType }) => {
         draggable
         onDragStart={onDragStart}
         onClick={handleClick}
-        className={`my-2 flex flex-row bg-background ${
+        className={`flex flex-row bg-background ${
           isComponent ? "cursor-default" : "cursor-pointer"
-        } group justify-between rounded-lg border border-border p-4 hover:border-placeholder-foreground hover:shadow-sm`}
+        } group justify-between rounded-lg border-none px-4 py-3 shadow-none hover:bg-muted`}
         data-testid="list-card"
       >
         <div
@@ -98,32 +120,59 @@ const ListComponent = ({ flowData }: { flowData: FlowType }) => {
             isComponent ? "cursor-default" : "cursor-pointer"
           } items-center gap-4`}
         >
-          <div
-            className={cn(
-              `item-center flex justify-center rounded-lg p-3`,
-              swatchColors[swatchIndex],
-            )}
-          >
-            <ForwardedIconComponent
-              name={flowData?.icon || icon}
-              aria-hidden="true"
-              className="flex h-5 w-5 items-center justify-center"
-            />
+          <div className="group/checkbox relative flex items-center">
+            <div
+              className={cn(
+                "z-20 flex w-0 items-center transition-all duration-300",
+                selected && "w-10",
+              )}
+            >
+              <Checkbox
+                checked={selected}
+                onCheckedChange={(checked) => setSelected(checked as boolean)}
+                onClick={(e) => e.stopPropagation()}
+                className={cn(
+                  "ml-2 transition-opacity focus-visible:ring-0",
+                  !selected && "opacity-0 group-hover/checkbox:opacity-100",
+                )}
+                data-testid={`checkbox-${flowData.id}`}
+              />
+            </div>
+            <div
+              className={cn(
+                `item-center flex justify-center rounded-lg p-1.5 transition-opacity duration-200`,
+                swatchColors[swatchIndex],
+                selected
+                  ? "duration-300"
+                  : "group-hover/checkbox:pointer-events-none group-hover/checkbox:opacity-0",
+              )}
+            >
+              <ForwardedIconComponent
+                name={flowData?.icon || icon}
+                aria-hidden="true"
+                className="flex h-5 w-5 items-center justify-center"
+              />
+            </div>
           </div>
 
           <div className="flex min-w-0 flex-col justify-start">
-            <div className="line-clamp-1 flex min-w-0 items-baseline truncate max-md:flex-col">
-              <div className="text-md flex truncate pr-2 font-semibold max-md:w-full">
-                <span className="truncate">{flowData.name}</span>
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+              <div
+                className="flex min-w-0 flex-shrink truncate text-sm font-semibold"
+                data-testid={`flow-name-div`}
+              >
+                <span
+                  className="truncate"
+                  data-testid={`flow-name-${flowData.id}`}
+                >
+                  {flowData.name}
+                </span>
               </div>
-              <div className="item-baseline flex text-xs text-muted-foreground">
-                编辑于 {timeElapsed(flowData.updated_at)} 前
+              <div className="flex min-w-0 flex-shrink text-xs text-muted-foreground">
+                <span className="truncate">
+                  编辑于 {timeElapsed(flowData.updated_at)} 前
+                </span>
               </div>
-            </div>
-            <div className="overflow-hidden text-sm text-primary">
-              <span className="block max-w-[110ch] truncate">
-                {flowData.description}
-              </span>
             </div>
           </div>
         </div>
@@ -152,38 +201,33 @@ const ListComponent = ({ flowData }: { flowData: FlowType }) => {
               <DropdownComponent
                 flowData={flowData}
                 setOpenDelete={setOpenDelete}
+                handleExport={handleExport}
                 handleEdit={() => {
                   setOpenSettings(true);
-                }}
-                handlePlaygroundClick={() => {
-                  // handlePlaygroundClick();
                 }}
               />
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
       </Card>
-
       {openDelete && (
         <DeleteConfirmationModal
           open={openDelete}
           setOpen={setOpenDelete}
           onConfirm={handleDelete}
           description={descriptionModal}
-          note={
-            !flowData.is_component
-              ? "删除选定的流程将移除所有相关的消息。"
-              : ""
-          }
-        >
-          <></>
-        </DeleteConfirmationModal>
+          note={!flowData.is_component ? "和它的消息历史" : ""}
+        />
       )}
+      <ExportModal
+        open={openExportModal}
+        setOpen={setOpenExportModal}
+        flowData={flowData}
+      />
       <FlowSettingsModal
         open={openSettings}
         setOpen={setOpenSettings}
         flowData={flowData}
-        details
       />
     </>
   );

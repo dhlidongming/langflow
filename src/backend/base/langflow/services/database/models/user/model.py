@@ -9,12 +9,12 @@ from sqlmodel import Field, Relationship, SQLModel
 from langflow.schema.serialize import UUIDstr
 
 if TYPE_CHECKING:
-    from langflow.services.database.models.api_key import ApiKey
-    from langflow.services.database.models.flow import Flow
-    from langflow.services.database.models.folder import Folder
-    from langflow.services.database.models.variable import Variable
-    from langflow.services.database.models.sso_token import SSOToken
-    from langflow.services.database.models.flow_share import FlowShare
+    from langflow.services.database.models.api_key.model import ApiKey
+    from langflow.services.database.models.flow.model import Flow
+    from langflow.services.database.models.folder.model import Folder
+    from langflow.services.database.models.variable.model import Variable
+    from langflow.services.database.models.sso_token.model import SSOToken
+    from langflow.services.database.models.flow_share.model import FlowShare
 
 
 class UserOptin(BaseModel):
