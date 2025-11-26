@@ -224,7 +224,7 @@ class MemoryComponent(Component):
             # the conversation history maintains a Q-A format.
             # The last message should be an AI response (Machine), not a USER message.
             if sender_type is None:
-                while len(stored) > 0 and stored[-1].type == sender_type:
+                while len(stored) > 0 and stored[-1].sender == sender_type:
                     stored.pop(-1)
 
             # Adjust messages to meet the n_messages limit after initially fetching n_messages+1.
