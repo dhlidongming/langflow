@@ -20,7 +20,7 @@ class FlowToolComponent(LCToolComponent):
     description = "将配置好的flow作为一个工具，可以在agent中调用。"
     field_order = ["flow_name", "name", "description", "return_direct"]
     trace_type = "tool"
-    name = "FlowTool"
+    name = "DhgateFlowTool"
     beta = True
 
     async def get_flow_names(self) -> list[str]:
@@ -99,7 +99,11 @@ class FlowToolComponent(LCToolComponent):
 
     inputs = [
         DropdownInput(
-            name="flow_name", display_name="flow名称", info="要运行的flow的名称。", refresh_button=True
+            name="flow_name",
+            display_name="flow名称",
+            info="要运行的flow的名称。",
+            refresh_button=True,
+            real_time_refresh=True,
         ),
         StrInput(
             name="tool_name",
