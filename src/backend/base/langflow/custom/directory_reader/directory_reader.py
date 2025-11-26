@@ -48,52 +48,6 @@ class DirectoryReader:
         self.directory_path = directory_path
         self.compress_code_field = compress_code_field
 
-        self.exclude_files = {
-            'agentql': ['*'],
-            'agents': [],
-            'apify': ['*'],
-            'amazon': ['*'],
-            'olivya': ['*'],
-            'homeassistant': ['*'],
-            'assemblyai': ['*'],
-            'astra_assistants': ['*'],
-            'cohere': ['*'],
-            'composio': ['*'],
-            'confluence': ['*'],
-            'data': ['api_request.py'],
-            'embeddings': ['*'],
-            'firecrawl': ['*'],
-            'google': ['*'],
-            'helpers': [],
-            'icosacomputing': ['*'],
-            'langchain_utilities': ['langchain_hub.py', 'spider.py'],
-            'langwatch': ['*'],
-            'logic': ['flow_tool.py', 'conditional_router.py'],
-            'memories': ['*'],
-            'models': ['*'],
-            'needle': ['*'],
-            'notdiamond': ['*'],
-            'Notion': ['*'],
-            'nvidia': ['*'],
-            'processing': ['merge_data.py', 'update_data.py'],
-            'prompts': [],
-            'prototypes': [],
-            'retrievers': ['amazon_kendra.py', 'metal.py', 'multi_query.py'],
-            'scrapegraph': ['*'],
-            'toolkits': [],
-            'tools': ['bing_search_api.py', 'glean_search_api.py', 'google_search_api.py', 'google_search_api_core.py',
-                      'google_serper_api.py', 'google_serper_api_core.py', 'retriever.py', 'search.py', 'search_api.py',
-                      'serp.py', 'serp_api.py', 'tavily.py', 'tavily_search.py', 'wolfram_alpha_api.py', 'yahoo.py',
-                      'yahoo_finance.py', 'astradb_cql.py', 'astradb.py', 'youtube_transcripts.py', 'exa_search.py',
-                      'wikidata_api.py', 'wikipedia_api.py'],
-            'unstructured': ['*'],
-            'vectorstores': ['*'],
-            'youtube': ['*'],
-        }
-        self.include_files = {
-            'embeddings': ['similarity.py', 'text_embedder.py']
-        }
-
     def get_safe_path(self):
         """Check if the path is valid and return it, or None if it's not."""
         return self.directory_path if self.is_valid_path() else None
@@ -182,15 +136,6 @@ class DirectoryReader:
             # Check if the file is in the folder `deactivated` and if so, skip it
             if "deactivated" in file_path.parent.name:
                 continue
-
-            if file_path.parent.parent.name == 'components':
-                if file_path.parent.name in self.exclude_files:
-                    exclude_files = self.exclude_files[file_path.parent.name]
-                    include_files = self.include_files.get(file_path.parent.name, [])
-                    if file_path.name in exclude_files:
-                        continue
-                    if '*' in exclude_files and file_path.name not in include_files:
-                        continue
 
             # Calculate the depth of the file relative to the safe path
             relative_depth = len(file_path.relative_to(safe_path_obj).parts)

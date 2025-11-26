@@ -300,7 +300,7 @@ export default function ToolsTable({
                     className="text-mmd font-medium"
                     htmlFor="sidebar-name-input"
                   >
-                    {isAction ? "Tool name" : "Name"}
+                    {isAction ? "工具名称" : "名称"}
                   </label>
 
                   <Input
@@ -308,13 +308,13 @@ export default function ToolsTable({
                     value={sidebarName}
                     onChange={handleNameChange}
                     maxLength={46}
-                    placeholder="Edit name..."
+                    placeholder="编辑名称..."
                     data-testid="input_update_name"
                   />
                   <div className="text-xs text-muted-foreground">
                     {isAction
-                      ? "Used as the function name when this flow is exposed to clients."
-                      : "Used as the function name when this tool is exposed to the agent."}
+                      ? "此工作流暴露给客户端时，将用作函数名。"
+                      : "此工具暴露给智能体时，将用作函数名。"}
                   </div>
                 </div>
                 <div className="flex flex-col gap-2">
@@ -322,21 +322,21 @@ export default function ToolsTable({
                     className="text-mmd font-medium"
                     htmlFor="sidebar-desc-input"
                   >
-                    {isAction ? "Tool description" : "Description"}
+                    {isAction ? "工具描述" : "描述"}
                   </label>
 
                   <Textarea
                     id="sidebar-desc-input"
                     value={sidebarDescription}
                     onChange={handleDescriptionChange}
-                    placeholder="Edit description..."
+                    placeholder="编辑描述"
                     className="h-24"
                     data-testid="input_update_description"
                   />
                   <div className="text-xs text-muted-foreground">
                     {isAction
-                      ? "This is the description for the tool exposed to a client."
-                      : "This is the description for the tool exposed to the agents."}
+                      ? "这是暴露给客户端的工具描述。"
+                      : "这是暴露给智能体的工具描述。"}
                   </div>
                 </div>
               </div>

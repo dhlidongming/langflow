@@ -20,11 +20,11 @@ export const MCPServerNotice: FC<{
       <div className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
           <div className="font-mono text-sm text-muted-foreground">New</div>
-          <div className="">Projects as MCP Servers</div>
+          <div className="">目录作为 MCP 服务器</div>
         </div>
         <img src={MCPLangflow} alt="MCP Notice Modal" className="rounded-xl" />
         <p className="text-sm text-secondary-foreground">
-          Expose flows as tools from clients like Cursor or Claude.
+          将工作流暴露为客户端（比如Cursor或Claude）的工具。
         </p>
       </div>
 
@@ -36,7 +36,7 @@ export const MCPServerNotice: FC<{
           }}
           className="w-full"
         >
-          <span>Go to Server</span>
+          <span>前往服务器</span>
         </Button>
       </div>
     </div>

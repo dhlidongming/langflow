@@ -40,7 +40,7 @@ export const useAddMCPServer: useMutationFunctionType<
         payload,
       );
 
-      return { message: res.data?.message || "MCP Server added successfully" };
+      return { message: res.data?.message || "MCP 服务器成功添加" };
     } catch (error: any) {
       // Transform the error to include a message that can be handled by the UI
       const errorMessage =

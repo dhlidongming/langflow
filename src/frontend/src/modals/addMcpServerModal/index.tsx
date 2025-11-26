@@ -253,14 +253,14 @@ export default function AddMcpServerModal({
                 className="h-4 w-4 text-primary"
                 aria-hidden="true"
               />
-              {initialData ? "Update MCP Server" : "Add MCP Server"}
+              {initialData ? "更新 MCP 服务器" : "添加 MCP 服务器"}
             </div>
             <span className="text-mmd font-normal text-muted-foreground">
-              Save MCP Servers. Manage added servers in{" "}
+              保存 MCP 服务器. 在{" "}
               <CustomLink className="underline" to="/settings/mcp-servers">
-                settings
+                设置-MCP 服务器
               </CustomLink>
-              .
+              中管理已添加的服务器。
             </span>
           </div>
           <div className="flex h-full w-full flex-col gap-4 overflow-hidden">
@@ -425,7 +425,7 @@ export default function AddMcpServerModal({
         </div>
         <div className="flex justify-end gap-2 p-4">
           <Button variant="outline" size="sm" onClick={() => setOpen(false)}>
-            <span className="text-mmd font-normal">Cancel</span>
+            <span className="text-mmd font-normal">取消</span>
           </Button>
           <Button
             size="sm"
@@ -434,7 +434,7 @@ export default function AddMcpServerModal({
             loading={isPending}
           >
             <span className="text-mmd">
-              {initialData ? "Update Server" : "Add Server"}
+              {initialData ? "更新服务器" : "添加服务器"}
             </span>
           </Button>
         </div>

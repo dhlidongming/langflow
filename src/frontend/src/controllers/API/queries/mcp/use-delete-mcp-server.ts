@@ -29,14 +29,14 @@ export const useDeleteMCPServer: useMutationFunctionType<
       );
 
       return {
-        message: res.data?.message || "MCP Server deleted successfully",
+        message: res.data?.message || "MCP 服务器成功删除",
       };
     } catch (error: any) {
       // Transform the error to include a message that can be handled by the UI
       const errorMessage =
         error.response?.data?.detail ||
         error.message ||
-        "Failed to delete MCP Server";
+        "MCP 服务器删除失败";
       throw new Error(errorMessage);
     }
   }

@@ -78,8 +78,8 @@ export default function FlowBuildingComponent() {
     return (
       <TextShimmer duration={1}>
         {statusBuilding.length > 0
-          ? `Running ${statusBuilding[0]?.id}`
-          : "Running flow"}
+          ? `运行 ${statusBuilding[0]?.id}`
+          : "运行工作流"}
       </TextShimmer>
     );
   }, [isBuilding, statusBuilding]);
@@ -149,14 +149,14 @@ export default function FlowBuildingComponent() {
                         {buildingContent ? (
                           buildingContent
                         ) : buildInfo?.success ? (
-                          "Flow built successfully"
+                          "工作流构建成功"
                         ) : (
                           <div className="flex items-center gap-2">
                             <ForwardedIconComponent
                               name="CircleAlert"
                               className="h-5 w-5"
                             />
-                            Flow build failed
+                            工作流构建失败
                           </div>
                         )}
                       </div>

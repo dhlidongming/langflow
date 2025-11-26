@@ -112,15 +112,15 @@ export default function ApiModal({
         <BaseModal.Header
           description={
             <span className="pr-2">
-              API access requires an API key. You can{" "}
+              访问 API 需要 API 密钥。您可以在{" "}
               <CustomLink
                 to="/settings/api-keys"
                 className="text-accent-pink-foreground"
               >
                 {" "}
-                create an API key
+                设置-创建api-key
               </CustomLink>{" "}
-              in settings.
+              中创建 API 密钥。
             </span>
           }
         >
@@ -129,7 +129,7 @@ export default function ApiModal({
             className="h-6 w-6 text-gray-800 dark:text-white"
             aria-hidden="true"
           />
-          <span className="pl-2">API access</span>
+          <span className="pl-2">API 访问</span>
           {nodes.length > 0 && (
             <div className="border-r-1 absolute right-12 flex items-center text-mmd font-medium leading-[16px]">
               <Button
@@ -143,7 +143,7 @@ export default function ApiModal({
                   name="SlidersHorizontal"
                   className="h-3.5 w-3.5"
                 />
-                <span>Input Schema ({Object.keys(tweaks)?.length}) </span>
+                <span>输入 Schema ({Object.keys(tweaks)?.length}) </span>
               </Button>
               <Separator orientation="vertical" className="ml-2 h-8" />
             </div>
@@ -166,19 +166,18 @@ export default function ApiModal({
       >
         <BaseModal.Header>
           <IconComponent name="SlidersHorizontal" className="text-f h-6 w-6" />
-          <span className="pl-2">Input Schema</span>
+          <span className="pl-2">输入 Schema</span>
         </BaseModal.Header>
         <BaseModal.Content overflowHidden className="flex flex-col gap-4">
           {true && (
             <Label>
               <div className="edit-flow-arrangement mt-2">
                 <span className="shrink-0 text-mmd font-medium">
-                  Endpoint Name
+                  工作流名称
                 </span>
                 {!validEndpointName && (
                   <span className="edit-flow-span">
-                    Use only letters, numbers, hyphens, and underscores (
-                    {MAX_LENGTH} characters max).
+                    仅可使用字母、数字、连字符和下划线（最长 {MAX_LENGTH} 个字符）。
                   </span>
                 )}
               </div>
@@ -188,7 +187,7 @@ export default function ApiModal({
                 type="text"
                 name="endpoint_name"
                 value={endpointName ?? ""}
-                placeholder="An alternative name to run the endpoint"
+                placeholder="运行工作流名称，可替代flow_id"
                 maxLength={MAX_LENGTH}
                 minLength={MIN_LENGTH}
                 id="endpoint_name"
@@ -197,10 +196,9 @@ export default function ApiModal({
           )}
           <div className="flex flex-1 flex-col gap-2 overflow-hidden">
             <div className="flex flex-col gap-1">
-              <span className="shrink-0 text-sm font-medium">Expose API</span>
+              <span className="shrink-0 text-sm font-medium">开放 API</span>
               <span className="text-mmd text-muted-foreground">
-                Select which component fields to expose as inputs in this flow's
-                API schema.
+                选择要在此工作流的 API schema中，暴露为输入参数的组件字段。
               </span>
             </div>
             <div className="min-h-0 w-full flex-1 flex-col overflow-y-auto overflow-x-hidden rounded-lg bg-muted custom-scroll">

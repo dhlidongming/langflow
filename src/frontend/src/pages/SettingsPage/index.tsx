@@ -39,7 +39,7 @@ export default function SettingsPage(): JSX.Element {
 
   sidebarNavItems.push(
     {
-      title: "MCP Servers",
+      title: "MCP 服务器",
       href: "/settings/mcp-servers",
       icon: (
         <ForwardedIconComponent

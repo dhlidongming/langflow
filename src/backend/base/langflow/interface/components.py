@@ -62,6 +62,78 @@ async def import_langflow_components():
     if not module_names:
         return {"components": modules_dict}
 
+    # dhgate-fix 仅保留需要的组件
+    exclude_modules = [
+        '',
+    ]
+    include_modules = [
+        'agents.agent',
+        'agents.mcp_component',
+        'arxiv.',
+        'crewai.',
+        'custom_component.',
+        'duckduckgo.',
+        'git.',
+        'logic.',
+        'processing.alter_metadata.py',
+        'processing.batch_run.py',
+        'processing.combine_text.py',
+        'processing.converter.py',
+        'processing.create_data.py',
+        'processing.data_operations.py',
+        'processing.data_to_dataframe.py',
+        'processing.dataframe_operations.py',
+        'processing.extract_key.py',
+        'processing.filter_data.py',
+        'processing.filter_data_values.py',
+        'processing.json_cleaner.py',
+        'processing.lambda_filter.py',
+        'processing.llm_router.py',
+        'processing.merge_data.py',
+        'processing.message_to_data.py',
+        'processing.parse_data.py',
+        'processing.parse_dataframe.py',
+        'processing.parse_json_data.py',
+        'processing.parser.py',
+        'processing.prompt.py',
+        'processing.python_repl_core.py',
+        'processing.regex.py',
+        'processing.select_data.py',
+        'processing.split_text.py',
+        'processing.structured_output.py',
+        'processing.update_data.py',
+        'data.',
+        'prototypes.',
+        'tools.',
+        'prompts',
+        'helpers.',
+        'input_output.',
+        'wikipedia.',
+        'langchain_utilities.',
+        'embeddings.similarity',
+        'embeddings.text_embedder',
+    ]
+    reserve_module_names = []
+    for _module in module_names:
+        _name = _module.split('langflow.components.')[-1]
+        is_include = False
+        for _include in include_modules:
+            if _name.startswith(_include):
+                is_include = True
+                break
+        if is_include:
+            reserve_module_names.append(_module)
+            continue
+        is_exclude = False
+        for _exclude in exclude_modules:
+            if _name.startswith(_exclude):
+                is_exclude = True
+                break
+        if is_exclude:
+            continue
+        reserve_module_names.append(_module)
+    module_names = reserve_module_names
+
     # Create tasks for parallel module processing
     tasks = [asyncio.to_thread(_process_single_module, modname) for modname in module_names]
 
@@ -186,6 +258,17 @@ async def get_and_cache_all_types_dict(
             **langflow_components["components"],
             **components_dict,
         }
+
+        # dhgate-fix merge错误会导致langflow内置的整个同名文件夹丢失
+        component_cache.all_types_dict = components_dict
+        for dir, components in langflow_components["components"].items():
+            if dir not in component_cache.all_types_dict:
+                component_cache.all_types_dict[dir] = {}
+            for _name, _component in components.items():
+                if _name in component_cache.all_types_dict[dir]:
+                    continue # 以自定义为准
+                component_cache.all_types_dict[dir][_name] = _component
+
         component_count = sum(len(comps) for comps in component_cache.all_types_dict.values())
         logger.debug(f"Loaded {component_count} components")
     return component_cache.all_types_dict
@@ -472,3 +555,7 @@ def get_all_components(components_paths, *, as_dict=False):
             else:
                 components.append(component)
     return components
+
+
+if __name__ == '__main__':
+    asyncio.run(import_langflow_components())

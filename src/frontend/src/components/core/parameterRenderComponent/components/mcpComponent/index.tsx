@@ -188,7 +188,7 @@ export default function McpComponent({
         </div>
       ) : (
         <Button size="sm" onClick={handleAddButtonClick}>
-          <span>Add MCP Server</span>
+          <span>添加 MCP 服务器</span>
         </Button>
       )}
       {options && (
@@ -204,10 +204,10 @@ export default function McpComponent({
             id={id}
             value={name}
             editNode={editNode}
-            headerSearchPlaceholder="Search MCP Servers..."
+            headerSearchPlaceholder="搜索 MCP 服务器..."
             handleOnNewValue={handleOnNewValue}
             disabled={disabled}
-            addButtonText="Add MCP Server"
+            addButtonText="添加 MCP 服务器"
             onAddButtonClick={handleAddButtonClick}
           />
           <AddMcpServerModal

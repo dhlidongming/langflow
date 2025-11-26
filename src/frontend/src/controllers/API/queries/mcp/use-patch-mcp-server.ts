@@ -41,14 +41,14 @@ export const usePatchMCPServer: useMutationFunctionType<
       );
 
       return {
-        message: res.data?.message || "MCP Server patched successfully",
+        message: res.data?.message || "MCP 服务器更新成功",
       };
     } catch (error: any) {
       // Transform the error to include a message that can be handled by the UI
       const errorMessage =
         error.response?.data?.detail ||
         error.message ||
-        "Failed to patch MCP Server";
+        "MCP 服务器更新失败";
       throw new Error(errorMessage);
     }
   }
