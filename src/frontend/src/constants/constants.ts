@@ -893,6 +893,11 @@ export const defaultShortcuts = [
     shortcut: "mod+shift+f",
   },
   {
+    display_name: "冻结",
+    name: "Freeze",
+    shortcut: "mod+shift+f",
+  },
+  {
     display_name: "共享工作流",
     name: "Flow Share",
     shortcut: "mod+shift+b",

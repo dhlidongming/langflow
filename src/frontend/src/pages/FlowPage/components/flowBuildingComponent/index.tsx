@@ -192,7 +192,7 @@ export default function FlowBuildingComponent() {
                                   transition={{ duration: 0.2 }}
                                 >
                                   <Button size="sm" onClick={handleRetry}>
-                                    Retry
+                                    重试
                                   </Button>
                                 </motion.div>
                                 <motion.div
@@ -208,7 +208,7 @@ export default function FlowBuildingComponent() {
                                     className="text-primary"
                                     onClick={handleDismiss}
                                   >
-                                    Dismiss
+                                    忽略
                                   </Button>
                                 </motion.div>
                               </motion.div>
