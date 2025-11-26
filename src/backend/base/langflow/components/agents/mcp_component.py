@@ -155,8 +155,10 @@ class MCPToolsComponent(ComponentWithCache):
 
         try:
             async for db in get_session():
-                user_id, _ = await create_user_longterm_token(db)
-                current_user = await get_user_by_id(db, user_id)
+                if not self.user_id:
+                    msg = "User ID is required for fetching MCP tools."
+                    raise ValueError(msg)
+                current_user = await get_user_by_id(db, self.user_id)
 
                 # Try to get server config from DB/API
                 server_config = await get_server(
@@ -443,7 +445,7 @@ class MCPToolsComponent(ComponentWithCache):
         """Build output with improved error handling and validation."""
         try:
             self.tools, _ = await self.update_tool_list()
-            if self.tool != "":
+            if self.tool != "" and self.tool is not None:
                 # Set session context for persistent MCP sessions using Langflow session ID
                 session_context = self._get_session_context()
                 if session_context:
