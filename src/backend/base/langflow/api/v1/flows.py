@@ -338,6 +338,17 @@ async def _read_flow(
     """Read a flow."""
     stmt = select(Flow).where(Flow.id == flow_id).where(Flow.user_id == user_id)
 
+    user_flow = (await session.exec(stmt)).first()
+    if user_flow is not None:
+        return user_flow
+    # 查询共享工作流
+    stmt = (
+        select(Flow)
+        .join(FlowShare, Flow.id == FlowShare.flow_id)
+        .where(FlowShare.user_id == user_id)
+        .where(FlowShare.flow_id == flow_id)
+    )
+
     return (await session.exec(stmt)).first()
 
 
@@ -349,6 +360,11 @@ async def read_flow(
     current_user: CurrentActiveUser,
 ):
     """Read a flow."""
+    if current_user.username == 'admin':
+        # admin可以查看所有用户的flow
+        db_flow = await _read_flow_superuser(session=session, flow_id=flow_id)
+        return db_flow
+
     if user_flow := await _read_flow(session, flow_id, current_user.id):
         return user_flow
     raise HTTPException(status_code=404, detail="Flow not found")
@@ -369,6 +385,16 @@ async def read_public_flow(
     return await read_flow(session=session, flow_id=flow_id, current_user=current_user)
 
 
+# dhgate-fix admin用户读取工作流使用
+async def _read_flow_superuser(
+    session: AsyncSession,
+    flow_id: UUID,
+):
+    """Read a flow."""
+    stmt = select(Flow).where(Flow.id == flow_id)
+    return (await session.exec(stmt)).first()
+
+
 @router.patch("/{flow_id}", response_model=FlowRead, status_code=200)
 async def update_flow(
     *,
@@ -380,6 +406,14 @@ async def update_flow(
     """Update a flow."""
     settings_service = get_settings_service()
     try:
+        if current_user.username == 'admin':
+            db_flow = await _read_flow_superuser(
+                session=session,
+                flow_id=flow_id,
+            )
+            # admin可以查看所有用户的flow，因此不允许修改。
+            return db_flow
+
         db_flow = await _read_flow(
             session=session,
             flow_id=flow_id,
@@ -395,6 +429,7 @@ async def update_flow(
         if db_flow.user_id != current_user.id:
             shared_flow = await get_shared_flow_by_flow_user_id(session, db_flow.id, current_user.id)
             if shared_flow is None or shared_flow.permission != FlowSharePermission.EDIT:
+                return db_flow  # 直接返回原始的 db_flow，避免前端从返回结果中解析工作流名称和文件夹出错
                 raise PermissionError('没有编辑权限！')
             if db_flow.folder_id != flow.folder_id:
                 # 不允许移动共享工作流的位置
