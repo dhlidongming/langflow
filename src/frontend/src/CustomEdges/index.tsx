@@ -1,4 +1,3 @@
-import useFlowStore from "@/stores/flowStore";
 import { scapeJSONParse } from "@/utils/reactflowUtils";
 import { BaseEdge, EdgeProps, getBezierPath, Position } from "@xyflow/react";
 
@@ -13,16 +12,13 @@ export function DefaultEdge({
   targetY,
   ...props
 }: EdgeProps) {
-  const getNode = useFlowStore((state) => state.getNode);
-
-  const sourceNode = getNode(source);
-  const targetNode = getNode(target);
-
   const targetHandleObject = scapeJSONParse(targetHandleId!);
 
-  const sourceXNew =
-    (sourceNode?.position.x ?? 0) + (sourceNode?.measured?.width ?? 0) + 7;
-  const targetXNew = (targetNode?.position.x ?? 0) - 7;
+  // dhgete-fix 直接使用 ReactFlow 提供的精确坐标，不要重新计算。ReactFlow 已经基于 Handle 的实际 DOM 位置计算了这些坐标
+  const sourceXNew = sourceX - 7;
+  const targetXNew = targetX + 7;
+  const sourceYNew = sourceY + 1;
+  const targetYNew = targetY + 1;
 
   const distance = 200 + 0.1 * ((sourceXNew - targetXNew) / 2);
 
@@ -35,15 +31,12 @@ export function DefaultEdge({
   const distanceY =
     200 -
     200 * (1 - zeroOnNegative) +
-    0.3 * Math.abs(targetY - sourceY) * zeroOnNegative;
+    0.3 * Math.abs(targetYNew - sourceYNew) * zeroOnNegative;
 
   const sourceDistanceY =
     200 -
     200 * (1 - zeroOnNegative) +
-    0.3 * Math.abs(sourceY - targetY) * zeroOnNegative;
-
-  const targetYNew = targetY + 1;
-  const sourceYNew = sourceY + 1;
+    0.3 * Math.abs(sourceYNew - targetYNew) * zeroOnNegative;
 
   const edgePathLoop = `M ${sourceXNew} ${sourceYNew} C ${sourceXNew + distance} ${sourceYNew + sourceDistanceY}, ${targetXNew - distance} ${targetYNew + distanceY}, ${targetXNew} ${targetYNew}`;
 
