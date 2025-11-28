@@ -196,6 +196,8 @@ def get_lifespan(*, fix_migration=False, version=None):
                 redis_client = redis.StrictRedis(host='172.19.40.98', port=6002, db=0)
             elif os.environ['SENTRY_ENVIRONMENT'] == 'prod-jxq-rw':
                 redis_client = redis.StrictRedis(host='172.19.40.98', port=6002, db=0)
+            elif os.environ['SENTRY_ENVIRONMENT'] == 'canary':
+                redis_client = redis.StrictRedis(host='172.19.40.98', port=6002, db=0)
             else:
                 redis_client = None
 
