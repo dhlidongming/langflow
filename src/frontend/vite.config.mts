@@ -42,6 +42,9 @@ export default defineConfig(({ mode }) => {
     build: {
       outDir: "build",
     },
+    optimizeDeps: {
+      include: ["mathjax-full"], // dhgate-fix: 解决require is not defined报错
+    },
     define: {
       "process.env.BACKEND_URL": JSON.stringify(
         envLangflow.BACKEND_URL ?? "http://localhost:7860",
